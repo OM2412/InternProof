@@ -32,7 +32,8 @@ function signal(body: string): RegExp {
 
 const noFeeRules = [
   signal(String.raw`(?:${employer}\s+)?(?:never|do(?:es)?\s+not|don['’]t|doesn['’]t|will\s+not|won['’]t)\s+charge\s+(?:${applicant}\s+)?${pricedFee}`),
-  signal(String.raw`(?:there\s+(?:is|are)\s+)?no\s+(?:${fee}|payment)${feeAmount}(?:\s+(?:(?:is|are)\s+)?(?:charged|required|due))?`),
+  // In “no registration fee refund”, “no” modifies the refund, not the fee.
+  signal(String.raw`(?:there\s+(?:is|are)\s+)?no\s+(?:${fee}|payment)(?![\s-]+refunds?${rightEdge})${feeAmount}(?:\s+(?:(?:is|are)\s+)?(?:charged|required|due))?`),
   signal(String.raw`(?:${applicant}\s+)?(?:(?:do\s+not|don['’]t)\s+(?:have|need)|(?:are|is)\s+not\s+required)\s+to\s+pay\s+${pricedFee}`),
   signal(String.raw`${pricedFee}\s+(?:is|are)\s+(?:not\s+(?:charged|required|due)|waived)`),
 ];
