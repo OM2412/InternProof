@@ -62,6 +62,7 @@ const namedFeeInText = new RegExp(namedFee, 'iu');
 const recruitmentContext = /\b(?:internships?|jobs?|hiring|recruitment|interviews?|applicants?|candidates?|placement|(?:to|before\s+you)\s+apply)\b|इंटर्नशिप|नौकरी|भर्ती/iu;
 const deniedRole = /\b(?:not\s+(?:an?\s+)?|no\s+)(?:internships?|jobs?)\b/giu;
 const courseContext = /\b(?:courses?|workshops?|enrol(?:l)?(?:ment)?)\b/iu;
+const unrelatedFeePurpose = /^\s+for\s+(?:(?:a|an|the|this|that|our)\s+)?(?:sports?|chess)\s+(?:competitions?|tournaments?)\b/iu;
 const amountRule = signal(money);
 
 interface Clause {
@@ -123,6 +124,8 @@ export function analyzeOpportunity(text: string): OpportunityAnalysis {
     for (const match of matchesIn(clause, demandRules)) {
       const evidence = spanOf(clause, match);
       if (noFees.some((noFee) => evidence.start < noFee.end && evidence.end > noFee.start)) continue;
+      // The purpose must be attached to this demand, not just mentioned in the clause.
+      if (unrelatedFeePurpose.test(clause.text.slice(match.index + match[0].length))) continue;
       const prefix = clause.text.slice(0, match.index).trim();
       if (/\b(?:no|not|optional|waived)\s*$/iu.test(prefix)) continue;
       if (match.groups && !match.groups.payer && !match.groups.polite && prefix) {
