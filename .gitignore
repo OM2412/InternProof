@@ -20,3 +20,6 @@ runtime/
 .private/
 .cache/
 *.log
+.scannerwork/
+.sonar/
+

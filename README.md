@@ -1,4 +1,4 @@
-# InternProof NightWatch — Section 02
+# InternProof NightWatch
 
 A Night Shift hackathon project. This section analyzes the text of an internship or job opportunity for explicit applicant-paid recruitment fees. It does not verify the claims in an opportunity or judge the organization behind it.
 
@@ -10,6 +10,7 @@ Use Node.js 24 and npm. No environment variables, accounts, or API keys are need
 npm ci
 npm run typecheck
 npm test
+npm run test:coverage
 npm run build
 ```
 
@@ -31,14 +32,25 @@ The result includes an explanation and, when available, an exact source span wit
 
 The analyzer uses no network, models, or runtime dependencies. Its rules cover common English phrases and some Hindi-English phrasing; they can miss paraphrases, implied demands, or payment instructions that depend on other messages. A no-fee result describes a statement in the text, not a guarantee. No result is a fraud verdict or a probability score.
 
+## CI and SonarQube
+
+GitHub Actions runs typechecking, the existing tests with Node.js coverage, and the build on pushes to `main` and pull requests. `npm run test:coverage` writes `coverage/lcov.info`; coverage measures execution, not the accuracy of fee classification.
+
+The workflow uses SonarQube Cloud OIDC authentication with a temporary, project-scoped token instead of a stored `SONAR_TOKEN` secret. A Sonar organization administrator must enable secretless analysis, and Automatic Analysis must be OFF before the CI scanner runs. The scanner waits for the quality gate and fails the job when the gate fails. Keep the existing quality gate and New Code baseline unchanged.
+
+Fork pull requests run local checks but skip Sonar authentication and scanning because GitHub does not grant them OIDC credentials. Their local success is not a Sonar quality-gate result. The workflow never merges code automatically.
+
+- [GitHub Actions](https://github.com/OM2412/InternProof/actions)
+- [SonarQube Cloud project](https://sonarcloud.io/project/overview?id=OM2412_InternProof)
+
 ## Planned, not implemented
 
 - Maintenance workflows using Omega and Tirion
-- Sonar integration
 - Browser support
 
 This section includes no website, Java backend, authentication, browser extension, or autonomous repair crew.
 
-ChatGPT assisted with planning. Tirion implemented Section 02.
+Tirion implemented the Section 02 analyzer and tests. ChatGPT assisted with planning and implemented the Section 03 CI, coverage and SonarQube configuration.
 
 License: MIT.
+
