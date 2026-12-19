@@ -61,6 +61,8 @@ const demandRules = [
 const namedFeeInText = new RegExp(namedFee, 'iu');
 const recruitmentContext = /\b(?:internships?|jobs?|hiring|recruitment|interviews?|applicants?|candidates?|placement|(?:to|before\s+you)\s+apply)\b|इंटर्नशिप|नौकरी|भर्ती/iu;
 const deniedRole = /\b(?:not\s+(?:an?\s+)?|no\s+)(?:internships?|jobs?)\b/giu;
+const recruitmentSelection = /^\s*you\s+(?:are|were|have\s+been)\s+(?:selected|shortlisted)\s+for\s+(?:(?:an?|the|our|this)\s+)?(?:internship|job)\s*$/iu;
+const recruitmentPaymentPurpose = /^\s+to\s+(?:(?:confirm|secure|reserve)\s+(?:your|the)\s+(?:seat|place)|(?:receive|get)\s+(?:your|the|an)\s+offer\s+letter)\b/iu;
 const courseContext = /\b(?:courses?|workshops?|enrol(?:l)?(?:ment)?)\b/iu;
 const amountRule = signal(money);
 
@@ -109,6 +111,7 @@ const explanations: Record<FindingKind, string> = {
 export function analyzeOpportunity(text: string): OpportunityAnalysis {
   const findings: Partial<Record<FindingKind, EvidenceSpan>> = {};
   let amount: EvidenceSpan | null = null;
+  let previousSelection = false;
 
   for (const clause of clausesOf(text)) {
     const noFees = Array.from(matchesIn(clause, noFeeRules), (match) => spanOf(clause, match));
@@ -131,8 +134,18 @@ export function analyzeOpportunity(text: string): OpportunityAnalysis {
         const recruitmentLeadIn = /^(?:to\s+(?:apply|join|register)|for\s+(?:this|the|our)\s+(?:internship|job))\b.*[,:]$/iu;
         if (!recruitmentLeadIn.test(prefix)) continue;
       }
-      if (!recruitment && (!namedFeeInText.test(evidence.text) || course)) continue;
+      if (!recruitment && (!namedFeeInText.test(evidence.text) || course)) {
+        // A directive can continue a selection notice if its purpose ties the payment to the offer.
+        const continuesSelection = previousSelection && !course && match.groups &&
+          recruitmentPaymentPurpose.test(clause.text.slice(match.index + match[0].length));
+        if (!continuesSelection) continue;
+      }
       findings['payment demand'] ??= evidence;
+    }
+
+    // A period followed by LF or CRLF can yield empty clauses, not a new topic.
+    if (clause.question || clause.text.trim()) {
+      previousSelection = !clause.question && recruitmentSelection.test(clause.text);
     }
 
     const mentionedAmount = clause.text.matchAll(amountRule).next().value;
