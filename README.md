@@ -34,7 +34,7 @@ The analyzer uses no network, models, or runtime dependencies. Its rules cover c
 
 ## CI and SonarQube
 
-GitHub Actions runs typechecking, the existing tests with c8 coverage, and the build on pushes to `main` and pull requests. `npm run test:coverage` writes `coverage/lcov.info`; coverage measures execution, not the accuracy of fee classification.
+GitHub Actions runs typechecking, the existing tests with Node.js coverage, and the build on pushes to `main` and pull requests. `npm run test:coverage` writes `coverage/lcov.info`; coverage measures execution, not the accuracy of fee classification.
 
 The workflow uses SonarQube Cloud OIDC authentication with a temporary, project-scoped token instead of a stored `SONAR_TOKEN` secret. A Sonar organization administrator must enable secretless analysis, and Automatic Analysis must be OFF before the CI scanner runs. The scanner waits for the quality gate and fails the job when the gate fails. Keep the existing quality gate and New Code baseline unchanged.
 
