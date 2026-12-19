@@ -1,0 +1,48 @@
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+
+export type Failure = 'unsupported-issue' | 'malformed-triage' | 'triage-failed' |
+  'workspace-failed' | 'worker-failed' | 'worker-interrupted' | 'forbidden-change' |
+  'missing-change' | 'verification-failed' | 'workflow-failed' | 'runtime-locked' |
+  'persistence-failed' | 'dependency-install-failed' | 'original-tests-failed' |
+  'issue-evidence-failed' | 'regression-tests-failed' | 'typecheck-failed' | 'tests-failed' | 'build-failed';
+
+export class NightwatchError extends Error {
+  readonly code: Failure;
+  constructor(code: Failure) {
+    super(code);
+    this.code = code;
+  }
+}
+
+export function failureCode(error: unknown, fallback: Failure): Failure {
+  return error instanceof NightwatchError ? error.code : fallback;
+}
+
+export function childEnv(source = process.env, cli = false): Record<string, string> {
+  const names = ['PATH', 'PATHEXT', 'SystemRoot', 'WINDIR', 'COMSPEC', 'TEMP', 'TMP', 'TMPDIR'];
+  if (cli) names.push('HOME', 'USERPROFILE', 'APPDATA', 'LOCALAPPDATA');
+  const values = new Map(Object.entries(source).map(([name, value]) => [name.toUpperCase(), value]));
+  return Object.fromEntries(names.flatMap((name) => {
+    const value = values.get(name.toUpperCase());
+    return value === undefined ? [] : [[name, value]];
+  }));
+}
+
+export interface CommandOptions {
+  cwd: string;
+  env?: Record<string, string>;
+  timeout?: number;
+}
+
+export type Execute = (file: string, args: readonly string[], options: CommandOptions) => Promise<string>;
+
+const runFile = promisify(execFile);
+export const execute: Execute = async (file, args, options) => {
+  const { stdout } = await runFile(file, [...args], {
+    cwd: options.cwd, env: options.env ?? childEnv(), encoding: 'utf8',
+    timeout: options.timeout ?? 60_000, maxBuffer: 1024 * 1024, windowsHide: true,
+    shell: false,
+  });
+  return stdout;
+};
