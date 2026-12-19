@@ -1,0 +1,20 @@
+{
+  "name": "internproof-nightwatch",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local recruitment-payment text analysis for InternProof NightWatch.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --test-isolation=none",
+    "build": "tsc --project tsconfig.build.json"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3"
+  }
+}

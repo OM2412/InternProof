@@ -1,0 +1,22 @@
+# Dependencies and generated output
+node_modules/
+coverage/
+dist/
+build/
+out/
+*.tsbuildinfo
+
+# Environment and private runtime state
+.env
+.env.*
+.envrc
+!.env.example
+secrets/
+.secrets/
+.omega/
+.tirion/
+.runtime/
+runtime/
+.private/
+.cache/
+*.log
