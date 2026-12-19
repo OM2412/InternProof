@@ -1,4 +1,6 @@
 import { execFile } from 'node:child_process';
+import { realpath, stat } from 'node:fs/promises';
+import { isAbsolute } from 'node:path';
 import { promisify } from 'node:util';
 
 export type Failure = 'unsupported-issue' | 'malformed-triage' | 'triage-failed' |
@@ -27,6 +29,13 @@ export function childEnv(source = process.env, cli = false): Record<string, stri
     const value = values.get(name.toUpperCase());
     return value === undefined ? [] : [[name, value]];
   }));
+}
+
+export async function findFile(candidates: readonly string[]): Promise<string> {
+  for (const path of candidates) {
+    if (isAbsolute(path) && (await stat(path).catch(() => undefined))?.isFile()) return realpath(path);
+  }
+  throw new NightwatchError('workspace-failed');
 }
 
 export interface CommandOptions {

@@ -1,21 +1,14 @@
-import { realpath, stat } from 'node:fs/promises';
+import { realpath } from 'node:fs/promises';
 import { delimiter, isAbsolute, join } from 'node:path';
 import { runNightwatch } from './engine.ts';
 import { intake } from './issue.ts';
 import { runtimeRoot } from './persistence.ts';
-import { childEnv, execute, failureCode, NightwatchError } from './safety.ts';
-import { omegaTriage } from './triage.ts';
+import { childEnv, execute, failureCode, findFile, NightwatchError } from './safety.ts';
+import { omegaTriage, resolveOmegaEntry } from './triage.ts';
 import { verifyCandidate } from './verify.ts';
 import { Git, prepareCheckouts } from './worktree.ts';
 import type { Checkouts } from './worktree.ts';
 import { superviseTirion } from './worker.ts';
-
-async function findFile(candidates: readonly string[]): Promise<string> {
-  for (const path of candidates) {
-    if (isAbsolute(path) && (await stat(path).catch(() => undefined))?.isFile()) return realpath(path);
-  }
-  throw new NightwatchError('workspace-failed');
-}
 
 async function main(args: string[]): Promise<number> {
   const [mode, issueFlag, issueArg] = args;
@@ -37,10 +30,7 @@ async function main(args: string[]): Promise<number> {
   const git = new Git(await findFile(path.map((entry) => join(entry, `git${exe}`))));
   const tirion = await findFile(process.env.NIGHTWATCH_TIRION_EXE ? [process.env.NIGHTWATCH_TIRION_EXE] :
     path.map((entry) => join(entry, `tirion${exe}`)));
-  // Resolve the npm-installed Windows Omega shim to its real Node entry;
-  // never run a .cmd shim via a shell with a model/data-derived argument.
-  const omegaEntry = await findFile(process.env.NIGHTWATCH_OMEGA_ENTRY ? [process.env.NIGHTWATCH_OMEGA_ENTRY] :
-    path.map((entry) => join(entry, 'node_modules', '@future-agi', 'omega', 'omega-launch.cjs')));
+  const omegaEntry = await resolveOmegaEntry();
   const npmEntry = await findFile([process.env.npm_execpath ?? '']);
   let checkouts: Checkouts | undefined;
   const prepared = (): Checkouts => {

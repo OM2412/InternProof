@@ -53,7 +53,15 @@ npm run nightwatch:dry-run -- --issue 2
 
 Dry-run runs the real Omega workflow and writes checkpoints and events. The triage answer is deterministic and simulated: it does not start Gemini, Tirion, a repair worktree, or patch verification. Tests also exercise the live workflow graph with simulated services; passing these tests is not a live repair result.
 
-On Windows, install Omega CLI **1.5.0** and Tirion CLI **0.5.0.983** and make `omega`, `tirion.exe`, and `git.exe` available on `PATH`. Both CLIs must already be configured and authenticated through their own normal provider setup. Omega uses `google:gemini-2.5-flash` through `omega run --spec`; Tirion uses `gpt-6.2-sol` with the saved Build provider profile. If needed, set `NIGHTWATCH_TIRION_PROFILE` to the verified saved profile name. `NIGHTWATCH_OMEGA_ENTRY` (absolute Node entry point, e.g. `omega-launch.cjs`) and `NIGHTWATCH_TIRION_EXE` (absolute executable path) override CLI lookup. Do not put API keys in NightWatch configuration.
+To check live Gemini triage without starting a repair, use Omega CLI **1.5.0** with Google authentication already configured:
+
+```powershell
+npm run nightwatch:triage-preflight -- --issue 2
+```
+
+Preflight makes a live model call via `omega run --spec` with `--backend google --model gemini-2.5-flash`. It reports only the validated `repair` or `decline` decision; an Omega error or invalid response fails the command without falling back to echo. It uses a temporary directory, cannot invoke Tirion or Git, and creates no repair worktree, repair lock, or repository changes. `NIGHTWATCH_OMEGA_ENTRY` can point to the absolute Node entry point (e.g. `omega-launch.cjs`) if `omega` is not on `PATH`.
+
+For a live repair on Windows, also install Tirion CLI **0.5.0.983** and make `tirion.exe` and `git.exe` available on `PATH`. Tirion uses `gpt-6.2-sol` with the saved, authenticated Build provider profile. If needed, set `NIGHTWATCH_TIRION_PROFILE` to the verified saved profile name or `NIGHTWATCH_TIRION_EXE` to the absolute executable path. Do not put API keys in NightWatch configuration.
 
 After reviewing and committing the engine, explicitly start one live repair from the repository root in a Windows terminal that permits subprocess output capture. If the host refuses subprocess creation or I/O, treat that as a failed run; do not disable sandboxing. The command is:
 
@@ -61,7 +69,7 @@ After reviewing and committing the engine, explicitly start one live repair from
 npm run nightwatch:live -- --issue 2
 ```
 
-The live graph checks the triage decision before creating detached worker and verification worktrees from committed `HEAD` in an isolated local clone. Tirion has workspace access, a time limit, no shell or subagents in its tool allowlist, and `fail-on-ask`. NightWatch accepts only a modification to `src/analyze-opportunity.ts` and a new `test/nightwatch-issue-2.test.ts`. It rejects forbidden Git changes (including ignored output) and copies just the accepted files into the separate verifier. Verification runs the original 11 tests, checks both classifications and their exact UTF-16 evidence spans with its own probe, runs the new regression tests, and requires `npm run typecheck`, `npm test`, and `npm run build` to pass. Verification installs locked dependencies without lifecycle scripts and runs the test and build scripts with Node filesystem permissions. These guards are not a general-purpose OS sandbox for hostile patches; review the candidate before applying it.
+The live graph checks the triage decision before creating detached worker and verification worktrees from committed `HEAD` in an isolated local clone. Tirion has workspace access, a time limit, no shell or subagents in its tool allowlist, and `fail-on-ask`. NightWatch accepts only a modification to `src/analyze-opportunity.ts` and a new `test/nightwatch-issue-2.test.ts`. It rejects forbidden Git changes (including ignored output) and copies just the accepted files into the separate verifier. Verification runs the original 11 tests, checks both original examples and their LF and CRLF variants for the expected classification and exact UTF-16 evidence spans, runs the new regression tests, and requires `npm run typecheck`, `npm test`, and `npm run build` to pass. Verification installs locked dependencies without lifecycle scripts and runs the test and build scripts with Node filesystem permissions. These guards are not a general-purpose OS sandbox for hostile patches; review the candidate before applying it.
 
 Runtime output is ignored under `.runtime/nightwatch/<runId>/`. `checkpoints/` holds the actual Omega snapshots, `events/` holds timestamped JSON records without transcripts or raw process output, and `result.json` records the run outcome and completed steps. Use `candidate.patch` only when `result.json` says `verified`. No patch is automatically applied, committed, pushed, or merged. No live repair or SonarQube analysis was performed for this implementation; local checks do not establish a quality-gate result.
 
@@ -74,7 +82,7 @@ A crash or failed run after a write step starts leaves `.runtime/nightwatch/issu
 
 This project includes no website, Java backend, authentication, or browser extension.
 
-Tirion implemented the Section 02 analyzer and tests. ChatGPT assisted with planning and implemented the Section 03 CI, coverage and SonarQube configuration.
+Tirion implemented the Section 02 analyzer and tests and the Section 04 Omega-supervised repair engine. ChatGPT assisted with planning and implemented the Section 03 CI, coverage and SonarQube configuration.
 
 License: MIT.
 

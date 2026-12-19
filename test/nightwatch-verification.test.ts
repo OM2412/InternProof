@@ -4,19 +4,24 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
-import { analyzerPath, intake, issue2, regressionPath } from '../src/nightwatch/issue.ts';
+import { analyzerPath, intake, issue2, issue2Cases, regressionPath } from '../src/nightwatch/issue.ts';
 import { childEnv } from '../src/nightwatch/safety.ts';
-import { omegaTriage, parseDecision } from '../src/nightwatch/triage.ts';
+import { omegaTriage, parseDecision, runTriagePreflight } from '../src/nightwatch/triage.ts';
 import { assertIssueResults, verifyCandidate } from '../src/nightwatch/verify.ts';
 import { tirionArgs } from '../src/nightwatch/worker.ts';
 import { assertChangedFiles, Git } from '../src/nightwatch/worktree.ts';
 import type { Checkouts } from '../src/nightwatch/worktree.ts';
 
 const allowed = ` M ${analyzerPath}\0?? ${regressionPath}\0`;
-const probeResults = issue2.reproductions.map(({ input, evidence }) => {
-  const start = input.indexOf(evidence);
-  return { kind: 'payment demand', evidence: { text: evidence, start, end: start + evidence.length } };
-});
+const originals = [
+  'Congratulations! You have been shortlisted for the internship. Please pay ₹499 to confirm your seat.',
+  'You are selected for our internship. After orientation, you must pay ₹899 to receive the offer letter.',
+];
+const expectedInputs = [...originals, ...['\n', '\r\n'].flatMap((eol) => originals.map((input) =>
+  input.replace(/internship\. /u, `internship.${eol}`)))];
+const probeResults = [[63, 78], [56, 73], [63, 78], [56, 73], [64, 79], [57, 74]].map(([start, end], i) => ({
+  kind: 'payment demand', evidence: { text: i % 2 === 0 ? 'Please pay ₹499' : 'you must pay ₹899', start, end },
+}));
 
 async function temporary(t: TestContext): Promise<string> {
   const root = await mkdtemp(join(process.env.NIGHTWATCH_TEST_SCRATCH ?? tmpdir(), 'nightwatch-'));
@@ -39,14 +44,15 @@ test('the agent-spec and worker commands expose only the fixed controls', async 
   const directory = await temporary(t);
   const result = await omegaTriage(async (_file, args, options) => {
     assert.deepEqual(args.slice(0, 3), ['omega-launch.cjs', 'run', '--spec']);
-    assert.ok(args.includes('--no-mcp'));
+    assert.deepEqual(args.slice(6), ['--backend', 'google', '--model', 'gemini-2.5-flash',
+      '--no-mcp', '--no-route-policy', '--no-context-repair-policy', '--no-learned-skills']);
     assert.equal(options.cwd, directory);
     assert.equal(options.timeout, 90_000);
     const spec = JSON.parse(await readFile(args[3], 'utf8'));
     assert.equal(spec.model, 'google:gemini-2.5-flash');
     assert.deepEqual(spec.tools, []);
     assert.deepEqual(spec.sandbox, { mode: 'none' });
-    assert.deepEqual(JSON.parse(args[5]).syntheticExamples, issue2.reproductions.map(({ input }) => input));
+    assert.deepEqual(JSON.parse(args[5]), { issue: 2, syntheticExamples: expectedInputs });
     return '{"decision":"repair"}';
   }, 'omega-launch.cjs', directory);
   assert.equal(parseDecision(result), 'repair');
@@ -70,13 +76,20 @@ test('the Git file allowlist rejects staged, ignored, deleted, and lookalike pat
   assert.throws(() => assertChangedFiles(` M ${analyzerPath}\0`), { code: 'missing-change' });
 });
 
-test('verification requires both payment demands and exact UTF-16 offsets', () => {
+test('verification requires both original issue messages, LF and CRLF variants, and exact UTF-16 spans', () => {
+  assert.deepEqual(issue2.reproductions.map(({ input }) => input), originals);
+  assert.deepEqual(issue2Cases.map(({ input }) => input), expectedInputs);
   assert.doesNotThrow(() => assertIssueResults(JSON.stringify(probeResults)));
-  for (const invalid of [[], [probeResults[0]],
-    [probeResults[0], { ...probeResults[1], kind: 'insufficient evidence' }],
-    [{ ...probeResults[0], evidence: { ...probeResults[0].evidence, end: 76 } }, probeResults[1]],
-    [{ ...probeResults[0], evidence: { ...probeResults[0].evidence, text: '₹499' } }, probeResults[1]]]) {
-    assert.throws(() => assertIssueResults(JSON.stringify(invalid)), { code: 'issue-evidence-failed' });
+  assert.throws(() => assertIssueResults(JSON.stringify(probeResults.slice(0, -1))), { code: 'issue-evidence-failed' });
+  for (const [index, result] of probeResults.entries()) {
+    for (const invalid of [
+      { ...result, kind: 'insufficient evidence' },
+      { ...result, evidence: { ...result.evidence, start: result.evidence.start - 1 } },
+      { ...result, evidence: { ...result.evidence, end: result.evidence.end + 1 } },
+      { ...result, evidence: { ...result.evidence, text: '₹499' } },
+    ]) {
+      assert.throws(() => assertIssueResults(JSON.stringify(probeResults.with(index, invalid))), { code: 'issue-evidence-failed' });
+    }
   }
 });
 
@@ -112,7 +125,11 @@ test('verifier uses fixed commands, and only publishes a patch after all simulat
     assert.equal(cwd, checkouts.verifier);
     if (args.includes('test/analyze-opportunity.test.ts')) { order.push('original'); return passingTap(11); }
     if (args.includes(regressionPath)) { order.push('regressions'); return passingTap(2); }
-    if (args.includes('--eval')) { order.push('probe'); return JSON.stringify(probeResults); }
+    if (args.includes('--eval')) {
+      order.push('probe');
+      assert.ok(args.at(-1)?.includes(JSON.stringify(expectedInputs)));
+      return JSON.stringify(probeResults);
+    }
     order.push(args.slice(1).join(' '));
     return '';
   }, git, 'fake-npm', checkouts, directory);

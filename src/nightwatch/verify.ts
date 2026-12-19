@@ -1,6 +1,6 @@
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { analyzerPath, issue2, regressionPath } from './issue.ts';
+import { analyzerPath, issue2, issue2Cases, regressionPath } from './issue.ts';
 import { atomicWrite } from './persistence.ts';
 import { childEnv, NightwatchError } from './safety.ts';
 import type { Execute, Failure } from './safety.ts';
@@ -23,8 +23,8 @@ function assertPassingTap(output: string, expected: (count: number) => boolean, 
 export function assertIssueResults(raw: string): void {
   try {
     const results: unknown = JSON.parse(raw);
-    if (!Array.isArray(results) || results.length !== issue2.reproductions.length) throw new Error();
-    for (const [i, { input, evidence }] of issue2.reproductions.entries()) {
+    if (!Array.isArray(results) || results.length !== issue2Cases.length) throw new Error();
+    for (const [i, { input, evidence }] of issue2Cases.entries()) {
       const result = results[i];
       const start = input.indexOf(evidence);
       const end = start + evidence.length;
@@ -60,7 +60,7 @@ export async function verifyCandidate(run: Execute, git: Git, npmEntry: string, 
   // Use a fixed probe, not output claimed by Tirion or assertions it wrote.
   const probe = `
     import { analyzeOpportunity } from './src/analyze-opportunity.ts';
-    const inputs = ${JSON.stringify(issue2.reproductions.map(({ input }) => input))};
+    const inputs = ${JSON.stringify(issue2Cases.map(({ input }) => input))};
     const results = inputs.map((input) => analyzeOpportunity(input));
     console.log(JSON.stringify(results));
   `;
