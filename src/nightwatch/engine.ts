@@ -7,6 +7,7 @@ import type { Mode, ResultStatus } from './persistence.ts';
 import { failureCode, NightwatchError } from './safety.ts';
 import type { Failure } from './safety.ts';
 import { dryRunTriage, parseDecision } from './triage.ts';
+import { WorkerFailure } from './worker-failure.ts';
 
 export interface RepairServices {
   triage(directory: string): Promise<string>;
@@ -26,7 +27,8 @@ export async function runNightwatch(root: string, mode: Mode, number: number, se
         try { return await execute(); }
         catch (error) {
           const code = failureCode(error, fallback);
-          await store.recordFailure(name, code);
+          const workerFailure = name === 'repair' && error instanceof WorkerFailure ? error.details : undefined;
+          await store.recordFailure(name, code, workerFailure);
           throw new NightwatchError(code);
         }
       },
@@ -93,5 +95,6 @@ export async function runNightwatch(root: string, mode: Mode, number: number, se
   }
   if (status === 'failed' && !store.failure) await store.recordFailure('workflow', 'workflow-failed');
   await store.finish(status, completed);
-  return { runId: store.runId, workflowRunId: store.workflowRunId, status, completed, failure: store.failure };
+  return { runId: store.runId, workflowRunId: store.workflowRunId, status, completed, failure: store.failure,
+    workerFailure: store.workerFailure };
 }

@@ -8,7 +8,7 @@ import { omegaTriage, resolveOmegaEntry } from './triage.ts';
 import { verifyCandidate } from './verify.ts';
 import { Git, prepareCheckouts } from './worktree.ts';
 import type { Checkouts } from './worktree.ts';
-import { superviseTirion } from './worker.ts';
+import { resolveTirionExecutable, superviseTirion } from './worker.ts';
 
 async function main(args: string[]): Promise<number> {
   const [mode, issueFlag, issueArg] = args;
@@ -28,8 +28,7 @@ async function main(args: string[]): Promise<number> {
   const path = (childEnv().PATH ?? '').split(delimiter).filter(isAbsolute);
   const exe = process.platform === 'win32' ? '.exe' : '';
   const git = new Git(await findFile(path.map((entry) => join(entry, `git${exe}`))));
-  const tirion = await findFile(process.env.NIGHTWATCH_TIRION_EXE ? [process.env.NIGHTWATCH_TIRION_EXE] :
-    path.map((entry) => join(entry, `tirion${exe}`)));
+  const tirion = await resolveTirionExecutable();
   const omegaEntry = await resolveOmegaEntry();
   const npmEntry = await findFile([process.env.npm_execpath ?? '']);
   let checkouts: Checkouts | undefined;

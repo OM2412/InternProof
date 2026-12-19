@@ -4,6 +4,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import type { AgentWorkflowCheckpoint, AgentWorkflowStreamEvent } from '@future-agi/omega-core/workflow';
 import { NightwatchError } from './safety.ts';
 import type { Failure } from './safety.ts';
+import type { WorkerFailureDetails } from './worker-failure.ts';
 
 export function atomicJson(path: string, data: unknown): Promise<void> {
   return atomicWrite(path, `${JSON.stringify(data, null, 2)}\n`);
@@ -54,6 +55,7 @@ export class RunPersistence {
   #checkpoint = 0;
   #lock: string;
   #effects = new Set<Effect>();
+  #workerFailure?: WorkerFailureDetails;
   failure?: Failure;
 
   constructor(root: string, mode: Mode, issue: number) {
@@ -80,6 +82,7 @@ export class RunPersistence {
   }
 
   get workflowRunId(): string | undefined { return this.#workflowRunId; }
+  get workerFailure(): WorkerFailureDetails | undefined { return this.#workerFailure; }
 
   private async event(kind: string, detail: object = {}): Promise<void> {
     const name = `${String(++this.#event).padStart(4, '0')}.json`;
@@ -109,14 +112,18 @@ export class RunPersistence {
     return result;
   }
 
-  async recordFailure(node: string, code: Failure): Promise<void> {
+  async recordFailure(node: string, code: Failure, workerFailure?: WorkerFailureDetails): Promise<void> {
     this.failure = code;
-    await this.event('step.rejected', { node, code });
+    if (workerFailure) {
+      const { status, exitCode, category } = workerFailure;
+      this.#workerFailure = { status, exitCode, category };
+    }
+    await this.event('step.rejected', { node, code, workerFailure: workerFailure && this.#workerFailure });
   }
 
   async finish(status: ResultStatus, completed: readonly string[]): Promise<void> {
     const reconciliationRequired = this.mode === 'live' && status === 'failed' && this.#effects.size > 0;
-    const result = { status, completed, failure: this.failure, reconciliationRequired };
+    const result = { status, completed, failure: this.failure, workerFailure: this.#workerFailure, reconciliationRequired };
     await this.event('run.finished', result);
     await atomicJson(join(this.directory, 'result.json'), {
       runId: this.runId, workflowRunId: this.#workflowRunId, mode: this.mode, issue: this.issue, ...result,

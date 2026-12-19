@@ -63,6 +63,14 @@ Preflight makes a live model call via `omega run --spec` with `--backend google 
 
 For a live repair on Windows, also install Tirion CLI **0.5.0.983** and make `tirion.exe` and `git.exe` available on `PATH`. Tirion uses `gpt-6.2-sol` with the saved, authenticated Build provider profile. If needed, set `NIGHTWATCH_TIRION_PROFILE` to the verified saved profile name or `NIGHTWATCH_TIRION_EXE` to the absolute executable path. Do not put API keys in NightWatch configuration.
 
+To check worker launch without a model call or repair, run:
+
+```powershell
+npm run nightwatch:worker-preflight
+```
+
+The preflight uses the same Omega supervisor, command allowlist, and minimal sandbox environment as the repair worker. It runs only `tirion --version` in a temporary directory; it does not open a repair worktree or read or clear a repair lock. NightWatch normalizes the sandbox’s copy of `PATH` (including removing Windows trailing directory separators except at roots) and excludes relative entries. It does not change the system or shell `PATH`.
+
 After reviewing and committing the engine, explicitly start one live repair from the repository root in a Windows terminal that permits subprocess output capture. If the host refuses subprocess creation or I/O, treat that as a failed run; do not disable sandboxing. The command is:
 
 ```powershell
@@ -71,7 +79,7 @@ npm run nightwatch:live -- --issue 2
 
 The live graph checks the triage decision before creating detached worker and verification worktrees from committed `HEAD` in an isolated local clone. Tirion has workspace access, a time limit, no shell or subagents in its tool allowlist, and `fail-on-ask`. NightWatch accepts only a modification to `src/analyze-opportunity.ts` and a new `test/nightwatch-issue-2.test.ts`. It rejects forbidden Git changes (including ignored output) and copies just the accepted files into the separate verifier. Verification runs the original 11 tests, checks both original examples and their LF and CRLF variants for the expected classification and exact UTF-16 evidence spans, runs the new regression tests, and requires `npm run typecheck`, `npm test`, and `npm run build` to pass. Verification installs locked dependencies without lifecycle scripts and runs the test and build scripts with Node filesystem permissions. These guards are not a general-purpose OS sandbox for hostile patches; review the candidate before applying it.
 
-Runtime output is ignored under `.runtime/nightwatch/<runId>/`. `checkpoints/` holds the actual Omega snapshots, `events/` holds timestamped JSON records without transcripts or raw process output, and `result.json` records the run outcome and completed steps. Use `candidate.patch` only when `result.json` says `verified`. No patch is automatically applied, committed, pushed, or merged. No live repair or SonarQube analysis was performed for this implementation; local checks do not establish a quality-gate result.
+Runtime output is ignored under `.runtime/nightwatch/<runId>/`. `checkpoints/` holds the actual Omega snapshots, `events/` holds timestamped JSON records without transcripts or raw process output, and `result.json` records the run outcome and completed steps. Worker failures record only their status, exit code when available, and a known failure category, not raw output or environment values. Use `candidate.patch` only when `result.json` says `verified`. No patch is automatically applied, committed, pushed, or merged. No live repair or SonarQube analysis was performed for this implementation; local checks do not establish a quality-gate result.
 
 A crash or failed run after a write step starts leaves `.runtime/nightwatch/issue-2.live.lock` in place. There is no automatic write replay or resume. Read the lock's `owner.json`, the effect events, and the retained worktrees, and confirm the old worker has stopped and its changes have been reviewed or discarded before manually removing the lock. A lock without an owner receipt also requires manual inspection. Runtime directories are retained for inspection; remove them manually once no run uses them.
 

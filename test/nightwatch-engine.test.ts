@@ -7,6 +7,7 @@ import type { TestContext } from 'node:test';
 import { runNightwatch } from '../src/nightwatch/engine.ts';
 import type { RepairServices } from '../src/nightwatch/engine.ts';
 import { NightwatchError } from '../src/nightwatch/safety.ts';
+import { WorkerFailure } from '../src/nightwatch/worker-failure.ts';
 import { assertChangedFiles } from '../src/nightwatch/worktree.ts';
 
 async function temporary(t: TestContext): Promise<string> {
@@ -100,6 +101,29 @@ test('an interrupted worker leaves durable state and a second invocation cannot 
   assert.equal((await readJson(root, 'issue-2.live.lock/owner.json')).runId, result.runId);
   await assert.rejects(runNightwatch(root, 'live', 2, services), { code: 'runtime-locked' });
   assert.deepEqual(calls, ['triage', 'prepare']);
+});
+
+test('a real-shaped worker refusal records only sanitized failure metadata', async (t) => {
+  const root = await temporary(t);
+  const calls: string[] = [];
+  const diagnostic = "Sandbox command is not in commandAllowlist: the policy's env.PATH names a relative or non-canonical " +
+    '("C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\") directory. Private value: secret-sentinel';
+  const result = await runNightwatch(root, 'live', 2, doubles(calls, {
+    repair: async () => { throw new WorkerFailure('failed', 1, diagnostic); },
+  }));
+  const summary = { status: 'failed', exitCode: 1, category: 'sandbox-path' };
+  assert.equal(result.status, 'failed');
+  assert.equal(result.failure, 'worker-failed');
+  assert.deepEqual(result.workerFailure, summary);
+  assert.deepEqual(calls, ['triage', 'prepare']);
+  const directory = join(root, result.runId);
+  const terminal = await readJson(directory, 'result.json');
+  const events = await records(join(directory, 'events'));
+  const checkpoints = await records(join(directory, 'checkpoints'));
+  assert.deepEqual(terminal.workerFailure, summary);
+  assert.equal(terminal.reconciliationRequired, true);
+  assert.deepEqual(events.find(({ kind }) => kind === 'step.rejected')?.workerFailure, summary);
+  assert.doesNotMatch(JSON.stringify({ terminal, events, checkpoints }), /secret-sentinel|WindowsPowerShell|commandAllowlist/u);
 });
 
 test('a verifier rejecting a forbidden file fails the workflow closed', async (t) => {
