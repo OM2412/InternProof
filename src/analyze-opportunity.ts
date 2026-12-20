@@ -61,9 +61,8 @@ const demandRules = [
 const namedFeeInText = new RegExp(namedFee, 'iu');
 const recruitmentContext = /\b(?:internships?|jobs?|hiring|recruitment|interviews?|applicants?|candidates?|placement|(?:to|before\s+you)\s+apply)\b|इंटर्नशिप|नौकरी|भर्ती/iu;
 const deniedRole = /\b(?:not\s+(?:an?\s+)?|no\s+)(?:internships?|jobs?)\b/giu;
-const recruitmentSelection = /^\s*you\s+(?:are|were|have\s+been)\s+(?:selected|shortlisted)\s+for\s+(?:(?:an?|the|our|this)\s+)?(?:internship|job)\s*$/iu;
-const recruitmentPaymentPurpose = /^\s+to\s+(?:(?:confirm|secure|reserve)\s+(?:your|the)\s+(?:seat|place)|(?:receive|get)\s+(?:your|the|an)\s+offer\s+letter)\b/iu;
 const courseContext = /\b(?:courses?|workshops?|enrol(?:l)?(?:ment)?)\b/iu;
+const recruitmentPaymentPurpose = /^\s+to\s+(?:confirm\s+(?:your|the)\s+seat|receive\s+(?:an|your|the)\s+offer\s+letter)\s*$/iu;
 const amountRule = signal(money);
 
 interface Clause {
@@ -111,13 +110,17 @@ const explanations: Record<FindingKind, string> = {
 export function analyzeOpportunity(text: string): OpportunityAnalysis {
   const findings: Partial<Record<FindingKind, EvidenceSpan>> = {};
   let amount: EvidenceSpan | null = null;
-  let previousSelection = false;
+  let previousRecruitment = false;
 
   for (const clause of clausesOf(text)) {
+    // Consecutive boundaries (such as a period followed by CRLF) can yield empty clauses.
+    if (!clause.text.trim()) continue;
+    const followsRecruitment = previousRecruitment;
     const noFees = Array.from(matchesIn(clause, noFeeRules), (match) => spanOf(clause, match));
     const stipendOffer = matchesIn(clause, stipendRules).next().value;
     const paidCourse = matchesIn(clause, courseRules).next().value;
     const recruitment = recruitmentContext.test(clause.text.replace(deniedRole, ' '));
+    previousRecruitment = !clause.question && recruitment;
     const course = courseContext.test(clause.text);
     if (noFees[0]) findings['no-fee statement'] ??= noFees[0];
     if (stipendOffer) findings['stipend offer'] ??= spanOf(clause, stipendOffer);
@@ -135,17 +138,12 @@ export function analyzeOpportunity(text: string): OpportunityAnalysis {
         if (!recruitmentLeadIn.test(prefix)) continue;
       }
       if (!recruitment && (!namedFeeInText.test(evidence.text) || course)) {
-        // A directive can continue a selection notice if its purpose ties the payment to the offer.
-        const continuesSelection = previousSelection && !course && match.groups &&
-          recruitmentPaymentPurpose.test(clause.text.slice(match.index + match[0].length));
-        if (!continuesSelection) continue;
+        // Use nearby recruitment context only when the full purpose links the payment to it.
+        // The purpose qualifies the match without extending its evidence span.
+        const purpose = clause.text.slice(match.index + match[0].length);
+        if (!followsRecruitment || course || !match.groups || !recruitmentPaymentPurpose.test(purpose)) continue;
       }
       findings['payment demand'] ??= evidence;
-    }
-
-    // A period followed by LF or CRLF can yield empty clauses, not a new topic.
-    if (clause.question || clause.text.trim()) {
-      previousSelection = !clause.question && recruitmentSelection.test(clause.text);
     }
 
     const mentionedAmount = clause.text.matchAll(amountRule).next().value;
