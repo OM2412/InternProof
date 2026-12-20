@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import { issue2NegativeCases } from '../src/nightwatch/issue-2-feedback.ts';
@@ -10,7 +10,7 @@ import { childEnv } from '../src/nightwatch/safety.ts';
 import { omegaTriage, parseDecision, runTriagePreflight } from '../src/nightwatch/triage.ts';
 import { assertIssueResults, verifyCandidate } from '../src/nightwatch/verify.ts';
 import { tirionArgs } from '../src/nightwatch/worker.ts';
-import { assertChangedFiles, Git } from '../src/nightwatch/worktree.ts';
+import { assertChangedFiles, checkoutPaths, Git, restoreCheckouts } from '../src/nightwatch/worktree.ts';
 import type { Checkouts } from '../src/nightwatch/worktree.ts';
 
 const allowed = ` M ${analyzerPath}\0?? ${regressionPath}\0`;
@@ -90,6 +90,43 @@ test('the Git file allowlist rejects staged, ignored, deleted, and lookalike pat
   }
   assert.throws(() => assertChangedFiles(allowed.replace(' M ', ' D ')), { code: 'forbidden-change' });
   assert.throws(() => assertChangedFiles(` M ${analyzerPath}\0`), { code: 'missing-change' });
+});
+
+test('recovery validates existing worktree links, detached heads, base and verifier cleanliness', async (t) => {
+  const directory = await realpath(await temporary(t));
+  const checkouts = checkoutPaths(directory, 'a'.repeat(40));
+  const common = join(checkouts.gitStore, '.git');
+  const admin = (cwd: string) => join(common, 'worktrees', basename(cwd));
+  for (const cwd of [checkouts.worker, checkouts.verifier]) {
+    await mkdir(cwd);
+    await mkdir(admin(cwd), { recursive: true });
+    await writeFile(join(cwd, '.git'), `gitdir: ${admin(cwd)}\n`);
+    await writeFile(join(admin(cwd), 'gitdir'), `${join(cwd, '.git')}\n`);
+  }
+  let head = checkouts.base;
+  let symbolic = 'HEAD';
+  let verifierStatus = '';
+  const git = new Git('fake-git', async (_file, args, { cwd }) => {
+    if (args.includes('--show-toplevel')) return cwd;
+    if (args.includes('--absolute-git-dir')) return admin(cwd);
+    if (args.includes('--git-common-dir')) return common;
+    if (args.includes('--symbolic-full-name')) return symbolic;
+    if (args.includes('--verify')) return head;
+    if (args.includes('status')) return cwd === checkouts.worker ? allowed : verifierStatus;
+    assert.fail('Unexpected Git operation during recovery');
+  });
+  await restoreCheckouts(git, checkouts, true, false);
+  head = 'b'.repeat(40);
+  await assert.rejects(restoreCheckouts(git, checkouts, true, false), { code: 'reconciliation-required' });
+  head = checkouts.base;
+  symbolic = 'refs/heads/alien';
+  await assert.rejects(restoreCheckouts(git, checkouts, true, false), { code: 'reconciliation-required' });
+  symbolic = 'HEAD';
+  verifierStatus = allowed;
+  await assert.rejects(restoreCheckouts(git, checkouts, true, false), { code: 'reconciliation-required' });
+  await restoreCheckouts(git, checkouts, true, true);
+  await writeFile(join(admin(checkouts.verifier), 'gitdir'), `${join(checkouts.worker, '.git')}\n`);
+  await assert.rejects(restoreCheckouts(git, checkouts, true, true), { code: 'reconciliation-required' });
 });
 
 test('verification requires both original issue messages, LF and CRLF variants, and exact UTF-16 spans', () => {

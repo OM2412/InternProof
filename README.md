@@ -81,18 +81,66 @@ The live graph checks the triage decision before creating detached worker and ve
 
 Runtime output is ignored under `.runtime/nightwatch/<runId>/`. `checkpoints/` holds the actual Omega snapshots, `events/` holds timestamped JSON records without transcripts or raw process output, and `result.json` records the run outcome and completed steps. Worker failures record only their status, exit code when available, and a known failure category, not raw output or environment values. Use `candidate.patch` only when `result.json` says `verified`. No patch is automatically applied, committed, pushed, or merged. No live repair or SonarQube analysis was performed for this implementation; local checks do not establish a quality-gate result.
 
-A crash or failed run after a write step starts leaves `.runtime/nightwatch/issue-2.live.lock` in place. There is no automatic write replay or resume. Read the lock's `owner.json`, the effect events, and the retained worktrees, and confirm the old worker has stopped and its changes have been reviewed or discarded before manually removing the lock. A lock without an owner receipt also requires manual inspection. Runtime directories are retained for inspection; remove them manually once no run uses them.
-
 ## Section 05.3: Feedback-driven repair verification
 
 Independent evaluation of the first repair surfaced a false positive: a payment to confirm a seat on a shuttle bus is not evidence of a recruitment fee. The verifier now checks that example and other unrelated payment requests separately from the six existing positive cases. The positive classifications and exact UTF-16 span checks are unchanged. The negative cases must return `insufficient evidence`; a failure blocks candidate patch output even if all positives pass.
 
 Tirion receives both sets as acceptance criteria. Omega triage still receives only the positive examples.
 
+## Section 06: Native Omega process-crash recovery
+
+NightWatch uses Omega Core 1.5.0's `AgentWorkflowRunner.resume` with the saved native checkpoint and the same workflow definition, following [Omega Cookbook Recipe 39](https://docs.futureagi.com/docs/omega/cookbook/39-crash-safe-workflow). The logical `runId` and run directory stay the same; each controller that enters Omega gets a separate `workflowRunId`. `attempts/` records the attempt IDs and, on resume, the checkpoint ID reported by Omega. `result.json` lists the attempts in order. Earlier events and checkpoints are retained, not replaced.
+
+### Windows PowerShell pull-the-plug drill
+
+Run this **after review**, from the same local repository and unchanged `HEAD` in both terminals. The first command makes real, potentially paid Gemini and Tirion calls. This is a demo flag, not a production wait state. The pause won't occur if triage declines or repair fails.
+
+In terminal A:
+
+```powershell
+Set-Location C:\Users\omjad\Projects\InternProof
+npm run nightwatch:live -- --issue 2 --pause-after-repair
+```
+
+Wait for the single JSON line with `"kind":"nightwatch.recovery-ready"`. It appears only after the repair receipt and the native **after-repair** checkpoint are durably saved. Verification has not started. Leave terminal A running. Copy the entire line into the here-string in terminal B; use the PID from this marker, not the npm wrapper, and do not reuse an old marker.
+
+```powershell
+Set-Location C:\Users\omjad\Projects\InternProof
+$ready = @'
+PASTE_THE_RECOVERY_READY_JSON_LINE_HERE
+'@ | ConvertFrom-Json
+if ($ready.kind -ne 'nightwatch.recovery-ready') { throw 'Expected the recovery-ready marker' }
+$runId = $ready.runId
+$controllerPid = [int]$ready.controllerPid
+$runDir = Join-Path '.runtime\nightwatch' $runId
+$owner = Get-Content '.runtime\nightwatch\issue-2.live.lock\owner.json' -Raw | ConvertFrom-Json
+$controller = Get-Process -Id $controllerPid -ErrorAction Stop
+if ($owner.runId -ne $runId -or $owner.pid -ne $controllerPid -or $controller.ProcessName -ne 'node' -or
+    $controller.StartTime.ToUniversalTime() -gt ([DateTimeOffset]::Parse($owner.at)).UtcDateTime) {
+    throw 'The recorded controller does not match the running Node process'
+}
+Stop-Process -InputObject $controller -Force -ErrorAction Stop
+Get-Process -Id $controllerPid -ErrorAction SilentlyContinue | Wait-Process -Timeout 15 -ErrorAction Stop
+npm run nightwatch:resume -- --run $runId
+Get-Content (Join-Path $runDir 'result.json') -Raw
+```
+
+A successful drill shows the same `runId`, a new Omega attempt linked to `$ready.checkpointId`, and `verify` and `output` started on the resumed attempt. There should be just one `effect.started` event each for `prepare` and `repair` across the whole run. Inspect `events/`, `attempts/`, and the original checkpoint before using `candidate.patch`; only a `verified` result authorizes manual review of the patch. The command does not apply or publish it.
+
+### What can be recovered
+
+- Resume is explicit and local to the same runtime directory, source Git `HEAD`, workflow/receipt version, and host. The issue lock and exclusive controller claims prevent competing runs. A live or unqueryable PID is treated as active; PID reuse can require manual inspection.
+- A valid nonterminal checkpoint with a saved triage decision can continue. A stage that never started can run. If an effect completed and its receipt reached disk before Omega saved the next checkpoint, Omega may re-enter that node, but NightWatch returns the recorded result without repeating the worktree, worker, or verifier operation. Recovery revalidates existing worktree bindings, detached heads, the base and expected change state; it does not rebuild the worktrees. If verification was already recorded, recovery checks the saved patch digest.
+- An interrupted `prepare`, `repair`, or `verify` with a start receipt but no completion receipt requires manual reconciliation. The controller's death does not prove its subprocesses stopped. Recovery does not replay unfinished triage, legacy Section 04/05 runs, failures, or terminal checkpoints. A kill after the terminal checkpoint but before `result.json` can leave a lock and no verified result; do not use the patch in that case.
+- On rejection, retain the lock, records, and worktrees. Inspect `owner.json`, `controllers/`, `effects/`, and the retained worktrees. Before manually retiring a lock, confirm that all controllers and subprocesses have stopped and review or discard the candidate. Do not edit receipts or checkpoints to bypass a rejection.
+- This is single-host **process-crash** recovery on a local filesystem with atomic file publication and hard links (e.g. NTFS). Checksums detect accidental corruption, not malicious local modifications. Host power loss, unsupported filesystems, a moved runtime directory, and distributed ownership are outside the guarantee.
+
+The regression suite hard-kills and restarts real Node controllers using the installed Omega SDK with deterministic service doubles. It tests native continuation and safety refusals, not live Gemini/Tirion or a live candidate. The restricted verifier's nested `npm test` skips the child-process tests because that verifier deliberately forbids child processes. Run `npm test` from the normal workspace to exercise them. Existing successful live runs and their checkpoints are not live crash-recovery evidence; this implementation does not include a paid live drill.
+
 ## Planned, not implemented
 
 - Browser support
-- General issue intake, scheduled repairs, and automated recovery of interrupted jobs
+- General issue intake, scheduled repairs, and unattended reconciliation of interrupted effects
 
 This project includes no website, Java backend, authentication, or browser extension.
 

@@ -1,5 +1,5 @@
 import { lstat, readFile, realpath, writeFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { basename, isAbsolute, join, resolve } from 'node:path';
 import { analyzerPath, regressionPath } from './issue.ts';
 import { childEnv, execute, NightwatchError } from './safety.ts';
 import type { Execute } from './safety.ts';
@@ -32,14 +32,21 @@ export class Git {
   }
 }
 
-export async function prepareCheckouts(git: Git, source: string, directory: string): Promise<Checkouts> {
+export function checkoutPaths(directory: string, base: string): Checkouts {
+  return { base, worker: join(directory, 'worker'), verifier: join(directory, 'verifier'), gitStore: join(directory, 'git-store') };
+}
+
+export async function sourceBase(git: Git, source: string): Promise<string> {
   const root = (await git.call(source, 'rev-parse', '--show-toplevel')).trim();
   if (await realpath(root) !== source) throw new NightwatchError('workspace-failed');
   const base = (await git.call(source, 'rev-parse', '--verify', 'HEAD^{commit}')).trim();
   if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/u.test(base)) throw new NightwatchError('workspace-failed');
-  const worker = join(directory, 'worker');
-  const verifier = join(directory, 'verifier');
-  const gitStore = join(directory, 'git-store');
+  return base;
+}
+
+export async function prepareCheckouts(git: Git, source: string, directory: string, base: string): Promise<Checkouts> {
+  if (await sourceBase(git, source) !== base) throw new NightwatchError('workspace-failed');
+  const { worker, verifier, gitStore } = checkoutPaths(directory, base);
   // Copy objects instead of sharing hardlinks or alternates. The worker
   // never shares the primary checkout's gitdir.
   await git.call(directory, 'clone', '--local', '--no-hardlinks', '--dissociate', '--no-checkout', '--no-tags',
@@ -50,6 +57,42 @@ export async function prepareCheckouts(git: Git, source: string, directory: stri
     if (await git.status(checkout)) throw new NightwatchError('workspace-failed');
   }
   return { base, gitStore, worker, verifier };
+}
+
+export async function restoreCheckouts(git: Git, checkouts: Checkouts, repaired: boolean, verified: boolean): Promise<void> {
+  const { base, worker, verifier, gitStore } = checkouts;
+  const common = join(gitStore, '.git');
+  try {
+    for (const path of [gitStore, common, worker, verifier]) {
+      if (!(await lstat(path)).isDirectory() || await realpath(path) !== path) throw new Error();
+    }
+    for (const checkout of [worker, verifier]) {
+      const admin = join(common, 'worktrees', basename(checkout));
+      if (!(await lstat(admin)).isDirectory() || await realpath(admin) !== admin) throw new Error();
+      const pointer = join(checkout, '.git');
+      const backlink = join(admin, 'gitdir');
+      for (const path of [pointer, backlink]) {
+        const stat = await lstat(path);
+        if (!stat.isFile() || stat.size > 32 * 1024 || await realpath(path) !== path) throw new Error();
+      }
+      const target = /^gitdir: ([^\r\n]+)\r?\n?$/u.exec(await readFile(pointer, 'utf8'))?.[1];
+      const back = (await readFile(backlink, 'utf8')).trim();
+      if (!target || !isAbsolute(target) || resolve(target) !== admin || !isAbsolute(back) || resolve(back) !== pointer ||
+          await realpath((await git.call(checkout, 'rev-parse', '--show-toplevel')).trim()) !== checkout ||
+          await realpath((await git.call(checkout, 'rev-parse', '--absolute-git-dir')).trim()) !== admin ||
+          await realpath((await git.call(checkout, 'rev-parse', '--path-format=absolute', '--git-common-dir')).trim()) !== common ||
+          (await git.call(checkout, 'rev-parse', '--symbolic-full-name', 'HEAD')).trim() !== 'HEAD' ||
+          (await git.call(checkout, 'rev-parse', '--verify', 'HEAD^{commit}')).trim() !== base) throw new Error();
+    }
+    const workerStatus = await git.status(worker);
+    if (repaired) assertChangedFiles(workerStatus);
+    else if (workerStatus) throw new Error();
+    // A completed verification already has a sealed patch receipt. Before verification,
+    // a dirty verifier instead indicates an interrupted or externally altered checkout.
+    if (!verified && await git.status(verifier)) throw new Error();
+  } catch {
+    throw new NightwatchError('reconciliation-required');
+  }
 }
 
 export function assertChangedFiles(porcelain: string): void {

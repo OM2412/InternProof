@@ -1,26 +1,28 @@
 import { realpath } from 'node:fs/promises';
 import { delimiter, isAbsolute, join } from 'node:path';
-import { runNightwatch } from './engine.ts';
-import { intake } from './issue.ts';
-import { runtimeRoot } from './persistence.ts';
+import { resumeNightwatch, runNightwatch } from './engine.ts';
+import type { RepairServices } from './engine.ts';
+import { runtimeRoot, validRunId } from './persistence.ts';
 import { childEnv, execute, failureCode, findFile, NightwatchError } from './safety.ts';
 import { omegaTriage, resolveOmegaEntry } from './triage.ts';
 import { verifyCandidate } from './verify.ts';
-import { Git, prepareCheckouts } from './worktree.ts';
-import type { Checkouts } from './worktree.ts';
+import { Git, prepareCheckouts, restoreCheckouts, sourceBase } from './worktree.ts';
 import { resolveTirionExecutable, superviseTirion } from './worker.ts';
 
 async function main(args: string[]): Promise<number> {
-  const [mode, issueFlag, issueArg] = args;
-  if (args.length !== 3 || (mode !== 'dry-run' && mode !== 'live') || issueFlag !== '--issue' || issueArg !== '2') {
-    console.error('Usage: npm run nightwatch:dry-run -- --issue 2 | npm run nightwatch:live -- --issue 2');
+  const [mode, flag, value, extra] = args;
+  const pause = mode === 'live' && args.length === 4 && extra === '--pause-after-repair';
+  const issueCommand = (mode === 'dry-run' || mode === 'live') && flag === '--issue' && value === '2' &&
+    (args.length === 3 || pause);
+  const resumeCommand = mode === 'resume' && args.length === 3 && flag === '--run' && validRunId(value);
+  if (!issueCommand && !resumeCommand) {
+    console.error('Usage: npm run nightwatch:dry-run -- --issue 2 | npm run nightwatch:live -- --issue 2 [--pause-after-repair] | npm run nightwatch:resume -- --run RUN_ID');
     return 2;
   }
-  const issue = intake(Number(issueArg));
   const workspace = await realpath(process.cwd());
   const root = await runtimeRoot(workspace);
   if (mode === 'dry-run') {
-    const result = await runNightwatch(root, mode, issue.number);
+    const result = await runNightwatch(root, mode, 2);
     console.log(JSON.stringify(result));
     return result.status === 'simulated' ? 0 : 1;
   }
@@ -28,21 +30,22 @@ async function main(args: string[]): Promise<number> {
   const path = (childEnv().PATH ?? '').split(delimiter).filter(isAbsolute);
   const exe = process.platform === 'win32' ? '.exe' : '';
   const git = new Git(await findFile(path.map((entry) => join(entry, `git${exe}`))));
-  const tirion = await resolveTirionExecutable();
-  const omegaEntry = await resolveOmegaEntry();
-  const npmEntry = await findFile([process.env.npm_execpath ?? '']);
-  let checkouts: Checkouts | undefined;
-  const prepared = (): Checkouts => {
-    if (!checkouts) throw new NightwatchError('workspace-failed');
-    return checkouts;
+  // Resolve executables only for stages that actually run on this controller.
+  const services: RepairServices = {
+    base: () => sourceBase(git, workspace),
+    triage: async (directory) => {
+      if (resumeCommand) throw new NightwatchError('recovery-incompatible');
+      return omegaTriage(execute, await resolveOmegaEntry(), directory);
+    },
+    prepare: (directory, base) => prepareCheckouts(git, workspace, directory, base),
+    repair: async (checkouts, workflowRunId) => superviseTirion(await resolveTirionExecutable(), checkouts.worker,
+      workflowRunId, process.env.NIGHTWATCH_TIRION_PROFILE),
+    verify: async (directory, checkouts) => verifyCandidate(execute, git,
+      await findFile([process.env.npm_execpath ?? '']), checkouts, directory),
+    restore: (checkouts, repaired, verified) => restoreCheckouts(git, checkouts, repaired, verified),
   };
-  const result = await runNightwatch(root, mode, issue.number, {
-    triage: (directory) => omegaTriage(execute, omegaEntry, directory),
-    prepare: async (directory) => { checkouts = await prepareCheckouts(git, workspace, directory); },
-    repair: (_directory, workflowRunId) => superviseTirion(tirion, prepared().worker, workflowRunId,
-      process.env.NIGHTWATCH_TIRION_PROFILE),
-    verify: (directory) => verifyCandidate(execute, git, npmEntry, prepared(), directory),
-  });
+  const result = resumeCommand ? await resumeNightwatch(root, value, services) :
+    await runNightwatch(root, 'live', 2, services, pause ? (marker) => console.log(JSON.stringify(marker)) : undefined);
   console.log(JSON.stringify(result));
   return result.status === 'verified' ? 0 : 1;
 }

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -8,7 +8,7 @@ import { runNightwatch } from '../src/nightwatch/engine.ts';
 import type { RepairServices } from '../src/nightwatch/engine.ts';
 import { NightwatchError } from '../src/nightwatch/safety.ts';
 import { WorkerFailure } from '../src/nightwatch/worker-failure.ts';
-import { assertChangedFiles } from '../src/nightwatch/worktree.ts';
+import { assertChangedFiles, checkoutPaths } from '../src/nightwatch/worktree.ts';
 
 async function temporary(t: TestContext): Promise<string> {
   const root = await mkdtemp(join(process.env.NIGHTWATCH_TEST_SCRATCH ?? tmpdir(), 'nightwatch-'));
@@ -19,9 +19,11 @@ async function temporary(t: TestContext): Promise<string> {
 function doubles(calls: string[], options: Partial<RepairServices> = {}): RepairServices {
   return {
     triage: async () => { calls.push('triage'); return '{"decision":"repair"}'; },
-    prepare: async () => { calls.push('prepare'); },
+    base: async () => 'a'.repeat(40),
+    prepare: async (directory, base) => { calls.push('prepare'); return checkoutPaths(directory, base); },
     repair: async () => { calls.push('repair'); return 'subagent_simulated'; },
-    verify: async () => { calls.push('verify'); },
+    verify: async (directory) => { calls.push('verify'); await writeFile(join(directory, 'candidate.patch'), 'synthetic'); },
+    restore: async () => { assert.fail('restore is only for a recovery controller'); },
     ...options,
   };
 }

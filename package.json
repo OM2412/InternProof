@@ -16,6 +16,7 @@
     "nightwatch:triage-preflight": "node src/nightwatch/preflight.ts",
     "nightwatch:worker-preflight": "node src/nightwatch/worker-preflight.ts",
     "nightwatch:live": "node src/nightwatch/cli.ts live",
+    "nightwatch:resume": "node src/nightwatch/cli.ts resume",
     "test:coverage": "node -e \"require('node:fs').mkdirSync('coverage', { recursive: true })\" && node --test --test-isolation=none --experimental-test-coverage --test-coverage-include=\"src/**/*.ts\" --test-reporter=spec --test-reporter=lcov --test-reporter-destination=stdout --test-reporter-destination=coverage/lcov.info"
   },
   "devDependencies": {
