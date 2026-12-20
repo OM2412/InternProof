@@ -10,7 +10,7 @@ import type { TestContext } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { resumeNightwatch, runNightwatch } from '../src/nightwatch/engine.ts';
 import type { RepairServices } from '../src/nightwatch/engine.ts';
-import { digestJson } from '../src/nightwatch/persistence.ts';
+import { digestJson, RunPersistence } from '../src/nightwatch/persistence.ts';
 import { childEnv, failureCode } from '../src/nightwatch/safety.ts';
 import { checkoutPaths } from '../src/nightwatch/worktree.ts';
 
@@ -147,6 +147,21 @@ const childTests = { skip: process.permission && !process.permission.has('child'
 if (process.argv[2] === '--nightwatch-recovery-child') {
   await childMain(process.argv[3], process.argv[4], process.argv[5]);
 } else {
+  test('loading persisted history orders zero-padded attempts even when attempt numbers have gaps', async (t) => {
+    const root = await temporary(t);
+    const { runId, workflowRunId } = await runNightwatch(root, 'dry-run', 2);
+    const directory = join(root, runId);
+    const { workflow, input } = await readJson(join(directory, 'manifest.json'));
+    for (const [name, id] of [['00000010.json', 'attempt_ten'], ['00000003.json', 'attempt_three']]) {
+      const attempt = { runId, workflowRunId: id };
+      await writeFile(join(directory, 'attempts', name), JSON.stringify({ ...attempt, digest: digestJson(attempt) }));
+    }
+    const store = new RunPersistence(root, input, workflow, undefined, runId);
+    const { checkpoint } = await store.load();
+    assert.equal(checkpoint.phase, 'finished');
+    assert.deepEqual(store.workflowAttemptIds, [workflowRunId, 'attempt_three', 'attempt_ten']);
+  });
+
   test('a hard-killed paused controller resumes natively, with unchanged historical records', childTests, async (t) => {
     const root = await temporary(t);
     const { child, ready, directory } = await paused(t, root);

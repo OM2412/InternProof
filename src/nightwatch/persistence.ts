@@ -115,7 +115,7 @@ async function readSealed<T>(path: string, optional = false): Promise<T | undefi
 }
 
 async function numbered(directory: string): Promise<string[]> {
-  const names = (await readdir(directory)).filter((name) => /^\d+\.json$/u.test(name)).sort();
+  const names = (await readdir(directory)).filter((name) => /^\d+\.json$/u.test(name)).sort((a, b) => a.localeCompare(b, 'en-US'));
   if (names.some((name, index) => name !== filename(index + 1))) throw corrupt();
   return names;
 }
@@ -231,7 +231,7 @@ export class RunPersistence {
   async load(): Promise<Snapshot> {
     this.#event = (await numbered(this.path('events'))).length;
     const attempts = await readdir(this.path('attempts'));
-    for (const name of attempts.filter((name) => /^\d+\.json$/u.test(name)).sort()) {
+    for (const name of attempts.filter((name) => /^\d+\.json$/u.test(name)).sort((a, b) => a.localeCompare(b, 'en-US'))) {
       const attempt = await readSealed<{ runId: string; workflowRunId: string }>(this.path('attempts', name));
       if (attempt?.runId !== this.runId || !validSession(attempt.workflowRunId) || this.#attemptIds.includes(attempt.workflowRunId)) throw corrupt();
       this.#attemptIds.push(attempt.workflowRunId);
