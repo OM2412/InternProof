@@ -7,7 +7,8 @@ export type Failure = 'unsupported-issue' | 'malformed-triage' | 'triage-failed'
   'workspace-failed' | 'worker-failed' | 'worker-interrupted' | 'forbidden-change' |
   'missing-change' | 'verification-failed' | 'workflow-failed' | 'runtime-locked' |
   'persistence-failed' | 'dependency-install-failed' | 'original-tests-failed' |
-  'issue-evidence-failed' | 'regression-tests-failed' | 'typecheck-failed' | 'tests-failed' | 'build-failed';
+  'issue-evidence-failed' | 'issue-negative-cases-failed' | 'regression-tests-failed' |
+  'typecheck-failed' | 'tests-failed' | 'build-failed';
 
 export class NightwatchError extends Error {
   readonly code: Failure;

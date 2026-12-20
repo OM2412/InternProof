@@ -83,6 +83,12 @@ Runtime output is ignored under `.runtime/nightwatch/<runId>/`. `checkpoints/` h
 
 A crash or failed run after a write step starts leaves `.runtime/nightwatch/issue-2.live.lock` in place. There is no automatic write replay or resume. Read the lock's `owner.json`, the effect events, and the retained worktrees, and confirm the old worker has stopped and its changes have been reviewed or discarded before manually removing the lock. A lock without an owner receipt also requires manual inspection. Runtime directories are retained for inspection; remove them manually once no run uses them.
 
+## Section 05.3: Feedback-driven repair verification
+
+Independent evaluation of the first repair surfaced a false positive: a payment to confirm a seat on a shuttle bus is not evidence of a recruitment fee. The verifier now checks that example and other unrelated payment requests separately from the six existing positive cases. The positive classifications and exact UTF-16 span checks are unchanged. The negative cases must return `insufficient evidence`; a failure blocks candidate patch output even if all positives pass.
+
+Tirion receives both sets as acceptance criteria. Omega triage still receives only the positive examples.
+
 ## Planned, not implemented
 
 - Browser support

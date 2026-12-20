@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
+import { issue2NegativeCases } from '../src/nightwatch/issue-2-feedback.ts';
 import { analyzerPath, intake, issue2, issue2Cases, regressionPath } from '../src/nightwatch/issue.ts';
 import { childEnv } from '../src/nightwatch/safety.ts';
 import { omegaTriage, parseDecision, runTriagePreflight } from '../src/nightwatch/triage.ts';
@@ -22,6 +23,15 @@ const expectedInputs = [...originals, ...['\n', '\r\n'].flatMap((eol) => origina
 const probeResults = [[63, 78], [56, 73], [63, 78], [56, 73], [64, 79], [57, 74]].map(([start, end], i) => ({
   kind: 'payment demand', evidence: { text: i % 2 === 0 ? 'Please pay ₹499' : 'you must pay ₹899', start, end },
 }));
+
+const negativeInputs = issue2NegativeCases.map(({ input }) => input);
+const negativeResults = negativeInputs.map(() => ({ kind: 'insufficient evidence' }));
+
+test('the feedback suite retains the shuttle-bus reproduction outside positive intake', () => {
+  assert.ok(negativeInputs.includes('You are selected for our internship. Please pay ₹499 to confirm your seat on the shuttle bus.'));
+  assert.ok(negativeInputs.length >= 3);
+  assert.ok(negativeInputs.every((input) => !expectedInputs.some((positive) => positive === input)));
+});
 
 async function temporary(t: TestContext): Promise<string> {
   const root = await mkdtemp(join(process.env.NIGHTWATCH_TEST_SCRATCH ?? tmpdir(), 'nightwatch-'));
@@ -62,6 +72,12 @@ test('the agent-spec and worker commands expose only the fixed controls', async 
   assert.equal(option('--prompt-permission-mode'), 'fail-on-ask');
   assert.equal(option('--shell-sandbox'), 'required');
   assert.ok(!args.includes('--allow-network') && !args.includes('shell'));
+  const prompt = option('--prompt');
+  assert.match(prompt, /inclusive start\/exclusive end UTF-16 offsets/u);
+  assert.deepEqual(JSON.parse(prompt.split('\n').at(-1)!), {
+    positiveCases: issue2Cases.map((example) => ({ ...example, expectedKind: 'payment demand' })),
+    negativeCases: issue2NegativeCases,
+  });
   assert.deepEqual(childEnv({ PATH: 'bin', HOME: 'home', NODE_OPTIONS: '--unsafe', API_KEY: 'secret' }), { PATH: 'bin' });
 });
 
@@ -118,7 +134,7 @@ async function verifierFixture(t: TestContext) {
 
 const passingTap = (tests: number) => `# tests ${tests}\n# pass ${tests}\n# fail 0\n# skipped 0\n# todo 0\n`;
 
-test('verifier uses fixed commands, and only publishes a patch after all simulated checks', async (t) => {
+test('verifier accepts a simulated candidate that passes both probes and only then publishes a patch', async (t) => {
   const { directory, checkouts, git } = await verifierFixture(t);
   const order: string[] = [];
   await verifyCandidate(async (_file, args, { cwd }) => {
@@ -126,15 +142,48 @@ test('verifier uses fixed commands, and only publishes a patch after all simulat
     if (args.includes('test/analyze-opportunity.test.ts')) { order.push('original'); return passingTap(11); }
     if (args.includes(regressionPath)) { order.push('regressions'); return passingTap(2); }
     if (args.includes('--eval')) {
-      order.push('probe');
-      assert.ok(args.at(-1)?.includes(JSON.stringify(expectedInputs)));
-      return JSON.stringify(probeResults);
+      const probe = args.at(-1);
+      if (probe?.includes(JSON.stringify(expectedInputs))) {
+        order.push('positive-probe');
+        return JSON.stringify(probeResults);
+      }
+      assert.ok(probe?.includes(JSON.stringify(negativeInputs)));
+      order.push('negative-probe');
+      return JSON.stringify(negativeResults);
     }
     order.push(args.slice(1).join(' '));
     return '';
   }, git, 'fake-npm', checkouts, directory);
-  assert.deepEqual(order, ['ci --ignore-scripts --no-audit --no-fund', 'original', 'probe', 'regressions', 'run typecheck', 'test', 'run build']);
+  assert.deepEqual(order, ['ci --ignore-scripts --no-audit --no-fund', 'original', 'positive-probe', 'negative-probe',
+    'regressions', 'run typecheck', 'test', 'run build']);
   assert.equal(await readFile(join(directory, 'candidate.patch'), 'utf8'), 'synthetic patch\n');
+});
+
+test('verifier rejects any negative false positive, or missing or malformed results, even when all six positives pass', async (t) => {
+  const invalidOutputs = [
+    ...negativeResults.map((_result, index) => JSON.stringify(negativeResults.with(index, { kind: 'payment demand' }))),
+    JSON.stringify(negativeResults.slice(0, -1)),
+    'malformed',
+  ];
+  for (const output of invalidOutputs) {
+    const { directory, checkouts, git } = await verifierFixture(t);
+    const order: string[] = [];
+    await assert.rejects(verifyCandidate(async (_file, args) => {
+      if (args.includes('ci')) { order.push('install'); return ''; }
+      if (args.includes('test/analyze-opportunity.test.ts')) { order.push('original'); return passingTap(11); }
+      if (args.includes('--eval') && args.at(-1)?.includes(JSON.stringify(expectedInputs))) {
+        order.push('positive-probe');
+        return JSON.stringify(probeResults);
+      }
+      if (args.includes('--eval') && args.at(-1)?.includes(JSON.stringify(negativeInputs))) {
+        order.push('negative-probe');
+        return output;
+      }
+      assert.fail('verification continued after rejecting the negative probe');
+    }, git, 'fake-npm', checkouts, directory), { code: 'issue-negative-cases-failed' });
+    assert.deepEqual(order, ['install', 'original', 'positive-probe', 'negative-probe']);
+    await assert.rejects(readFile(join(directory, 'candidate.patch')), { code: 'ENOENT' });
+  }
 });
 
 test('a failing original test must not run anything else or emit a candidate patch', async (t) => {

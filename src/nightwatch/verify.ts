@@ -1,5 +1,6 @@
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
+import { issue2NegativeCases } from './issue-2-feedback.ts';
 import { analyzerPath, issue2, issue2Cases, regressionPath } from './issue.ts';
 import { atomicWrite } from './persistence.ts';
 import { childEnv, NightwatchError } from './safety.ts';
@@ -57,15 +58,21 @@ export async function verifyCandidate(run: Execute, git: Git, npmEntry: string, 
   };
   await testFile('test/analyze-opportunity.test.ts', (count) => count === 11, 'original-tests-failed');
 
-  // Use a fixed probe, not output claimed by Tirion or assertions it wrote.
-  const probe = `
+  // Use fixed probes, not output claimed by Tirion or assertions it wrote.
+  const probeInputs = (inputs: readonly string[]) => run(node, [...permissions, '--input-type=module', '--eval', `
     import { analyzeOpportunity } from './src/analyze-opportunity.ts';
-    const inputs = ${JSON.stringify(issue2Cases.map(({ input }) => input))};
+    const inputs = ${JSON.stringify(inputs)};
     const results = inputs.map((input) => analyzeOpportunity(input));
     console.log(JSON.stringify(results));
-  `;
-  assertIssueResults(await check('issue-evidence-failed', () =>
-    run(node, [...permissions, '--input-type=module', '--eval', probe], options)));
+  `], options);
+  assertIssueResults(await check('issue-evidence-failed', () => probeInputs(issue2Cases.map(({ input }) => input))));
+  await check('issue-negative-cases-failed', async () => {
+    const results: unknown = JSON.parse(await probeInputs(issue2NegativeCases.map(({ input }) => input)));
+    if (!Array.isArray(results) || results.length !== issue2NegativeCases.length ||
+      issue2NegativeCases.some(({ expectedKind }, index) => results[index]?.kind !== expectedKind)) {
+      throw new NightwatchError('issue-negative-cases-failed');
+    }
+  });
   await testFile(regressionPath, (count) => count >= 2, 'regression-tests-failed');
 
   const npm = async (args: string[], allowed: string[]): Promise<void> => {
