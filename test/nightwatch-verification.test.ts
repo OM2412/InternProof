@@ -5,12 +5,12 @@ import { basename, join } from 'node:path';
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import { issue2NegativeCases } from '../src/nightwatch/issue-2-feedback.ts';
-import { analyzerPath, intake, issue2, issue2Cases, regressionPath } from '../src/nightwatch/issue.ts';
+import { analyzerPath, intake, issue2, issue2Cases, regressionPath, supportedIssueNumbers, taskRegistry } from '../src/nightwatch/issue.ts';
 import { childEnv } from '../src/nightwatch/safety.ts';
 import { omegaTriage, parseDecision, runTriagePreflight } from '../src/nightwatch/triage.ts';
-import { assertIssueResults, verifyCandidate } from '../src/nightwatch/verify.ts';
+import { assertIssueResults, assertNoUnrelatedRegressions, otherTaskFixtures, verifyCandidate } from '../src/nightwatch/verify.ts';
 import { tirionArgs } from '../src/nightwatch/worker.ts';
-import { assertChangedFiles, checkoutPaths, Git, restoreCheckouts } from '../src/nightwatch/worktree.ts';
+import { assertChangedFiles, checkoutPaths, Git, restoreCheckouts, stageCandidate } from '../src/nightwatch/worktree.ts';
 import type { Checkouts } from '../src/nightwatch/worktree.ts';
 
 const allowed = ` M ${analyzerPath}\0?? ${regressionPath}\0`;
@@ -21,11 +21,24 @@ const originals = [
 const expectedInputs = [...originals, ...['\n', '\r\n'].flatMap((eol) => originals.map((input) =>
   input.replace(/internship\. /u, `internship.${eol}`)))];
 const probeResults = [[63, 78], [56, 73], [63, 78], [56, 73], [64, 79], [57, 74]].map(([start, end], i) => ({
-  kind: 'payment demand', evidence: { text: i % 2 === 0 ? 'Please pay ₹499' : 'you must pay ₹899', start, end },
+  kind: 'payment demand', explanation: 'synthetic explanation',
+  evidence: { text: i % 2 === 0 ? 'Please pay ₹499' : 'you must pay ₹899', start, end },
 }));
 
 const negativeInputs = issue2NegativeCases.map(({ input }) => input);
-const negativeResults = negativeInputs.map(() => ({ kind: 'insufficient evidence' }));
+function simulatedEvidence(input: string, text: string | null) {
+  if (text === null) return null;
+  const start = input.indexOf(text);
+  return { start, end: start + text.length, text };
+}
+const negativeResults = issue2NegativeCases.map(({ input, evidence, expectedKind }) => ({
+  kind: String(expectedKind), evidence: simulatedEvidence(input, evidence), explanation: 'synthetic explanation',
+}));
+const unrelated = otherTaskFixtures(2);
+const unrelatedResults = unrelated.map(({ input, expectedKind, evidence }) => ({
+  kind: expectedKind, evidence: simulatedEvidence(input, evidence), explanation: 'synthetic explanation',
+}));
+const unrelatedInputs = JSON.stringify(unrelated.map(({ input }) => input));
 
 test('the feedback suite retains the shuttle-bus reproduction outside positive intake', () => {
   assert.ok(negativeInputs.includes('You are selected for our internship. Please pay ₹499 to confirm your seat on the shuttle bus.'));
@@ -40,7 +53,7 @@ async function temporary(t: TestContext): Promise<string> {
 }
 
 test('intake and the triage envelope reject unsupported issues and untrusted fields', () => {
-  assert.throws(() => intake(3), { code: 'unsupported-issue' });
+  for (const number of [1, 7, -1, 2.5, NaN]) assert.throws(() => intake(number), { code: 'unsupported-issue' });
   assert.equal(parseDecision(' { "decision": "repair" }\n'), 'repair');
   assert.equal(parseDecision('{"decision":"decline"}'), 'decline');
   for (const raw of ['', 'null', '[]', '```json\n{"decision":"repair"}\n```',
@@ -48,6 +61,25 @@ test('intake and the triage envelope reject unsupported issues and untrusted fie
     '{"decision":false}', '{"decision":"refactor"}', '\u00a0{"decision":"repair"}', ' '.repeat(129)]) {
     assert.throws(() => parseDecision(raw), { code: 'malformed-triage' });
   }
+});
+
+test('all five trusted tasks expose immutable fixtures and distinct test paths', () => {
+  assert.deepEqual(supportedIssueNumbers, [2, 3, 4, 5, 6]);
+  assert.ok(Object.isFrozen(taskRegistry) && Object.isFrozen(supportedIssueNumbers));
+  for (const number of supportedIssueNumbers) {
+    const task = intake(number);
+    assert.deepEqual(task.paths, [analyzerPath, `test/nightwatch-issue-${number}.test.ts`]);
+    assert.equal(task.number, number);
+    assert.equal(taskRegistry[number], task);
+    assert.ok(Object.isFrozen(task) && Object.isFrozen(task.paths));
+    for (const fixtures of [task.reproductions, task.acceptance, task.controls]) {
+      assert.ok(fixtures.length > 0 && Object.isFrozen(fixtures));
+      assert.ok(fixtures.every((fixture) => Object.isFrozen(fixture) &&
+        (fixture.evidence === null || fixture.input.includes(fixture.evidence))));
+    }
+  }
+  assert.ok(negativeInputs.some((input) => input.startsWith('Our event features a talk about internships.')));
+  assert.ok(negativeInputs.some((input) => input.includes('movie')));
 });
 
 test('the agent-spec and worker commands expose only the fixed controls', async (t) => {
@@ -81,6 +113,21 @@ test('the agent-spec and worker commands expose only the fixed controls', async 
   assert.deepEqual(childEnv({ PATH: 'bin', HOME: 'home', NODE_OPTIONS: '--unsafe', API_KEY: 'secret' }), { PATH: 'bin' });
 });
 
+test('a non-#2 Strategist and worker receive only their selected trusted task', async (t) => {
+  const directory = await temporary(t);
+  const task = intake(4);
+  await omegaTriage(async (_file, args) => {
+    assert.deepEqual(JSON.parse(args[5]), { issue: 4, objective: task.objective,
+      syntheticExamples: task.acceptance.map(({ input }) => input), expectedKinds: ['insufficient evidence'] });
+    return '{"decision":"repair"}';
+  }, 'omega-launch.cjs', directory, 4);
+  const args = tirionArgs(undefined, 4);
+  const prompt = args[args.indexOf('--prompt') + 1];
+  assert.match(prompt, /test\/nightwatch-issue-4\.test\.ts/u);
+  assert.doesNotMatch(prompt, /nightwatch-issue-2|sports competition/u);
+  assert.deepEqual(JSON.parse(prompt.split('\n').at(-1)!), { reproductions: task.acceptance, controls: task.controls });
+});
+
 test('the Git file allowlist rejects staged, ignored, deleted, and lookalike paths', () => {
   assert.doesNotThrow(() => assertChangedFiles(allowed));
   for (const extra of [' M test/analyze-opportunity.test.ts', 'A  .github/workflows/other.yml',
@@ -90,6 +137,20 @@ test('the Git file allowlist rejects staged, ignored, deleted, and lookalike pat
   }
   assert.throws(() => assertChangedFiles(allowed.replace(' M ', ' D ')), { code: 'forbidden-change' });
   assert.throws(() => assertChangedFiles(` M ${analyzerPath}\0`), { code: 'missing-change' });
+});
+
+test('each task permits only its analyzer and dedicated regression file, including tracked test edits', () => {
+  for (const issue of supportedIssueNumbers) {
+    const [, path] = intake(issue).paths;
+    const changed = ` M ${analyzerPath}\0 M ${path}\0`;
+    assert.doesNotThrow(() => assertChangedFiles(changed, issue));
+    for (const other of supportedIssueNumbers.filter((number) => number !== issue)) {
+      assert.throws(() => assertChangedFiles(` M ${analyzerPath}\0 M ${intake(other).paths[1]}\0`, issue),
+        { code: 'forbidden-change' });
+    }
+    assert.throws(() => assertChangedFiles(`${changed} M test/analyze-opportunity.test.ts\0`, issue),
+      { code: 'forbidden-change' });
+  }
 });
 
 test('recovery validates existing worktree links, detached heads, base and verifier cleanliness', async (t) => {
@@ -146,6 +207,37 @@ test('verification requires both original issue messages, LF and CRLF variants, 
   }
 });
 
+test('a non-#2 target requires its own semantic result and well-formed evidence', () => {
+  for (const issue of [3, 4, 5, 6] as const) {
+    const results = intake(issue).acceptance.map(() => ({
+      kind: 'insufficient evidence', evidence: null, explanation: 'synthetic explanation',
+    }));
+    assert.doesNotThrow(() => assertIssueResults(JSON.stringify(results), issue));
+    assert.throws(() => assertIssueResults(JSON.stringify(results.with(0, { ...results[0], kind: 'payment demand' })), issue),
+      { code: 'issue-evidence-failed' });
+  }
+});
+
+test('staging a tracked non-#2 regression copies only that task’s files and returns the pristine analyzer', async (t) => {
+  const directory = await temporary(t);
+  const checkouts = checkoutPaths(directory, 'base');
+  const [, regression] = intake(4).paths;
+  for (const path of [checkouts.worker, checkouts.verifier]) {
+    await mkdir(join(path, 'src'), { recursive: true });
+    await mkdir(join(path, 'test'));
+    const marker = path === checkouts.worker ? 'candidate' : 'pristine';
+    for (const name of [analyzerPath, regression]) await writeFile(join(path, name), marker);
+  }
+  const git = new Git('fake-git', async (_file, args, { cwd }) => {
+    if (args.includes('rev-parse')) return checkouts.base;
+    assert.ok(args.includes('status'));
+    return (await readFile(join(cwd, analyzerPath), 'utf8')) === 'candidate' ? ` M ${analyzerPath}\0 M ${regression}\0` : '';
+  });
+  assert.equal(await stageCandidate(git, checkouts, 4), 'pristine');
+  assert.equal(await readFile(join(checkouts.verifier, regression), 'utf8'), 'candidate');
+  assert.deepEqual(await readdir(join(checkouts.verifier, 'test')), ['nightwatch-issue-4.test.ts']);
+});
+
 async function verifierFixture(t: TestContext) {
   const directory = await temporary(t);
   const checkouts: Checkouts = { base: 'base', worker: join(directory, 'worker'),
@@ -175,6 +267,11 @@ test('verifier accepts a simulated candidate that passes both probes and only th
   const { directory, checkouts, git } = await verifierFixture(t);
   const order: string[] = [];
   await verifyCandidate(async (_file, args, { cwd }) => {
+    if (args.includes('--eval') && args.at(-1)?.includes(unrelatedInputs)) {
+      order.push(cwd === checkouts.verifier ? 'candidate-unrelated' : 'baseline-unrelated');
+      assert.ok(cwd === checkouts.verifier || cwd === join(directory, 'baseline-probe'));
+      return JSON.stringify(unrelatedResults);
+    }
     assert.equal(cwd, checkouts.verifier);
     if (args.includes('test/analyze-opportunity.test.ts')) { order.push('original'); return passingTap(11); }
     if (args.includes(regressionPath)) { order.push('regressions'); return passingTap(2); }
@@ -192,13 +289,13 @@ test('verifier accepts a simulated candidate that passes both probes and only th
     return '';
   }, git, 'fake-npm', checkouts, directory);
   assert.deepEqual(order, ['ci --ignore-scripts --no-audit --no-fund', 'original', 'positive-probe', 'negative-probe',
-    'regressions', 'run typecheck', 'test', 'run build']);
+    'baseline-unrelated', 'candidate-unrelated', 'regressions', 'run typecheck', 'test', 'run build']);
   assert.equal(await readFile(join(directory, 'candidate.patch'), 'utf8'), 'synthetic patch\n');
 });
 
 test('verifier rejects any negative false positive, or missing or malformed results, even when all six positives pass', async (t) => {
   const invalidOutputs = [
-    ...negativeResults.map((_result, index) => JSON.stringify(negativeResults.with(index, { kind: 'payment demand' }))),
+    ...negativeResults.map((result, index) => JSON.stringify(negativeResults.with(index, { ...result, kind: 'payment demand' }))),
     JSON.stringify(negativeResults.slice(0, -1)),
     'malformed',
   ];
@@ -221,6 +318,42 @@ test('verifier rejects any negative false positive, or missing or malformed resu
     assert.deepEqual(order, ['install', 'original', 'positive-probe', 'negative-probe']);
     await assert.rejects(readFile(join(directory, 'candidate.patch')), { code: 'ENOENT' });
   }
+});
+
+test('unrelated pre-existing failures may remain or improve, but new or changed failures block the candidate', () => {
+  const cases = [intake(3).reproductions[0], intake(4).controls[0]];
+  const baseline = [
+    { kind: 'payment demand', evidence: simulatedEvidence(cases[0].input, 'mandatory joining fee'), explanation: 'synthetic existing defect' },
+    { kind: 'no-fee statement', evidence: simulatedEvidence(cases[1].input, cases[1].evidence), explanation: 'synthetic correct result' },
+  ];
+  const repaired = { kind: 'insufficient evidence', evidence: null, explanation: 'synthetic explanation' };
+  assert.doesNotThrow(() => assertNoUnrelatedRegressions(JSON.stringify(baseline), JSON.stringify(baseline), cases));
+  assert.doesNotThrow(() => assertNoUnrelatedRegressions(JSON.stringify(baseline), JSON.stringify([repaired, baseline[1]]), cases));
+  assert.throws(() => assertNoUnrelatedRegressions(JSON.stringify(baseline), JSON.stringify([baseline[0], repaired]), cases),
+    { code: 'unrelated-regression' });
+  const differentDefect = { ...baseline[0], kind: 'no-fee statement' };
+  assert.throws(() => assertNoUnrelatedRegressions(JSON.stringify(baseline), JSON.stringify([differentDefect, baseline[1]]), cases),
+    { code: 'unrelated-regression' });
+});
+
+test('the verifier withholds the patch when unrelated results newly regress', async (t) => {
+  const { directory, checkouts, git } = await verifierFixture(t);
+  await assert.rejects(verifyCandidate(async (_file, args, { cwd }) => {
+    if (args.includes('ci')) return '';
+    if (args.includes('test/analyze-opportunity.test.ts')) return passingTap(11);
+    assert.ok(args.includes('--eval'));
+    const code = args.at(-1)!;
+    if (code.includes(JSON.stringify(expectedInputs))) return JSON.stringify(probeResults);
+    if (code.includes(JSON.stringify(negativeInputs))) return JSON.stringify(negativeResults);
+    assert.ok(code.includes(unrelatedInputs));
+    if (cwd !== checkouts.verifier) return JSON.stringify(unrelatedResults);
+    const previouslyCorrect = unrelated.findIndex(({ expectedKind }) => expectedKind === 'payment demand');
+    assert.ok(previouslyCorrect >= 0);
+    return JSON.stringify(unrelatedResults.with(previouslyCorrect, {
+      kind: 'insufficient evidence', evidence: null, explanation: 'synthetic new defect',
+    }));
+  }, git, 'fake-npm', checkouts, directory), { code: 'unrelated-regression' });
+  await assert.rejects(readFile(join(directory, 'candidate.patch')), { code: 'ENOENT' });
 });
 
 test('a failing original test must not run anything else or emit a candidate patch', async (t) => {

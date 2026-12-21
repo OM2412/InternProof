@@ -45,7 +45,7 @@ Fork pull requests run local checks but skip Sonar authentication and scanning b
 
 ## Section 04: NightWatch repair engine
 
-NightWatch accepts only [GitHub issue #2](https://github.com/OM2412/InternProof/issues/2). Intake uses two curated synthetic examples; it does not download GitHub issue text, comments, attachments, or student data. The issue itself is not fixed by installing or testing the engine.
+The original repair engine covered only [GitHub issue #2](https://github.com/OM2412/InternProof/issues/2). Section 07A now supports the five curated issues #2–6. Repair intake uses local synthetic fixtures; it does not download issue text, comments, attachments, or student data. Installing or testing NightWatch does not repair the analyzer.
 
 ```powershell
 npm run nightwatch:dry-run -- --issue 2
@@ -77,9 +77,9 @@ After reviewing and committing the engine, explicitly start one live repair from
 npm run nightwatch:live -- --issue 2
 ```
 
-The live graph checks the triage decision before creating detached worker and verification worktrees from committed `HEAD` in an isolated local clone. Tirion has workspace access, a time limit, no shell or subagents in its tool allowlist, and `fail-on-ask`. NightWatch accepts only a modification to `src/analyze-opportunity.ts` and a new `test/nightwatch-issue-2.test.ts`. It rejects forbidden Git changes (including ignored output) and copies just the accepted files into the separate verifier. Verification runs the original 11 tests, checks both original examples and their LF and CRLF variants for the expected classification and exact UTF-16 evidence spans, runs the new regression tests, and requires `npm run typecheck`, `npm test`, and `npm run build` to pass. Verification installs locked dependencies without lifecycle scripts and runs the test and build scripts with Node filesystem permissions. These guards are not a general-purpose OS sandbox for hostile patches; review the candidate before applying it.
+The live graph checks the triage decision before creating detached worker and verification worktrees from committed `HEAD` in an isolated local clone. Tirion has workspace access, a time limit, no shell or subagents in its tool allowlist, and `fail-on-ask`. NightWatch accepts only changes to `src/analyze-opportunity.ts` and the selected issue's dedicated regression file. The verifier installs locked dependencies without lifecycle scripts and runs test and build scripts with Node filesystem permissions. These guards are not a general-purpose OS sandbox for hostile patches; review a verified candidate before applying it.
 
-Runtime output is ignored under `.runtime/nightwatch/<runId>/`. `checkpoints/` holds the actual Omega snapshots, `events/` holds timestamped JSON records without transcripts or raw process output, and `result.json` records the run outcome and completed steps. Worker failures record only their status, exit code when available, and a known failure category, not raw output or environment values. Use `candidate.patch` only when `result.json` says `verified`. No patch is automatically applied, committed, pushed, or merged. No live repair or SonarQube analysis was performed for this implementation; local checks do not establish a quality-gate result.
+Runtime output is ignored under `.runtime/nightwatch/<runId>/`. `checkpoints/` holds the actual Omega snapshots, `events/` holds timestamped JSON records without transcripts or raw process output, and `result.json` records the run outcome and completed steps. Worker failures record only their status, exit code when available, and a known failure category, not raw output or environment values. Use `candidate.patch` only when `result.json` says `verified`. No patch is automatically applied, committed, pushed, or merged. Local checks do not establish a SonarQube quality-gate result.
 
 ## Section 05.3: Feedback-driven repair verification
 
@@ -113,7 +113,7 @@ if ($ready.kind -ne 'nightwatch.recovery-ready') { throw 'Expected the recovery-
 $runId = $ready.runId
 $controllerPid = [int]$ready.controllerPid
 $runDir = Join-Path '.runtime\nightwatch' $runId
-$owner = Get-Content '.runtime\nightwatch\issue-2.live.lock\owner.json' -Raw | ConvertFrom-Json
+$owner = Get-Content ".runtime\nightwatch\issue-$($ready.issue).live.lock\owner.json" -Raw | ConvertFrom-Json
 $controller = Get-Process -Id $controllerPid -ErrorAction Stop
 if ($owner.runId -ne $runId -or $owner.pid -ne $controllerPid -or $controller.ProcessName -ne 'node' -or
     $controller.StartTime.ToUniversalTime() -gt ([DateTimeOffset]::Parse($owner.at)).UtcDateTime) {
@@ -135,12 +135,42 @@ A successful drill shows the same `runId`, a new Omega attempt linked to `$ready
 - On rejection, retain the lock, records, and worktrees. Inspect `owner.json`, `controllers/`, `effects/`, and the retained worktrees. Before manually retiring a lock, confirm that all controllers and subprocesses have stopped and review or discard the candidate. Do not edit receipts or checkpoints to bypass a rejection.
 - This is single-host **process-crash** recovery on a local filesystem with atomic file publication and hard links (e.g. NTFS). Checksums detect accidental corruption, not malicious local modifications. Host power loss, unsupported filesystems, a moved runtime directory, and distributed ownership are outside the guarantee.
 
-The regression suite hard-kills and restarts real Node controllers using the installed Omega SDK with deterministic service doubles. It tests native continuation and safety refusals, not live Gemini/Tirion or a live candidate. The restricted verifier's nested `npm test` skips the child-process tests because that verifier deliberately forbids child processes. Run `npm test` from the normal workspace to exercise them. Existing successful live runs and their checkpoints are not live crash-recovery evidence; this implementation does not include a paid live drill.
+The regression suite hard-kills and restarts real Node controllers using the installed Omega SDK with deterministic service doubles. It tests native continuation and safety refusals, not live Gemini/Tirion or a live candidate. The restricted verifier's nested `npm test` skips the child-process tests because that verifier deliberately forbids child processes. Run `npm test` from the normal workspace to exercise them. A completed live run alone does not prove recovery. The Section 06 live pull-the-plug drill was demonstrated separately; Section 07A does not rerun a paid drill.
 
-## Planned, not implemented
+## Section 07A: Multi-issue crew and read-only Scout
 
-- Browser support
-- General issue intake, scheduled repairs, and unattended reconciliation of interrupted effects
+| Role | Implemented in 07A |
+| --- | --- |
+| Scout | A separate, read-only Omega workflow queries public GitHub and SonarQube Cloud metadata and prints a sanitized discovery report. |
+| Strategist | The existing tool-free Omega/Gemini assessment receives only the selected local task and returns `repair` or `decline`. |
+| Repair Engineer | The existing Omega-supervised Tirion worker receives only local fixtures and the selected two-file edit scope. |
+| Quality Guardian | The isolated verifier checks the target independently, compares unrelated task fixtures against the same base, and enforces the existing local quality checks. |
+| Commander | The manual CLI, per-task locks, effect receipts and native Omega resume exist; a durable scheduler and Scout-to-repair orchestration do not. |
+
+The immutable registry is the only source of repair tasks. It covers [#2 shortlist/orientation](https://github.com/OM2412/InternProof/issues/2), [#3 employer-paid fees](https://github.com/OM2412/InternProof/issues/3), [#4 refunds](https://github.com/OM2412/InternProof/issues/4), [#5 warnings](https://github.com/OM2412/InternProof/issues/5), and [#6 unrelated registration fees](https://github.com/OM2412/InternProof/issues/6). The #2 fixtures include the previous shuttle bus case and unrelated event/movie seat booking. No production analyzer logic was changed in this section. The five `test/nightwatch-issue-N.test.ts` files start with contrast cases that pass the base analyzer; a repair must add regression coverage for its defect and satisfy the independent target fixtures.
+
+```powershell
+npm run nightwatch:scout                    # Live, anonymous public reads; Sonar main
+npm run nightwatch:scout -- --pr 8           # Live reads; Sonar PR #8 only
+npm run nightwatch:scout -- --offline        # Simulated data; no network or model
+npm run nightwatch:dry-run -- --issue 4      # Simulated repair orchestration; no model
+npm run nightwatch:live -- --issue 4         # Manual, paid model calls after review
+npm run nightwatch:resume -- --run $runId --issue 4  # Optional expected issue guard
+```
+
+Scout reads only `api.github.com` for `OM2412/InternProof` issue metadata and `sonarcloud.io` for project `OM2412_InternProof`. Anonymous GETs have a five-second deadline and a 256 KiB response cap, with at most five Sonar issue pages and no redirects or retries. After a rate limit it stops requesting that source. A PR request never falls back to main. The stdout JSON includes scan timestamps, scope, per-source errors and each task's eligibility. A successful empty findings list is distinct from a partial or unavailable result. Exit codes: `0` complete observation (including a retrieved red gate), `1` incomplete, `2` invalid usage.
+
+Open curated issues are eligible for manual selection, not queued; all Sonar findings are `needs-review`. `--offline` reports `mode: "offline-simulated"`, never a real quality-gate result. Issue or finding text, remote URLs, comments and personal metadata are not passed to models, commands or patch automation. The two APIs are independent observations, not an atomic snapshot.
+
+For a candidate, the Guardian accepts only `src/analyze-opportunity.ts` and the selected `test/nightwatch-issue-N.test.ts`. It runs all 11 original analyzer tests and checks the target's locally authored reproductions and controls, including exact UTF-16 slices for non-null evidence. For other tasks it compares independent probes of the pristine committed analyzer and candidate in separate processes: an unchanged existing failure or an improvement is allowed, but a new or changed failure blocks the patch. It also requires the dedicated regression tests, typecheck, full test suite and build. Output stays local and requires human review; the live Sonar Scout reports the existing analysis, not the quality gate for an unsubmitted candidate.
+
+Resume reads the issue and task fingerprint from the sealed run manifest and verifies them against the selected registry entry and checkpoint. The same issue lock prevents a duplicate controller while its repair is running; separate issues have separate isolated checkouts, not coordinated merge order. Older active checkpoints from the issue-2-only workflow are incompatible and fail closed without migration or rewriting the historical run directories. Existing completed history remains inspectable.
+
+### Section 07B and later: not implemented
+
+- Durable Commander scheduling, six-hour unattended runs, and reconciliation of uncertain effects.
+- Candidate publication, merge coordination, and Sonar-driven rerouting.
+- Arbitrary GitHub issue intake, authenticated/private discovery, browser support, or automatic fix generation from Sonar findings.
 
 This project includes no website, Java backend, authentication, or browser extension.
 

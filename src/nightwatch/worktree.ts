@@ -1,6 +1,7 @@
 import { lstat, readFile, realpath, writeFile } from 'node:fs/promises';
-import { basename, isAbsolute, join, resolve } from 'node:path';
-import { analyzerPath, regressionPath } from './issue.ts';
+import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
+import { intake } from './issue.ts';
+import type { SupportedIssue } from './issue.ts';
 import { childEnv, execute, NightwatchError } from './safety.ts';
 import type { Execute } from './safety.ts';
 
@@ -59,7 +60,8 @@ export async function prepareCheckouts(git: Git, source: string, directory: stri
   return { base, gitStore, worker, verifier };
 }
 
-export async function restoreCheckouts(git: Git, checkouts: Checkouts, repaired: boolean, verified: boolean): Promise<void> {
+export async function restoreCheckouts(git: Git, checkouts: Checkouts, repaired: boolean, verified: boolean,
+  issue: SupportedIssue = 2): Promise<void> {
   const { base, worker, verifier, gitStore } = checkouts;
   const common = join(gitStore, '.git');
   try {
@@ -85,7 +87,7 @@ export async function restoreCheckouts(git: Git, checkouts: Checkouts, repaired:
           (await git.call(checkout, 'rev-parse', '--verify', 'HEAD^{commit}')).trim() !== base) throw new Error();
     }
     const workerStatus = await git.status(worker);
-    if (repaired) assertChangedFiles(workerStatus);
+    if (repaired) assertChangedFiles(workerStatus, issue);
     else if (workerStatus) throw new Error();
     // A completed verification already has a sealed patch receipt. Before verification,
     // a dirty verifier instead indicates an interrupted or externally altered checkout.
@@ -95,14 +97,16 @@ export async function restoreCheckouts(git: Git, checkouts: Checkouts, repaired:
   }
 }
 
-export function assertChangedFiles(porcelain: string): void {
+export function assertChangedFiles(porcelain: string, issue: SupportedIssue = 2): void {
+  const [analyzerPath, regressionPath] = intake(issue).paths;
   const seen = new Set<string>();
   if (porcelain && !porcelain.endsWith('\0')) throw new NightwatchError('forbidden-change');
   for (const entry of porcelain.split('\0').slice(0, -1)) {
     const status = entry.slice(0, 2);
     const path = entry.slice(3);
-    const allowed = (path === analyzerPath && [' M', 'M ', 'MM'].includes(status)) ||
-      (path === regressionPath && ['??', 'A ', 'AM'].includes(status));
+    const modified = [' M', 'M ', 'MM'].includes(status);
+    const allowed = (path === analyzerPath && modified) ||
+      (path === regressionPath && (modified || ['??', 'A ', 'AM'].includes(status)));
     if (!allowed || entry[2] !== ' ' || seen.has(path)) throw new NightwatchError('forbidden-change');
     seen.add(path);
   }
@@ -125,17 +129,26 @@ async function readCandidate(root: string, relative: string): Promise<string> {
   }
 }
 
-export async function stageCandidate(git: Git, checkouts: Checkouts): Promise<void> {
+export async function stageCandidate(git: Git, checkouts: Checkouts, issue: SupportedIssue = 2): Promise<string> {
+  const [analyzerPath, regressionPath] = intake(issue).paths;
   const { worker, verifier, base } = checkouts;
   for (const checkout of [worker, verifier]) {
     const head = (await git.call(checkout, 'rev-parse', 'HEAD')).trim();
     if (head !== base) throw new NightwatchError('forbidden-change');
   }
-  assertChangedFiles(await git.status(worker));
+  assertChangedFiles(await git.status(worker), issue);
   if (await git.status(verifier)) throw new NightwatchError('forbidden-change');
+  const baseline = await readCandidate(verifier, analyzerPath);
   const analyzer = await readCandidate(worker, analyzerPath);
   const regression = await readCandidate(worker, regressionPath);
+  const destination = join(verifier, regressionPath);
+  if (await realpath(dirname(destination)) !== resolve(dirname(destination))) throw new NightwatchError('forbidden-change');
+  const trackedRegression = await readCandidate(verifier, regressionPath).then(() => true, (error: unknown) => {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return false;
+    throw error;
+  });
   await writeFile(join(verifier, analyzerPath), analyzer);
-  await writeFile(join(verifier, regressionPath), regression, { flag: 'wx' });
-  assertChangedFiles(await git.status(verifier));
+  await writeFile(destination, regression, { flag: trackedRegression ? 'w' : 'wx' });
+  assertChangedFiles(await git.status(verifier), issue);
+  return baseline;
 }

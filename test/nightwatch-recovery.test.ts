@@ -62,8 +62,9 @@ function services(root: string, scenario: string): RepairServices {
 
 async function childMain(root: string, scenario: string, id?: string) {
   try {
+    const issue = scenario === 'pause-task-4' ? 4 : 2;
     const result = id ? await resumeNightwatch(root, id, services(root, scenario)) :
-      await runNightwatch(root, 'live', 2, services(root, scenario), scenario === 'pause' ? print : undefined);
+      await runNightwatch(root, 'live', issue, services(root, scenario), scenario.startsWith('pause') ? print : undefined);
     print(result);
     process.exitCode = result.status === 'verified' ? 0 : 1;
   } catch (error) {
@@ -134,10 +135,11 @@ async function records(directory: string): Promise<Map<string, string>> {
   return new Map(await Promise.all(files.map(async (file) => [file, await readFile(join(directory, file), 'utf8')] as const)));
 }
 
-async function paused(t: TestContext, root: string) {
-  const child = controller(t, root, 'pause');
+async function paused(t: TestContext, root: string, issue: 2 | 4 = 2) {
+  const child = controller(t, root, issue === 4 ? 'pause-task-4' : 'pause');
   const ready = await child.marker('nightwatch.recovery-ready');
   assert.equal(ready.controllerPid, child.pid);
+  assert.equal(ready.issue, issue);
   assert.deepEqual(ready.completed, stages.slice(0, 5));
   return { child, ready, directory: join(root, ready.runId) };
 }
@@ -238,13 +240,27 @@ if (process.argv[2] === '--nightwatch-recovery-child') {
 
   test('a completed effect receipt bridges a missing Omega checkpoint without re-running the repair', childTests, async (t) => {
     const root = await temporary(t);
-    const { child, ready, directory } = await paused(t, root);
+    const { child, ready, directory } = await paused(t, root, 4);
     await child.stop();
+    await assert.rejects(resumeNightwatch(root, ready.runId, services(root, 'resume'), 2), { code: 'recovery-incompatible' });
+    assert.deepEqual(await readdir(join(directory, 'controllers')), []);
+    const manifestPath = join(directory, 'manifest.json');
+    const original = await readJson(manifestPath);
+    const { digest: _, ...otherTask } = original;
+    otherTask.input = { ...otherTask.input, issue: 2 };
+    await writeFile(manifestPath, JSON.stringify({ ...otherTask, digest: digestJson(otherTask) }));
+    await assert.rejects(resumeNightwatch(root, ready.runId, services(root, 'resume')), { code: 'recovery-incompatible' });
+    await writeFile(manifestPath, JSON.stringify(original));
     // Simulate a kill after the receipt was published but before the checkpoint was published.
     const checkpoints = join(directory, 'checkpoints');
     const latest = [...(await records(checkpoints)).keys()].at(-1)!;
     await rename(join(checkpoints, latest), join(directory, 'unpublished-checkpoint.fixture'));
-    const resumed = await resumeNightwatch(root, ready.runId, services(root, 'resume'));
+    const service = services(root, 'resume');
+    const { restore, verify } = service;
+    service.restore = (...args) => { assert.equal(args[3], 4); return restore(...args); };
+    service.verify = (...args) => { assert.equal(args[2], 4); return verify(...args); };
+    const resumed = await resumeNightwatch(root, ready.runId, service, 4);
+    assert.equal(resumed.issue, 4);
     assert.equal(resumed.status, 'verified');
     assert.equal(await readFile(join(root, 'calls.txt'), 'utf8'), 'triage\nprepare\nrepair\nrestore\nverify\n');
   });

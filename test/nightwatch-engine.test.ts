@@ -68,6 +68,34 @@ test('the live graph with deterministic doubles runs the worker and verifier in 
   assert.deepEqual(await readdir(root), [result.runId]);
 });
 
+test('task-specific ownership blocks duplicates while another task can proceed at the repair boundary', async (t) => {
+  const root = await temporary(t);
+  const entered = Promise.withResolvers<void>();
+  const release = Promise.withResolvers<void>();
+  const calls: string[] = [];
+  const active = runNightwatch(root, 'live', 3, doubles(calls, {
+    repair: async (_checkouts, _run, issue) => {
+      assert.equal(issue, 3);
+      calls.push('repair');
+      entered.resolve();
+      await release.promise;
+      return 'subagent_simulated';
+    },
+  }));
+  try {
+    await Promise.race([entered.promise, active.then(() => assert.fail('Did not enter repair'))]);
+    await assert.rejects(runNightwatch(root, 'live', 3, doubles(calls)), { code: 'runtime-locked' });
+    assert.deepEqual(calls, ['triage', 'prepare', 'repair']);
+    const other = await runNightwatch(root, 'live', 4, doubles([]));
+    assert.equal(other.status, 'verified');
+    assert.equal(other.issue, 4);
+  } finally {
+    release.resolve();
+    assert.equal((await active).status, 'verified');
+  }
+  assert.deepEqual(calls, ['triage', 'prepare', 'repair', 'verify']);
+});
+
 test('declined or malformed triage never starts a write step and never saves raw model text', async (t) => {
   const root = await temporary(t);
   for (const [answer, status] of [['{"decision":"decline"}', 'declined'], ['private-model-output', 'failed']]) {

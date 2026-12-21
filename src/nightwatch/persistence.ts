@@ -3,6 +3,8 @@ import { link, lstat, mkdir, open, readFile, readdir, realpath, rename, rm, rmdi
 import { basename, dirname, join, resolve } from 'node:path';
 import type { AgentWorkflowCheckpoint, AgentWorkflowStreamEvent } from '@future-agi/omega-core/workflow';
 import type { JsonObject } from '@future-agi/omega-core';
+import { isSupportedIssue } from './issue.ts';
+import type { SupportedIssue } from './issue.ts';
 import { NightwatchError } from './safety.ts';
 import type { Failure } from './safety.ts';
 import type { WorkerFailureDetails } from './worker-failure.ts';
@@ -64,7 +66,7 @@ const exists = (error: unknown) => (error as NodeJS.ErrnoException).code === 'EE
 const missing = (error: unknown) => (error as NodeJS.ErrnoException).code === 'ENOENT';
 export const corrupt = () => new NightwatchError('recovery-corrupt');
 
-export type WorkflowInput = { issue: number; mode: Mode };
+export type WorkflowInput = { issue: SupportedIssue; mode: Mode };
 type Manifest = { schema: 1; runId: string; workflow: string; input: WorkflowInput; base?: string };
 type Snapshot = { runId: string; workflowRunId: string; manifest: string; sequence: number; checkpoint: AgentWorkflowCheckpoint };
 type Owner = { runId: string; pid: number };
@@ -178,17 +180,21 @@ export class RunPersistence {
     await this.event('run.started');
   }
 
-  static async open(root: string, runId: string, workflow: string): Promise<RunPersistence> {
+  static async open(root: string, runId: string, workflowFor: (issue: SupportedIssue) => string,
+    expectedIssue?: SupportedIssue): Promise<RunPersistence> {
     if (!validRunId(runId)) throw corrupt();
     const directory = join(root, runId);
     try { await inspectDirectory(directory); }
     catch { throw corrupt(); }
     const manifest = await readSealed<Manifest>(join(directory, 'manifest.json'));
     if (manifest?.runId !== runId || !isObject(manifest.input)) throw corrupt();
-    if (manifest.schema !== 1 || manifest.workflow !== workflow || manifest.input.mode !== 'live' ||
-        manifest.input.issue !== 2) throw new NightwatchError('recovery-incompatible');
+    const issue = manifest.input.issue;
+    if (manifest.schema !== 1 || manifest.input.mode !== 'live' || !isSupportedIssue(issue) ||
+        (expectedIssue !== undefined && issue !== expectedIssue) || manifest.workflow !== workflowFor(issue)) {
+      throw new NightwatchError('recovery-incompatible');
+    }
     if (!validBase(manifest.base)) throw corrupt();
-    return new RunPersistence(root, manifest.input, workflow, manifest.base, runId);
+    return new RunPersistence(root, manifest.input, manifest.workflow, manifest.base, runId);
   }
 
   async claim(): Promise<void> {

@@ -3,6 +3,7 @@ import { AgentWorkflowRunner, OmegaRuntime, ToolRegistry, defineTool, defineWork
 import type { JsonObject } from '@future-agi/omega-core';
 import type { AgentWorkflowCheckpoint } from '@future-agi/omega-core/workflow';
 import { intake } from './issue.ts';
+import type { SupportedIssue } from './issue.ts';
 import { corrupt, digestJson, effects, isObject, RunPersistence, validBase, validSession } from './persistence.ts';
 import type { Mode, ResultStatus } from './persistence.ts';
 import { failureCode, NightwatchError } from './safety.ts';
@@ -14,16 +15,17 @@ import type { Checkouts } from './worktree.ts';
 
 export interface RepairServices {
   base(): Promise<string>;
-  triage(directory: string): Promise<string>;
+  triage(directory: string, issue: SupportedIssue): Promise<string>;
   prepare(directory: string, base: string): Promise<Checkouts>;
-  repair(checkouts: Checkouts, workflowRunId: string): Promise<string>;
-  verify(directory: string, checkouts: Checkouts): Promise<void>;
-  restore(checkouts: Checkouts, repaired: boolean, verified: boolean): Promise<void>;
+  repair(checkouts: Checkouts, workflowRunId: string, issue: SupportedIssue): Promise<string>;
+  verify(directory: string, checkouts: Checkouts, issue: SupportedIssue): Promise<void>;
+  restore(checkouts: Checkouts, repaired: boolean, verified: boolean, issue: SupportedIssue): Promise<void>;
 }
 
 export interface RecoveryReady {
   kind: 'nightwatch.recovery-ready';
   runId: string;
+  issue: SupportedIssue;
   controllerPid: number;
   workflowRunId: string;
   checkpointId: string;
@@ -41,14 +43,14 @@ function definition(mode: Mode) {
     workflowEdge('prepare', 'repair'), workflowEdge('repair', 'verify'), workflowEdge('verify', 'output'),
   );
   else edges.push(workflowEdge('triage', 'output'));
-  return defineWorkflow({ id: `internproof-nightwatch-${mode}`, name: 'InternProof NightWatch', version: '2',
+  return defineWorkflow({ id: `internproof-nightwatch-${mode}`, name: 'InternProof NightWatch', version: '3',
     steps: [inputStep('input'), ...steps.map((name) => toolStep(name, name)), outputStep('output')], edges,
   }).workflow;
 }
 
 type Workflow = ReturnType<typeof definition>;
 // Change the workflow version for incompatible changes to stage/receipt semantics, even if the graph is unchanged.
-const identity = (workflow: Workflow) => digestJson({ omega: '1.5.0', workflow });
+const identity = (workflow: Workflow, issue: SupportedIssue) => digestJson({ omega: '1.5.0', workflow, task: intake(issue) });
 
 export async function runNightwatch(root: string, mode: Mode, number: number, services?: RepairServices,
   pauseAfterRepair?: ReportReady) {
@@ -57,7 +59,7 @@ export async function runNightwatch(root: string, mode: Mode, number: number, se
   const base = mode === 'live' ? await services?.base() : undefined;
   if (mode === 'live' && !validBase(base)) throw new NightwatchError('workspace-failed');
   const workflow = definition(mode);
-  const store = new RunPersistence(root, { issue: issue.number, mode }, identity(workflow), base);
+  const store = new RunPersistence(root, { issue: issue.number, mode }, identity(workflow, issue.number), base);
   await store.start();
   return executeWorkflow(store, workflow, services, undefined, pauseAfterRepair);
 }
@@ -81,6 +83,9 @@ async function validateBoundary(store: RunPersistence, checkpoint: AgentWorkflow
       digestJson(checkpoint.state.input) !== digestJson(store.input) || !isObject(checkpoint.state.nodes) ||
       !Array.isArray(checkpoint.state.steps) || !validSession(checkpoint.graphFingerprint)) throw corrupt();
   const nodes = checkpoint.state.nodes;
+  const intakeResult = nodes.intake;
+  if (checkpoint.superstep >= 1 && (!isObject(intakeResult) || !isObject(intakeResult.content) ||
+      intakeResult.content.issue !== store.input.issue)) throw corrupt();
   const triage = nodes.triage;
   if (triage === undefined && (checkpoint.superstep === 0 || checkpoint.superstep === 1)) {
     throw new NightwatchError('recovery-incompatible'); // Never repeat a possibly billed triage call.
@@ -111,7 +116,7 @@ async function validateBoundary(store: RunPersistence, checkpoint: AgentWorkflow
   if (verified) {
     if (verified.patchDigest !== await store.artifactDigest().catch(() => { throw corrupt(); })) throw corrupt();
   }
-  if (prepared) await services.restore(savedCheckouts(store, prepared), Boolean(repaired), Boolean(verified));
+  if (prepared) await services.restore(savedCheckouts(store, prepared), Boolean(repaired), Boolean(verified), store.input.issue);
 }
 
 function effectOutput(effect: 'prepare' | 'repair' | 'verify', receipt: JsonObject): JsonObject {
@@ -120,9 +125,9 @@ function effectOutput(effect: 'prepare' | 'repair' | 'verify', receipt: JsonObje
   return { verified: true };
 }
 
-export async function resumeNightwatch(root: string, runId: string, services: RepairServices) {
+export async function resumeNightwatch(root: string, runId: string, services: RepairServices, expectedIssue?: SupportedIssue) {
   const workflow = definition('live');
-  const store = await RunPersistence.open(root, runId, identity(workflow));
+  const store = await RunPersistence.open(root, runId, (issue) => identity(workflow, issue), expectedIssue);
   try {
     await store.claim();
     const { checkpoint } = await store.load();
@@ -152,9 +157,9 @@ async function executeWorkflow(store: RunPersistence, workflow: Workflow, servic
   };
 
   const tools = [
-    tool('intake', 'unsupported-issue', () => ({ issue: intake(issue).number })),
+    tool('intake', 'unsupported-issue', () => ({ issue })),
     tool('triage', 'triage-failed', async () => ({
-      decision: parseDecision(await (services ? services.triage(store.directory) : dryRunTriage())),
+      decision: parseDecision(await (services ? services.triage(store.directory, issue) : dryRunTriage())),
     })),
   ];
   if (mode === 'live' && services) tools.push(
@@ -166,12 +171,12 @@ async function executeWorkflow(store: RunPersistence, workflow: Workflow, servic
     tool('repair', 'worker-failed', async () => effectOutput('repair', await store.effect('repair', async () => {
       const workflowRunId = store.workflowRunId;
       if (!workflowRunId) throw new NightwatchError('workflow-failed');
-      const sessionId = await services.repair(checkouts(), workflowRunId);
+      const sessionId = await services.repair(checkouts(), workflowRunId, issue);
       if (!validSession(sessionId)) throw new NightwatchError('worker-failed');
       return { sessionId };
     }))),
     tool('verify', 'verification-failed', async () => effectOutput('verify', await store.effect('verify', async () => {
-      await services.verify(store.directory, checkouts());
+      await services.verify(store.directory, checkouts(), issue);
       return { patchDigest: await store.artifactDigest() };
     }))),
   );
@@ -188,7 +193,7 @@ async function executeWorkflow(store: RunPersistence, workflow: Workflow, servic
         await store.checkpoint(saved, workflowRunId);
         if (pauseAfterRepair && saved.phase === 'after_superstep' && saved.completedNodeIds.at(-1) === 'repair' &&
             sameList(saved.nextNodeIds, ['verify'])) {
-          await pauseAfterRepair({ kind: 'nightwatch.recovery-ready', runId: store.runId, controllerPid: process.pid,
+          await pauseAfterRepair({ kind: 'nightwatch.recovery-ready', runId: store.runId, issue, controllerPid: process.pid,
             workflowRunId, checkpointId: saved.id, completed: saved.completedNodeIds });
           // Keep Node alive without allowing Omega to leave the synchronous checkpoint hook.
           await new Promise<never>(() => { setInterval(() => {}, 60_000); });
@@ -210,6 +215,6 @@ async function executeWorkflow(store: RunPersistence, workflow: Workflow, servic
   }
   if (status === 'failed' && !store.failure) await store.recordFailure('workflow', 'workflow-failed');
   await store.finish(status, completed);
-  return { runId: store.runId, workflowRunId: store.workflowRunId, workflowAttemptIds: store.workflowAttemptIds,
+  return { runId: store.runId, issue, workflowRunId: store.workflowRunId, workflowAttemptIds: store.workflowAttemptIds,
     status, completed, failure: store.failure, workerFailure: store.workerFailure };
 }
