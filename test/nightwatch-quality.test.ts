@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { checkCandidateQuality } from '../src/nightwatch/quality.ts';
+import { createGitHubMonitor } from '../src/nightwatch/github-monitor.ts';
+import type { MonitoringCommand } from '../src/nightwatch/github-monitor.ts';
+import { checkCandidateQuality, checkHistoricalPullRequest } from '../src/nightwatch/quality.ts';
 import type { CandidatePublication, QualityDependencies } from '../src/nightwatch/quality.ts';
 import type { ScoutFetch } from '../src/nightwatch/scout-api.ts';
 
@@ -76,7 +78,7 @@ function fixture(overrides: Record<string, Route> = {}) {
       default: throw new Error(`unexpected request ${url.href}`);
     }
   };
-  return { calls, check: (publication = candidate, options: Omit<QualityDependencies, 'fetch' | 'now'> = {}) =>
+  return { calls, fetch, check: (publication = candidate, options: Omit<QualityDependencies, 'fetch' | 'now'> = {}) =>
     checkCandidateQuality(publication, { ...options, fetch, now: fixedNow }) };
 }
 
@@ -129,6 +131,56 @@ test('passes only after checked exact-head CI, official PR gate, empty findings,
     assert.equal(new Headers(init.headers).has('authorization'), false);
     assert.equal(new Headers(init.headers).has('cookie'), false);
   }
+});
+
+function authenticatedFixture(routes: ReturnType<typeof fixture>) {
+  const endpoints: string[] = [];
+  const runGh: MonitoringCommand = async (_file, args) => {
+    assert.deepEqual(args.slice(3, 6), ['--method', 'GET', '--include']);
+    const endpoint = args.at(-1)!;
+    endpoints.push(endpoint);
+    const response = endpoint === 'user' ? Response.json({ login: 'OM2412' }) :
+      await routes.fetch(new URL(`/${endpoint}`, gh), {});
+    return { ok: response.ok, stdout: Buffer.from(`HTTP/2.0 ${response.status} status\n\n${await response.text()}`) };
+  };
+  const fetchSonar: ScoutFetch = (url, init) => {
+    assert.equal(url.origin, sonar);
+    assert.equal(init.credentials, 'omit');
+    assert.equal(new Headers(init.headers).has('authorization'), false);
+    return routes.fetch(url, init);
+  };
+  const github = createGitHubMonitor({ cwd: process.cwd(), command: 'fake-gh', run: runGh });
+  return { endpoints, deps: { github, fetch: fetchSonar, now: fixedNow } };
+}
+
+test('authenticated Guardian passes the unchanged exact-head contract without authenticating to Sonar', async () => {
+  const routes = fixture();
+  const { endpoints, deps } = authenticatedFixture(routes);
+  const report = await checkCandidateQuality(candidate, { ...deps, baseSha });
+  assert.equal(report.status, 'passed');
+  assert.equal(report.evidence.githubAuthentication, 'authenticated');
+  assert.equal(report.evidence.finalHead?.sha, sha);
+  assert.equal(report.evidence.ci?.run.baseSha, baseSha);
+  assert.equal(endpoints.filter((path) => path === 'user').length, 1);
+  assert.equal(endpoints.length, 8);
+  assert.doesNotMatch(JSON.stringify(report), new RegExp(untrusted, 'u'));
+});
+
+test('historical Guardian exercise pins the run base separately and does not change candidate promotion', async () => {
+  const prSeven = '/repos/OM2412/InternProof/pulls/7';
+  const routes = fixture({ [prSeven]: () => Response.json({ ...pull(), number: 7, base: { ...base(), sha: newSha } }),
+    [runsPath]: () => list('workflow_runs', { ...run(), pull_requests: [{ number: 7, base: base(), head: head() }] }) });
+  const { deps } = authenticatedFixture(routes);
+  const result = await checkHistoricalPullRequest(7, deps);
+  assert.equal(result.status, 'passed');
+  assert.ok('quality' in result);
+  assert.equal(result.baseSha, newSha);
+  assert.equal(result.historicalBaseSha, baseSha);
+  assert.equal(result.quality.evidence.finalHead?.sha, sha);
+  const production = await checkCandidateQuality({ ...candidate, pr: 7, url: 'https://github.com/OM2412/InternProof/pull/7' },
+    { ...deps, baseSha: newSha });
+  assert.equal(production.status, 'failed');
+  assert.equal(production.reason, 'base-changed');
 });
 
 test('never calls a provider for invalid publication identity', async () => {

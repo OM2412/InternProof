@@ -8,6 +8,7 @@ import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { commandShift, inspectShift } from '../src/nightwatch/commander.ts';
+import { createGitHubMonitor } from '../src/nightwatch/github-monitor.ts';
 import type { CommanderServices } from '../src/nightwatch/commander.ts';
 import { ShiftStore } from '../src/nightwatch/commander-store.ts';
 import type { ShiftConfig, Task } from '../src/nightwatch/commander-store.ts';
@@ -143,7 +144,7 @@ if (process.argv[2] === '--commander-test-child') {
       url: 'https://github.com/OM2412/InternProof/pull/11' };
     let checks = 0;
     const output = await commandShift(root, { ...config, offline: false, publish: true, maxTasks: 1 }, fixture({
-      scout: async () => ({ ...observation, mode: 'online' }),
+      scout: async () => ({ ...observation, mode: 'online', githubAuthentication: 'authenticated' }),
       publish: async (task) => {
         assert.equal(task.patchSha256, patchSha256);
         return { status: 'published', receipt: published };
@@ -189,6 +190,50 @@ if (process.argv[2] === '--commander-test-child') {
     assert.equal(output.simulatedElapsedMs, 10 * minute);
     assert.match(JSON.stringify(output.timeline), /circuit-open/u);
     assert.match(JSON.stringify(output.timeline), /rate-limited/u);
+  });
+
+  test('publication-enabled monitoring fails closed on expired credentials and records no raw process output', async (t) => {
+    const root = await temporary(t);
+    const secret = 'secret-from-an-exception-must-not-reach-reports';
+    let sonarCalls = 0;
+    const github = createGitHubMonitor({ cwd: root, command: 'fake-gh', run: async () => ({ ok: false,
+      stdout: Buffer.from(`HTTP/2.0 401 Unauthorized\n\n${JSON.stringify({ message: secret })}`) }) });
+    const services = fixture({
+      scout: async () => {
+        github.beginPoll();
+        const scan = await runScout({}, { github, fetch: async (url) => {
+          assert.equal(url.hostname, 'sonarcloud.io');
+          sonarCalls++;
+          return url.pathname.includes('qualitygates') ? Response.json({ projectStatus: { status: 'OK' } }) :
+            Response.json({ paging: { pageIndex: 1, pageSize: 50, total: 0 }, issues: [] });
+        } });
+        return { ...scan, mode: 'online' };
+      },
+      repair: async () => assert.fail('Authentication failure must not dispatch new repair work for a publishing shift'),
+      publish: async () => assert.fail('Authentication failure must not permit publication'),
+    });
+    const output = await commandShift(root, { ...config, offline: false, publish: true }, services);
+    assert.equal(sonarCalls, 2);
+    assert.equal(output.statistics.repairAttempts, 0);
+    assert.equal(output.statistics.successfulPolls, 0);
+    assert.equal(output.deadline, new Date(start + config.durationMs).toISOString());
+    const stored = await readFile(join(root, output.shiftId, 'morning-report.json'), 'utf8');
+    assert.match(stored, /authentication-unavailable/u);
+    assert.match(stored, /"httpStatus":\s*401/u);
+    assert.equal(stored.includes(secret), false);
+  });
+
+  test('already-expired publication recovery never starts a probe, worker, or publisher', async (t) => {
+    const root = await temporary(t);
+    const store = await ShiftStore.start(root, base, { ...config, offline: false, publish: true }, start - config.durationMs);
+    const resumed = await commandShift(root, store.shift.id, fixture({
+      scout: async () => assert.fail('No probe after the original deadline'),
+      repair: async () => assert.fail('No repair after the original deadline'),
+      publish: async () => assert.fail('No publication after the original deadline'),
+    }));
+    assert.equal(resumed.deadline, new Date(start).toISOString());
+    assert.equal(resumed.statistics.successfulPolls, 0);
+    assert.equal(resumed.statistics.repairAttempts, 0);
   });
 
   test('an incompatible pinned revision stops a resumed shift before polling or dispatch', async (t) => {

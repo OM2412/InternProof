@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { githubQuotaReserve } from './github-monitor.ts';
 import { setTimeout as wait } from 'node:timers/promises';
 import { AgentWorkflowRunner, OmegaRuntime, ProviderRegistry, ToolRegistry, defineTool, defineWorkflow,
   inputStep, outputStep, toolStep, workflowEdge } from '@future-agi/omega-core';
@@ -6,6 +7,7 @@ import { githubRepository, supportedIssueNumbers } from './issue.ts';
 import type { SupportedIssue } from './issue.ts';
 import { failureCode } from './safety.ts';
 import { projectKey } from './scout-api.ts';
+import type { ScoutError } from './scout-api.ts';
 import type { ScoutReport } from './scout.ts';
 import { atomicJson, atomicWrite } from './persistence.ts';
 import { join } from 'node:path';
@@ -15,7 +17,8 @@ import type { Publication, ShiftConfig, Task } from './commander-store.ts';
 type RepairResult = { status: 'verified'; patchSha256: string } | { status: 'declined' } |
   { status: 'failed'; workerSettled?: boolean };
 type PublishResult = { status: 'published'; receipt: Publication } | { status: 'blocked' | 'unavailable'; reason: string };
-type QualityResult = { status: 'pending' | 'passed' | 'failed' | 'needs-review'; evidence: object; reason?: string; findings?: readonly object[] };
+type QualityResult = { status: 'pending' | 'passed' | 'failed' | 'needs-review'; evidence: object; reason?: string;
+  findings?: readonly object[]; monitoringError?: ScoutError };
 export type RecordAction = (role: string, kind: string) => Promise<void>;
 export interface CommanderServices {
   base(): Promise<string>;
@@ -74,6 +77,7 @@ function scoutSummary(report: ScoutReport) {
     ...('error' in report.sonar.qualityGate ? [{ source: 'sonarcloud-gate', ...report.sonar.qualityGate.error }] : []),
     ...report.sonar.issues.errors.map((error) => ({ source: 'sonarcloud-issues', ...error }))];
   return { status: report.status, mode: report.mode, observedAt: report.finishedAt, errors,
+    githubAuthentication: report.githubAuthentication, githubRateLimit: report.githubRateLimit,
     rateLimited: errors.some(({ code }) => code === 'rate-limited'), findings: report.sonar.issues.findings };
 }
 
@@ -155,8 +159,10 @@ export async function commandShift(root: string, requested: ShiftConfig | string
     }
 
     async function dispatch(report: ScoutReport | undefined) {
-      if (!canRepair() || !report || report.status !== 'complete') return;
+      if (!canRepair() || !report || report.status !== 'complete' ||
+          (config.publish && report.githubAuthentication !== 'authenticated')) return;
       if (await services.base().catch(() => undefined) !== base) { stop = 'source-changed'; return; }
+      if (!canRepair()) return;
       const tasks = [...store.tasks.values()];
       if (tasks.some(({ state }) => state === 'running')) return;
       if (store.events.filter(({ kind }) => kind === 'repair.dispatched').length >= config.maxRepairs) {
@@ -188,7 +194,8 @@ export async function commandShift(root: string, requested: ShiftConfig | string
     }
 
     async function admit(observation: ScoutReport | undefined) {
-      if (now() >= deadline || !observation || observation.github.status !== 'complete') return;
+      if (now() >= deadline || !observation || observation.github.status !== 'complete' ||
+          (config.publish && observation.githubAuthentication !== 'authenticated')) return;
       const open = new Set(observation.github.issues.filter(({ state }) => state === 'open').map(({ number }) => number));
       const eligible = supportedIssueNumbers.filter((issue) => open.has(issue) &&
         observation.tasks.some((entry) => entry.issue === issue && entry.eligibility === 'eligible'))
@@ -208,8 +215,11 @@ export async function commandShift(root: string, requested: ShiftConfig | string
       }
     }
 
-    async function publish() {
-      if (!config.publish || !services.publish || !canRemote() || errors > 0 || await services.base().catch(() => undefined) !== base) return;
+    async function publish(observation: ScoutReport | undefined) {
+      if (!config.publish || !services.publish || !canRemote() || errors > 0 || observation?.status !== 'complete' ||
+          observation.githubAuthentication !== 'authenticated' ||
+          (observation.githubRateLimit?.remaining ?? Infinity) <= githubQuotaReserve ||
+          await services.base().catch(() => undefined) !== base || !canRemote()) return;
       const task = [...store.tasks.values()].find((entry) => entry.state === 'locally-verified' &&
         (entry.publicationChecks ?? 0) < maxPublicationAttempts);
       if (!task) return;
@@ -225,22 +235,25 @@ export async function commandShift(root: string, requested: ShiftConfig | string
     }
 
     async function quality() {
-      if (!services.quality || !canRemote() || errors > 0) return;
+      if (!services.quality || !canRemote()) return;
       for (const task of store.tasks.values()) {
         if (!canRemote()) break;
         if (!task.publication || (task.state !== 'awaiting-gate' && task.state !== 'gate-passed')) continue;
-        const observed = await services.quality(task.publication, deadline, store).catch(() =>
+        const observed: QualityResult = await services.quality(task.publication, deadline, store).catch(() =>
           ({ status: 'pending', reason: 'quality-unavailable', evidence: { status: 'unavailable' } }) as const);
+        const monitoringError = observed.monitoringError;
+        const transient = monitoringError && (['rate-limited', 'timeout', 'request-failed', 'authentication-unavailable',
+          'github-cli-unavailable'].includes(monitoringError.code) || (monitoringError.httpStatus ?? 0) >= 500);
         const state = observed.status === 'passed' ? 'gate-passed' : observed.status === 'failed' ? 'gate-failed' :
-          observed.status === 'needs-review' ? 'needs-review' : 'awaiting-gate';
+          observed.status === 'needs-review' && !transient ? 'needs-review' : 'awaiting-gate';
         // Revoke a past pass when its evidence can no longer be confirmed.
         await record('quality-guardian', 'quality.observed', undefined, { ...task,
           evidence: { ...observed.evidence, findings: 'findings' in observed ? observed.findings : [] },
           reason: observed.reason, state: task.state === 'gate-passed' && state !== 'gate-passed' ? 'needs-review' : state });
-        if (JSON.stringify(observed.evidence).includes('"code":"rate-limited"')) {
-          errors++;
-          await record('quality-guardian', 'quality.rate-limited');
-          break;
+        if (monitoringError) {
+          await record('quality-guardian', 'quality.monitoring-failed', { code: monitoringError.code,
+            httpStatus: monitoringError.httpStatus });
+          if (monitoringError.code === 'rate-limited') { errors++; break; }
         }
       }
     }
@@ -263,10 +276,11 @@ export async function commandShift(root: string, requested: ShiftConfig | string
             const trusted = scan.mode === mode && scan.github.repository === githubRepository &&
               scan.sonar.projectKey === projectKey && 'branch' in scan.sonar.scope && scan.sonar.scope.branch === 'main';
             if (trusted) observation = scan;
-            errors = trusted && scan.status === 'complete' ? 0 : errors + 1;
+            errors = trusted && scan.status === 'complete' && (!config.publish || scan.githubAuthentication === 'authenticated') ?
+              0 : errors + 1;
             await record('scout', errors === 0 ? 'poll.succeeded' : 'poll.incomplete', { ...summary, trusted });
           },
-          () => admit(observation), () => dispatch(observation), publish, quality,
+          () => admit(observation), () => dispatch(observation), () => publish(observation), quality,
         ], (role, kind) => record(role, kind));
         const interval = errors === 0 ? config.pollMs : Math.max(config.pollMs,
           Math.min(900_000, Math.max(config.pollMs, 30_000) * 2 ** Math.min(errors, 5)));
@@ -299,6 +313,11 @@ function report(store: ShiftStore) {
     taskCounts: Object.fromEntries([...new Set([...store.tasks.values()].map(({ state }) => state))]
       .map((state) => [state, [...store.tasks.values()].filter((task) => task.state === state).length])),
     statistics: { successfulPolls: count('poll.succeeded'), incompletePolls: count('poll.incomplete'),
+      authenticatedPolls: events.filter(({ detail }) => detail && 'githubAuthentication' in detail &&
+        detail.githubAuthentication === 'authenticated').length,
+      anonymousPolls: events.filter(({ detail }) => detail && 'githubAuthentication' in detail &&
+        detail.githubAuthentication === 'anonymous').length,
+      monitoringRequestsReserved: count('monitoring.request-reserved'),
       repairClaims: count('repair.claimed'), repairAttempts: count('repair.dispatched'),
       repairBudgetExhausted: count('budget.exhausted') > 0,
       strategistCallStarts: countActual('strategist.call-started'),

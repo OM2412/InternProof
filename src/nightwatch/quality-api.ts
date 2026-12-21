@@ -1,4 +1,5 @@
 import { githubRepository } from './issue.ts';
+import type { GitHubRead } from './github-monitor.ts';
 import { validPullRequest } from './scout-api.ts';
 import type { ScoutError, ScoutFetch } from './scout-api.ts';
 
@@ -42,16 +43,19 @@ const invalid = { error: { code: 'invalid-response' } } as const;
 
 // GitHub routes below are built only from local literals and validated scalar identifiers. Never use
 // response URLs/Link headers, cookies, auth, or redirects. The deadline covers fetch and streamed JSON.
-function githubRequester(fetcher: ScoutFetch, timeoutMs: number) {
+function githubRequester(fetcher: ScoutFetch, timeoutMs: number, github?: GitHubRead, deadlineMs = Infinity) {
   let rateLimited = false;
   return async (path: string, params?: Record<string, string>): Promise<ApiResult<unknown>> => {
     if (rateLimited) return { error: { code: 'rate-limited' } };
     const url = new URL(`${gitHubApi}${path}`);
     url.search = new URLSearchParams(params).toString();
-    const controller = new AbortController();
-    const deadline = performance.now() + timeoutMs;
-    let timer: ReturnType<typeof setTimeout> | undefined;
     const timedOut = { error: { code: 'timeout' } } as const;
+    const window = Math.min(timeoutMs, deadlineMs - Date.now());
+    if (window < 1) return timedOut;
+    if (github) return github.get(url, window);
+    const controller = new AbortController();
+    const deadline = performance.now() + window;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const expired = () => controller.signal.aborted || performance.now() >= deadline;
     const read = async (): Promise<ApiResult<unknown>> => {
       const response = await fetcher(url, { method: 'GET', redirect: 'manual', credentials: 'omit', cache: 'no-store',
@@ -98,7 +102,7 @@ function githubRequester(fetcher: ScoutFetch, timeoutMs: number) {
     };
     try {
       const expiration = new Promise<ApiResult<unknown>>((resolve) => {
-        timer = setTimeout(() => { controller.abort(); resolve(timedOut); }, timeoutMs);
+        timer = setTimeout(() => { controller.abort(); resolve(timedOut); }, window);
       });
       return await Promise.race([read(), expiration]);
     } catch {
@@ -233,9 +237,23 @@ function parseJob(value: unknown, run: RunEvidence): JobEvidence | undefined {
   return { id: value.id, name: jobName, url: jobUrl(run.id, value.id), ...state, startedAt, completedAt, steps };
 }
 
-export function githubQualitySource(fetcher: ScoutFetch, timeoutMs: number) {
-  const get = githubRequester(fetcher, timeoutMs);
+export function githubQualitySource(fetcher: ScoutFetch, timeoutMs: number, github?: GitHubRead, deadlineMs?: number) {
+  const get = githubRequester(fetcher, timeoutMs, github, deadlineMs);
   return {
+    async current(pr: number, observedAt: () => string): Promise<ApiResult<PullRequest>> {
+      if (!validPullRequest(pr)) return invalid;
+      const result = await get(`/pulls/${pr}`);
+      if ('error' in result) return result;
+      const value = result.value;
+      if (!obj(value) || value.number !== pr || !obj(value.base)) return invalid;
+      if (value.state === 'closed') return repository(value.base.repo)?.trusted ?
+        { value: { kind: 'closed' } } : { value: { kind: 'untrusted' } };
+      if (!obj(value.head) || !isBranch(value.base.ref) || !isBranch(value.head.ref) ||
+          !isSha(value.base.sha) || !isSha(value.head.sha)) return invalid;
+      const parsed = parsePullRequest(value, { pr, sha: value.head.sha, branch: value.head.ref,
+        baseBranch: value.base.ref, baseSha: value.base.sha }, observedAt());
+      return parsed ? { value: parsed } : invalid;
+    },
     async head(target: Target, observedAt: () => string): Promise<ApiResult<PullRequest>> {
       const result = await get(`/pulls/${target.pr}`);
       if ('error' in result) return result;

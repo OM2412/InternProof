@@ -15,6 +15,7 @@
     "nightwatch:dry-run": "node src/nightwatch/cli.ts dry-run",
     "nightwatch:triage-preflight": "node src/nightwatch/preflight.ts",
     "nightwatch:worker-preflight": "node src/nightwatch/worker-preflight.ts",
+    "nightwatch:shift-preflight": "node src/nightwatch/shift-preflight.ts",
     "nightwatch:live": "node src/nightwatch/cli.ts live",
     "nightwatch:resume": "node src/nightwatch/cli.ts resume",
     "nightwatch:scout": "node src/nightwatch/scout-cli.ts",

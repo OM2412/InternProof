@@ -1,3 +1,4 @@
+import { availableGh, createGitHubMonitor } from './github-monitor.ts';
 import { validPullRequest } from './scout-api.ts';
 import { runScout } from './scout.ts';
 import type { ScoutOptions } from './scout.ts';
@@ -24,7 +25,9 @@ async function main(args: string[]): Promise<number> {
     console.error('Usage: npm run nightwatch:scout -- [--offline] [--pr NUMBER]');
     return 2;
   }
-  const report = await runScout(options);
+  const github = options.offline ? undefined : createGitHubMonitor({ cwd: process.cwd(),
+    command: await availableGh().catch(() => undefined) });
+  const report = await runScout(options, { github });
   console.log(JSON.stringify(report));
   return report.status === 'complete' ? 0 : 1;
 }

@@ -3,11 +3,12 @@ import { AgentWorkflowRunner, OmegaRuntime, ProviderRegistry, ToolRegistry, defi
 import type { JsonObject } from '@future-agi/omega-core';
 import { githubRepository, supportedIssueNumbers } from './issue.ts';
 import type { SupportedIssue } from './issue.ts';
+import type { GitHubAuth, GitHubRate, GitHubRead } from './github-monitor.ts';
 import { projectKey, scoutSources } from './scout-api.ts';
 import type { GitHubScan, QualityGateScan, ScoutFetch, SonarIssuesScan, SonarScope } from './scout-api.ts';
 
 export interface ScoutOptions { offline?: boolean; pr?: number }
-export interface ScoutDependencies { fetch?: ScoutFetch; now?: () => Date; timeoutMs?: number }
+export interface ScoutDependencies { fetch?: ScoutFetch; github?: GitHubRead; now?: () => Date; timeoutMs?: number; deadlineMs?: number }
 type Observed<T> = T & { observedAt: string | null };
 type Eligibility = 'eligible' | 'closed' | 'unknown';
 
@@ -18,6 +19,8 @@ export interface ScoutReport {
   startedAt: string;
   finishedAt: string;
   github: Observed<GitHubScan> & { repository: typeof githubRepository };
+  githubAuthentication: GitHubAuth;
+  githubRateLimit?: GitHubRate;
   sonar: { source: 'sonarcloud'; projectKey: typeof projectKey; scope: SonarScope;
     qualityGate: Observed<QualityGateScan>; issues: Observed<SonarIssuesScan> };
   tasks: { issue: SupportedIssue; eligibility: Eligibility }[];
@@ -51,13 +54,15 @@ export async function runScout(options: ScoutOptions = {}, dependencies: ScoutDe
   const { offline, pr } = options;
   const scope: SonarScope = pr === undefined ? { branch: 'main' } : { pullRequest: pr };
   const mode = offline ? 'offline-simulated' : dependencies.fetch ? 'injected-simulated' : 'online';
+  const monitor = offline ? undefined : dependencies.github;
   const now = dependencies.now ?? (() => new Date());
   const startedAt = now().toISOString();
-  const source = scoutSources(scope, offline ? simulatedFetch : (dependencies.fetch ?? fetch), dependencies.timeoutMs);
+  const source = scoutSources(scope, offline ? simulatedFetch : (dependencies.fetch ?? fetch), dependencies.timeoutMs,
+    monitor, offline ? undefined : dependencies.deadlineMs);
   const scans: { github?: Observed<GitHubScan>; gate?: Observed<QualityGateScan>; sonar?: Observed<SonarIssuesScan> } = {};
   const observed = <T extends object>(result: T): Observed<T> => ({ ...result, observedAt: now().toISOString() });
   const tool = (name: string, execute: () => Promise<JsonObject>) => defineTool({
-    name, description: `Read public Scout data: ${name}`, inputSchema: { type: 'object' },
+    name, description: `Read fixed Scout data: ${name}`, inputSchema: { type: 'object' },
     annotations: { readOnly: true }, execute,
   });
 
@@ -105,8 +110,11 @@ export async function runScout(options: ScoutOptions = {}, dependencies: ScoutDe
   });
   const status = workflowSucceeded && github.status === 'complete' && qualityGate.status === 'complete' &&
     issues.status === 'complete' ? 'complete' : 'incomplete';
+  const monitoring = monitor?.snapshot();
   return { schemaVersion: 1, mode, status, startedAt, finishedAt: now().toISOString(),
     github: { ...github, repository: githubRepository }, tasks,
+    githubAuthentication: offline ? 'simulated' : monitoring?.authentication ?? 'anonymous',
+    ...(monitoring?.rateLimit ? { githubRateLimit: monitoring.rateLimit } : {}),
     sonar: { source: 'sonarcloud', projectKey, scope, qualityGate, issues },
     workflow: workflowSucceeded ? { status: 'succeeded', completed } :
       { status: 'failed', completed, error: 'workflow-failed' } };

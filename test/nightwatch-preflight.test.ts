@@ -3,7 +3,9 @@ import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
+import type { MonitoringCommand } from '../src/nightwatch/github-monitor.ts';
 import { NightwatchError } from '../src/nightwatch/safety.ts';
+import { parseShiftPreflightArgs, runShiftPreflight } from '../src/nightwatch/shift-preflight.ts';
 import { runTriagePreflight } from '../src/nightwatch/triage.ts';
 
 const root = () => mkdtemp(join(process.env.NIGHTWATCH_TEST_SCRATCH ?? tmpdir(), 'nightwatch-preflight-test-'));
@@ -41,4 +43,66 @@ test('triage preflight fails closed on an Omega error or echo output with no fal
     assert.equal(calls, 1);
     assert.deepEqual(await readdir(scratch), []);
   }
+});
+
+const branch = 'feat/omega-repair-engine';
+const remoteSha = 'a'.repeat(40);
+
+function shiftFixture(localSha: string) {
+  const requests: string[] = [];
+  const repo = 'repos/OM2412/InternProof';
+  const runGh: MonitoringCommand = async (_file, args) => {
+    assert.deepEqual(args.slice(0, 6), ['api', '--hostname', 'github.com', '--method', 'GET', '--include']);
+    assert.equal(args.length, 11);
+    const endpoint = args.at(-1)!;
+    requests.push(endpoint);
+    let value: unknown;
+    if (endpoint === 'user') value = { login: 'OM2412' };
+    else if (endpoint === repo) value = { id: 1, full_name: 'OM2412/InternProof' };
+    else if (endpoint === `${repo}/branches/feat%2Fomega-repair-engine`) value = { name: branch,
+      commit: { sha: remoteSha, url: `https://api.github.com/${repo}/commits/${remoteSha}` } };
+    else if (endpoint === `${repo}/pulls/7`) value = { number: 7, state: 'closed', base: { repo: { id: 1, full_name: 'OM2412/InternProof' } } };
+    else if (endpoint.startsWith(`${repo}/issues/`)) value = { number: Number(endpoint.split('/').at(-1)), state: 'open',
+      repository_url: `https://api.github.com/${repo}` };
+    else assert.fail(`Unexpected GitHub request: ${endpoint}`);
+    return { ok: true, stdout: Buffer.from('HTTP/2.0 200 OK\nX-RateLimit-Limit: 5000\nX-RateLimit-Remaining: 4900\n' +
+      `X-RateLimit-Reset: 1800003600\n\n${JSON.stringify(value)}`) };
+  };
+  return { requests, deps: { locateGh: async () => 'fake-gh', runGh, checkout: async () => ({ clean: true, sha: localSha }),
+    omega: async () => ({ cli: '1.5.0', sdk: '1.5.0' }), worker: async () => ({ version: '0.5.0.983' }),
+    fetch: async (url: URL, init: RequestInit) => {
+      assert.equal(url.hostname, 'sonarcloud.io');
+      assert.equal(init.method, 'GET');
+      assert.equal(url.searchParams.get('branch'), 'main');
+      assert.equal(init.credentials, 'omit');
+      return url.pathname === '/api/qualitygates/project_status' ? Response.json({ projectStatus: { status: 'OK' } }) :
+        Response.json({ paging: { pageIndex: 1, pageSize: 50, total: 0 }, issues: [] });
+    },
+  } };
+}
+
+test('shift preflight is read-only, reports readiness, and skips only a confirmed closed PR #7', async () => {
+  const { requests, deps } = shiftFixture(remoteSha);
+  assert.equal(parseShiftPreflightArgs(['--base-branch', branch]), branch);
+  assert.equal(parseShiftPreflightArgs(['--base-branch', '../other']), undefined);
+  assert.equal(parseShiftPreflightArgs(['--base-branch', branch, '--publish']), undefined);
+  const result = await runShiftPreflight(process.cwd(), branch, deps);
+  assert.equal(result.status, 'ready');
+  assert.ok(result.checks);
+  assert.equal(result.checks.githubDiscovery.authentication, 'authenticated');
+  assert.deepEqual(result.checks.historicalGuardian,
+    { pr: 7, status: 'skipped', reason: 'pr-closed', scope: 'this-pr-and-exact-head-only' });
+  assert.deepEqual(requests, ['user', 'repos/OM2412/InternProof', 'repos/OM2412/InternProof/branches/feat%2Fomega-repair-engine',
+    ...[2, 3, 4, 5, 6].map((n) => `repos/OM2412/InternProof/issues/${n}`), 'repos/OM2412/InternProof/pulls/7']);
+});
+
+test('shift preflight blocks mismatched revisions even when both sources are reachable', async () => {
+  const local = 'c'.repeat(40);
+  const { deps } = shiftFixture(local);
+  const result = await runShiftPreflight(process.cwd(), branch, deps);
+  assert.equal(result.status, 'blocked');
+  assert.ok(result.checks);
+  assert.deepEqual(result.checks.baseRevision, { status: 'blocked', reason: 'revision-mismatch', localSha: local, remoteSha });
+  assert.equal(result.checks.githubDiscovery.status, 'passed');
+  assert.equal(result.checks.sonarDiscovery.status, 'passed');
 });

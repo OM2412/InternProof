@@ -1,4 +1,5 @@
 import { githubRepository, intake, supportedIssueNumbers } from './issue.ts';
+import type { GitHubRead } from './github-monitor.ts';
 
 export const projectKey = 'OM2412_InternProof';
 const maxResponseBytes = 256 * 1024;
@@ -11,7 +12,8 @@ export type SonarScope = { branch: 'main' } | { pullRequest: number };
 export type ScoutSourceStatus = 'complete' | 'partial' | 'unavailable';
 export type ScoutErrorCode = 'rate-limited' | 'timeout' | 'request-failed' | 'redirect' | 'http-error' |
   'response-too-large' | 'invalid-json' | 'invalid-response' | 'invalid-finding' | 'duplicate-finding' |
-  'no-quality-gate' | 'page-limit' | 'workflow-failed';
+  'no-quality-gate' | 'page-limit' | 'workflow-failed' | 'authentication-unavailable' | 'unexpected-github-account' |
+  'github-cli-unavailable' | 'monitoring-budget-exhausted' | 'unapproved-github-endpoint';
 
 export type ScoutError = { code: ScoutErrorCode; httpStatus?: number };
 export type GitHubObservation = {
@@ -41,9 +43,10 @@ export function validPullRequest(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
 }
 
-function parseGitHubIssue(value: unknown, number: number): GitHubObservation | undefined {
+function parseGitHubIssue(value: unknown, number: number, authenticated: boolean): GitHubObservation | undefined {
   if (!isObject(value) || value.number !== number || (value.state !== 'open' && value.state !== 'closed') ||
-      Object.hasOwn(value, 'pull_request')) return;
+      Object.hasOwn(value, 'pull_request') || (authenticated &&
+        value.repository_url !== `https://api.github.com/repos/${githubRepository}`)) return;
   const task = intake(number);
   // The URL and identity are local registry data, never the remote html_url or title/body.
   return { source: 'github', number: task.number, url: task.url, state: value.state, disposition: 'registered' };
@@ -91,14 +94,16 @@ type JsonResponse = { value: unknown } | { error: ScoutError };
 
 // Only the fixed source scanners below construct request URLs. The client never follows redirects, sends credentials,
 // rereads a URL from response data, or saves provider-supplied error bodies/headers.
-function publicRequester(fetcher: ScoutFetch, timeoutMs: number) {
+function publicRequester(fetcher: ScoutFetch, timeoutMs: number, deadlineMs = Infinity) {
   let rateLimited = false;
   return async (url: URL): Promise<JsonResponse> => {
     if (rateLimited) return { error: { code: 'rate-limited' } };
-    const controller = new AbortController();
-    const deadline = performance.now() + timeoutMs;
-    let timer: ReturnType<typeof setTimeout> | undefined;
     const timeout = { error: { code: 'timeout' } } as const;
+    const window = Math.min(timeoutMs, deadlineMs - Date.now());
+    if (window < 1) return timeout;
+    const controller = new AbortController();
+    const deadline = performance.now() + window;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const checkTime = () => {
       if (performance.now() >= deadline) controller.abort();
       controller.signal.throwIfAborted();
@@ -153,7 +158,7 @@ function publicRequester(fetcher: ScoutFetch, timeoutMs: number) {
     };
     try {
       const expired = new Promise<JsonResponse>((resolve) => {
-        timer = setTimeout(() => { controller.abort(); resolve(timeout); }, timeoutMs);
+        timer = setTimeout(() => { controller.abort(); resolve(timeout); }, window);
       });
       return await Promise.race([read(), expired]);
     } catch {
@@ -165,13 +170,17 @@ function publicRequester(fetcher: ScoutFetch, timeoutMs: number) {
   };
 }
 
-export function scoutSources(scope: SonarScope, fetcher: ScoutFetch, timeoutMs = requestTimeoutMs) {
+export function scoutSources(scope: SonarScope, fetcher: ScoutFetch, timeoutMs = requestTimeoutMs,
+  githubRead?: GitHubRead, deadlineMs?: number) {
   const timeout = Number.isFinite(timeoutMs) ? Math.min(requestTimeoutMs, Math.max(1, timeoutMs)) : requestTimeoutMs;
   const pr = 'pullRequest' in scope ? scope.pullRequest : undefined;
   if ('pullRequest' in scope && !validPullRequest(pr)) throw new Error('invalid-pull-request');
   // Each host has its own budget; the gate and issues endpoints share Sonar's throttle state.
-  const github = publicRequester(fetcher, timeout);
-  const sonar = publicRequester(fetcher, timeout);
+  const github = githubRead ? (url: URL): Promise<JsonResponse> => {
+    const window = Math.min(timeout, (deadlineMs ?? Infinity) - Date.now());
+    return window < 1 ? Promise.resolve({ error: { code: 'timeout' } }) : githubRead.get(url, window);
+  } : publicRequester(fetcher, timeout, deadlineMs);
+  const sonar = publicRequester(fetcher, timeout, deadlineMs);
   const sonarUrl = (path: '/api/qualitygates/project_status' | '/api/issues/search') => {
     const url = new URL(path, 'https://sonarcloud.io');
     if (pr !== undefined) url.searchParams.set('pullRequest', String(pr));
@@ -187,7 +196,7 @@ export function scoutSources(scope: SonarScope, fetcher: ScoutFetch, timeoutMs =
         const url = new URL(`https://api.github.com/repos/${githubRepository}/issues/${number}`);
         const result = await github(url);
         if ('error' in result) { errors.push({ ...result.error, issueNumber: number }); continue; }
-        const issue = parseGitHubIssue(result.value, number);
+        const issue = parseGitHubIssue(result.value, number, githubRead !== undefined);
         if (issue) issues.push(issue);
         else errors.push({ code: 'invalid-response', issueNumber: number });
       }

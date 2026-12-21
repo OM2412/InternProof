@@ -5,6 +5,7 @@ import type { CommanderServices, RecordAction } from './commander.ts';
 import { shiftRoot, ShiftStore } from './commander-store.ts';
 import type { ShiftConfig, Task } from './commander-store.ts';
 import { inspectNightwatchResult, resumeNightwatch, runNightwatch } from './engine.ts';
+import { availableGh, createGitHubMonitor } from './github-monitor.ts';
 import type { RepairServices } from './engine.ts';
 import { atomicWrite, inspectDirectory, runtimeRoot, validRunId } from './persistence.ts';
 import { publishCandidate } from './publisher.ts';
@@ -83,6 +84,8 @@ function requireRun(task: Task) {
 
 async function commanderServices(workspace: string, runtime: string, offline: boolean, remoteOptIn: boolean, offlineNow: number) {
   const gitPath = offline ? undefined : await availableGit();
+  const gh = offline ? undefined : await availableGh().catch(() => undefined);
+  let github: ReturnType<typeof createGitHubMonitor> | undefined;
   const runRoot = offline ? join(runtime, 'simulated-repairs') : runtime;
   if (offline) {
     await mkdir(runRoot).catch((error: NodeJS.ErrnoException) => { if (error.code !== 'EEXIST') throw error; });
@@ -99,8 +102,12 @@ async function commanderServices(workspace: string, runtime: string, offline: bo
   };
   const services: CommanderServices = {
     base: () => gitPath ? sourceBase(new Git(gitPath), workspace) : Promise.resolve(offlineBase),
-    scout: (deadline) => offline ? runScout({ offline: true }, { now: () => new Date(simulatedTime) }) :
-      runScout({}, { timeoutMs: Math.max(1, Math.floor(timeRemaining(deadline) / 11)) }),
+    scout: (deadline) => {
+      if (offline) return runScout({ offline: true }, { now: () => new Date(simulatedTime) });
+      if (!github) throw new Error('monitoring-not-initialized');
+      github.beginPoll();
+      return runScout({}, { github, deadlineMs: deadline });
+    },
     repair: async (task, base, deadline, action) => {
       await runNightwatch(runRoot, 'live', task.issue, adapt(base, deadline, false, action), undefined, requireRun(task));
       return readFinished(task, base);
@@ -114,8 +121,21 @@ async function commanderServices(workspace: string, runtime: string, offline: bo
     minRemoteWindowMs: offline ? 0 : 120_000,
     now: offline ? () => simulatedTime : undefined,
     sleep: offline ? async (ms) => { simulatedTime += ms; } : undefined,
-    onShift: (store) => console.error(JSON.stringify({ kind: 'commander.shift', shiftId: store.shift.id,
-      mode: offline ? 'offline-simulated' : 'live', directory: store.directory })),
+    onShift: (store) => {
+      if (!offline) {
+        const events = store.events;
+        const cooldown = events.findLast(({ kind }) => kind === 'monitoring.cooldown')?.detail;
+        const cooldownUntil = cooldown && 'until' in cooldown && typeof cooldown.until === 'number' &&
+          Number.isSafeInteger(cooldown.until) ? cooldown.until : 0;
+        github = createGitHubMonitor({ command: gh, cwd: workspace, deadline: store.shift.deadline, cooldownUntil,
+          used: events.filter(({ kind }) => kind === 'monitoring.request-reserved').length,
+          reserve: () => store.record({ at: Date.now(), role: 'commander', kind: 'monitoring.request-reserved' }),
+          onCooldown: (until) => store.record({ at: Date.now(), role: 'commander', kind: 'monitoring.cooldown', detail: { until } }),
+        });
+      }
+      console.error(JSON.stringify({ kind: 'commander.shift', shiftId: store.shift.id,
+        mode: offline ? 'offline-simulated' : 'live', directory: store.directory }));
+    },
   };
   if (gitPath && remoteOptIn) services.publish = (task, store) => {
     const git = new Git(gitPath, (file, args, options) => execute(file, args,
@@ -124,9 +144,12 @@ async function commanderServices(workspace: string, runtime: string, offline: bo
       patchSha256: task.patchSha256 ?? '', shiftDirectory: store.directory, workspace },
     { enabled: true, git, baseBranch: store.shift.config.baseBranch, deadlineMs: store.shift.deadline });
   };
-  if (!offline) services.quality = (candidate, deadline, store) => checkCandidateQuality(candidate,
-    { baseBranch: store.shift.config.baseBranch, baseSha: store.shift.base,
-      timeoutMs: Math.max(1, Math.floor(timeRemaining(deadline) / 14)) });
+  if (!offline) services.quality = async (candidate, deadline, store) => {
+    if (!github) throw new Error('monitoring-not-initialized');
+    const result = await checkCandidateQuality(candidate, { github, deadlineMs: deadline,
+      baseBranch: store.shift.config.baseBranch, baseSha: store.shift.base });
+    return { ...result, monitoringError: result.evidence.readError };
+  };
   return services;
 }
 
