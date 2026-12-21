@@ -24,6 +24,12 @@ export function failureCode(error: unknown, fallback: Failure): Failure {
   return error instanceof NightwatchError ? error.code : fallback;
 }
 
+// Default and maximum for GitHub and Sonar monitoring requests, not local subprocesses.
+export function monitoringTimeoutMs(value?: number): number {
+  const maximum = 20_000;
+  return value !== undefined && Number.isFinite(value) ? Math.min(maximum, Math.max(1, value)) : maximum;
+}
+
 export function childEnv(source = process.env, cli = false): Record<string, string> {
   const names = ['PATH', 'PATHEXT', 'SystemRoot', 'WINDIR', 'COMSPEC', 'TEMP', 'TMP', 'TMPDIR'];
   if (cli) names.push('HOME', 'USERPROFILE', 'APPDATA', 'LOCALAPPDATA');

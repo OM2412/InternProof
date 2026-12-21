@@ -3,7 +3,7 @@ import { delimiter, isAbsolute, join } from 'node:path';
 import { githubRepository, isSupportedIssue } from './issue.ts';
 import { isObject } from './persistence.ts';
 import { isBranch, isSha } from './quality-api.ts';
-import { childEnv, findFile } from './safety.ts';
+import { childEnv, findFile, monitoringTimeoutMs } from './safety.ts';
 import { validPullRequest } from './scout-api.ts';
 import type { ScoutError } from './scout-api.ts';
 
@@ -203,8 +203,7 @@ export function createGitHubMonitor(options: MonitorOptions) {
     } catch { return fail('request-failed'); }
   }
 
-  const expiresIn = (ms?: number) => Math.min(deadline,
-    now() + (ms !== undefined && Number.isFinite(ms) ? Math.min(5_000, Math.max(1, ms)) : 5_000));
+  const expiresIn = (ms?: number) => Math.min(deadline, now() + monitoringTimeoutMs(ms));
   function identity(expires: number) {
     return account ??= (async (): Promise<GitHubResult<typeof expectedAccount>> => {
       const result = await request('user', expires);

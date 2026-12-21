@@ -1,9 +1,9 @@
 import { githubRepository, intake, supportedIssueNumbers } from './issue.ts';
 import type { GitHubRead } from './github-monitor.ts';
+import { monitoringTimeoutMs } from './safety.ts';
 
 export const projectKey = 'OM2412_InternProof';
 const maxResponseBytes = 256 * 1024;
-const requestTimeoutMs = 5_000;
 const pageSize = 50;
 const maxPages = 5;
 
@@ -170,9 +170,9 @@ function publicRequester(fetcher: ScoutFetch, timeoutMs: number, deadlineMs = In
   };
 }
 
-export function scoutSources(scope: SonarScope, fetcher: ScoutFetch, timeoutMs = requestTimeoutMs,
+export function scoutSources(scope: SonarScope, fetcher: ScoutFetch, timeoutMs?: number,
   githubRead?: GitHubRead, deadlineMs?: number) {
-  const timeout = Number.isFinite(timeoutMs) ? Math.min(requestTimeoutMs, Math.max(1, timeoutMs)) : requestTimeoutMs;
+  const timeout = monitoringTimeoutMs(timeoutMs);
   const pr = 'pullRequest' in scope ? scope.pullRequest : undefined;
   if ('pullRequest' in scope && !validPullRequest(pr)) throw new Error('invalid-pull-request');
   // Each host has its own budget; the gate and issues endpoints share Sonar's throttle state.

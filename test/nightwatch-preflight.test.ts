@@ -100,6 +100,31 @@ test('shift preflight is read-only, reports readiness, and skips only a confirme
     ...[2, 3, 4, 5, 6].map((n) => `repos/OM2412/InternProof/issues/${n}`), 'repos/OM2412/InternProof/pulls/7']);
 });
 
+test('shift preflight clips network requests to its five-minute deadline', async (t) => {
+  const start = Date.now();
+  let now = start;
+  t.mock.method(Date, 'now', () => now);
+  const { deps, requests } = shiftFixture(remoteSha);
+  const windows: number[] = [];
+  const result = await runShiftPreflight(process.cwd(), branch, {
+    ...deps,
+    checkout: async () => { now = start + 285_000; return { clean: true, sha: remoteSha }; },
+    runGh: async (file, args, options) => {
+      windows.push(options.timeout);
+      const response = await deps.runGh(file, args, options);
+      if (args.at(-1) === 'repos/OM2412/InternProof') now = start + 300_000;
+      return response;
+    },
+    fetch: async () => assert.fail('Preflight must not start Sonar requests after its deadline'),
+  });
+  assert.deepEqual(requests, ['user', 'repos/OM2412/InternProof']);
+  assert.deepEqual(windows, [15_000, 15_000]);
+  assert.equal(result.status, 'blocked');
+  const gate = result.checks?.sonarDiscovery.qualityGate;
+  assert.equal(gate?.status, 'unavailable');
+  assert.deepEqual(gate && 'error' in gate ? gate.error : undefined, { code: 'timeout' });
+});
+
 test('shift preflight blocks mismatched revisions even when both sources are reachable', async () => {
   const local = 'c'.repeat(40);
   const { deps } = shiftFixture(local);

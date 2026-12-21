@@ -14,7 +14,7 @@ import { resolveOmegaEntry } from './triage.ts';
 import { resolveTirionExecutable, runWorkerPreflight } from './worker.ts';
 import { Git, sourceBase } from './worktree.ts';
 
-const preflightWindow = 90_000;
+const preflightWindow = 300_000;
 const expectedOmega = '1.5.0';
 const exercisePr = 7;
 const validBaseBranch = (value: unknown): value is string => isBranch(value) && /^[A-Za-z0-9]/u.test(value) &&

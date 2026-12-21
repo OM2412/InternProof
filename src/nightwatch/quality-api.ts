@@ -2,13 +2,15 @@ import { githubRepository } from './issue.ts';
 import type { GitHubRead } from './github-monitor.ts';
 import { validPullRequest } from './scout-api.ts';
 import type { ScoutError, ScoutFetch } from './scout-api.ts';
+import { monitoringTimeoutMs } from './safety.ts';
+
+export { monitoringTimeoutMs as qualityTimeoutMs };
 
 export const workflowPath = '.github/workflows/ci.yml';
 const workflowFile = 'ci.yml';
 // Git blob of the reviewed local workflow: names alone cannot prove that a PR did not replace the scan.
 const contractBlob = 'ddf183762466a64d214cb7bac6d2a51eab549d94';
 const maxBytes = 256 * 1024;
-const requestTimeoutMs = 5_000;
 const pageSize = 20;
 const githubWeb = `https://github.com/${githubRepository}`;
 const gitHubApi = `https://api.github.com/repos/${githubRepository}`;
@@ -32,10 +34,6 @@ function timestamp(value: unknown): string | undefined {
   if (!Number.isFinite(date.valueOf())) return;
   const iso = date.toISOString();
   if (iso === value || `${iso.slice(0, 19)}Z` === value) return iso;
-}
-
-export function qualityTimeoutMs(value: number | undefined): number {
-  return value !== undefined && Number.isFinite(value) ? Math.min(requestTimeoutMs, Math.max(1, value)) : requestTimeoutMs;
 }
 
 type ApiResult<T> = { value: T } | { error: ScoutError };

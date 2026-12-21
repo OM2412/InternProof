@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createGitHubMonitor, githubRepoUrl } from '../src/nightwatch/github-monitor.ts';
-import type { MonitoringCommand } from '../src/nightwatch/github-monitor.ts';
-import { projectKey } from '../src/nightwatch/scout-api.ts';
+import type { GitHubRead, MonitoringCommand } from '../src/nightwatch/github-monitor.ts';
+import { checkCandidateQuality } from '../src/nightwatch/quality.ts';
+import { projectKey, scoutSources } from '../src/nightwatch/scout-api.ts';
 import { runScout } from '../src/nightwatch/scout.ts';
 import { workerLaunchOptions, workerSandboxEnv } from '../src/nightwatch/worker.ts';
 
@@ -171,6 +172,35 @@ test('an otherwise successful response with low primary quota opens the circuit 
   }, { now: () => start });
   assert.deepEqual(await monitor.get(issue), { error: { code: 'rate-limited' } });
   assert.equal(monitor.snapshot().rateLimit?.remaining, 50);
+});
+
+test('GitHub CLI, Scout, and Quality Guardian use the same default, maximum, and shorter timeout', async (t) => {
+  t.mock.method(Date, 'now', () => start);
+  const candidate = { branch: 'nightwatch/test', sha: 'a'.repeat(40), pr: 7,
+    url: 'https://github.com/OM2412/InternProof/pull/7' };
+  const noFetch = async () => assert.fail('These reads must use the injected GitHub transport');
+  for (const [timeoutMs, deadlineMs, expected] of [[undefined, undefined, 20_000], [30_000, undefined, 20_000],
+    [50, undefined, 50], [undefined, start + 8_000, 8_000], [undefined, start, undefined]] as const) {
+    const cliWindows: number[] = [];
+    const monitor = mock(async (_file, args, { timeout }) => {
+      cliWindows.push(timeout);
+      return args.at(-1) === 'user' ? user() : reply({ number: 2 });
+    }, { now: () => Date.now(), deadline: deadlineMs });
+    await monitor.get(issue, timeoutMs);
+    assert.deepEqual(cliWindows, expected === undefined ? [] : [expected, expected]);
+
+    const windows: (number | undefined)[] = [];
+    const github: GitHubRead = {
+      get: async (_url, timeout) => { windows.push(timeout); return { error: { code: 'request-failed' } }; },
+      snapshot: () => ({ authentication: 'unavailable' }),
+    };
+    const scan = await scoutSources({ branch: 'main' }, noFetch, timeoutMs, github, deadlineMs).githubIssues();
+    assert.deepEqual(windows.splice(0), expected === undefined ? [] : Array(5).fill(expected));
+    assert.ok(scan.errors.every(({ code }) => code === (expected === undefined ? 'timeout' : 'request-failed')));
+    const quality = await checkCandidateQuality(candidate, { fetch: noFetch, github, timeoutMs, deadlineMs });
+    assert.deepEqual(windows, expected === undefined ? [] : [expected]);
+    assert.equal(quality.evidence.readError?.code, expected === undefined ? 'timeout' : 'request-failed');
+  }
 });
 
 test('request deadlines cover the launch window and results after the original deadline', async () => {
