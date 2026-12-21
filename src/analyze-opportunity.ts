@@ -13,14 +13,17 @@ export type OpportunityAnalysis =
   | { readonly kind: 'insufficient evidence'; readonly evidence: EvidenceSpan | null; readonly explanation: string };
 
 const applicant = String.raw`(?:you|(?:all\s+)?(?:applicants|candidates|interns))`;
-const employer = String.raw`(?:we|the\s+(?:company|employer|recruiter))`;
+const employerRole = String.raw`(?:company|employer|recruiter)`;
+const employer = String.raw`(?:we|the\s+${employerRole})`;
 const number = String.raw`\p{Nd}+(?:,\p{Nd}+)*(?:\.\p{Nd}+)?`;
 const money = String.raw`(?:(?:₹|\$|£|€|(?:INR|USD|Rs\.?)\s*)\s*${number}|${number}\s*(?:INR|USD|rupees|रुपये))`;
 const price = String.raw`(?:${money}|${number})`;
 const namedFee = String.raw`(?:(?:registration|joining|onboarding|application|processing|placement|recruitment|interview|security|training|internship)[ -]+(?:fees?|charges?|deposits?)|(?:रजिस्ट्रेशन|पंजीकरण|जॉइनिंग|आवेदन)\s+(?:फीस|शुल्क))`;
 const fee = String.raw`(?:${namedFee}|fees?)`;
 const feeAmount = String.raw`(?:\s*(?:of\s+|:\s*|–\s*|-\s*|\s+)${price})?`;
-const pricedFee = String.raw`(?:(?:a|an|the|any)\s+)?${fee}${feeAmount}`;
+const feeArticle = String.raw`(?:(?:a|an|the|any)\s+)?`;
+const feeRequirement = String.raw`(?:mandatory|required|compulsory)`;
+const pricedFee = String.raw`${feeArticle}${fee}${feeAmount}`;
 const stipend = String.raw`(?:a\s+)?(?:(?:monthly|weekly)\s+)?(?:stipend(?:\s+of\s+${price})?|${money}\s+(?:per\s+(?:month|week)\s+)?(?:as\s+(?:a\s+)?)?stipend)`;
 const obligation = String.raw`(?:must|should|need(?:s)?\s+to|ha(?:ve|s)\s+to|(?:are|is)\s+required\s+to|will\s+need\s+to)`;
 const leftEdge = String.raw`(?<![\p{L}\p{M}\p{N}_])`;
@@ -32,7 +35,8 @@ function signal(body: string): RegExp {
 
 const noFeeRules = [
   signal(String.raw`(?:${employer}\s+)?(?:never|do(?:es)?\s+not|don['’]t|doesn['’]t|will\s+not|won['’]t)\s+charge\s+(?:${applicant}\s+)?${pricedFee}`),
-  signal(String.raw`(?:there\s+(?:is|are)\s+)?no\s+(?:${fee}|payment)${feeAmount}(?:\s+(?:(?:is|are)\s+)?(?:charged|required|due))?`),
+  // In a fee-refund denial, no modifies the refund, not the fee.
+  signal(String.raw`(?:there\s+(?:is|are)\s+)?no\s+(?:${fee}|payment)(?![\s-]+refunds?${rightEdge})${feeAmount}(?:\s+(?:(?:is|are)\s+)?(?:charged|required|due))?`),
   signal(String.raw`(?:${applicant}\s+)?(?:(?:do\s+not|don['’]t)\s+(?:have|need)|(?:are|is)\s+not\s+required)\s+to\s+pay\s+${pricedFee}`),
   signal(String.raw`${pricedFee}\s+(?:is|are)\s+(?:not\s+(?:charged|required|due)|waived)`),
 ];
@@ -49,19 +53,29 @@ const courseRules = [
 ];
 
 const paymentVerbs = String.raw`(?:pay|submit|deposit|send|transfer)`;
+const paymentWarningRules = [
+  signal(String.raw`(?:never|do\s+not|don['’]t)\s+${paymentVerbs}\s+${feeArticle}(?:${feeRequirement}\s+)?${fee}${feeAmount}`),
+];
 const directive = signal(String.raw`(?:(?:(?<payer>${applicant})\s+)?${obligation}\s+|(?<polite>please)\s+)?${paymentVerbs}\s+(?:${pricedFee}|${money}(?:\s+(?:as|for)\s+${pricedFee})?|${number}(?=\s+to\s+(?:apply|join|register)\b))`);
 const demandRules = [
   directive,
   signal(String.raw`${pricedFee}\s*(?:\(\s*)?(?:(?:is|are|will\s+be)\s+)?(?:required|mandatory|compulsory|due|payable)(?:\s*\))?`),
-  signal(String.raw`(?:mandatory|required|compulsory)\s+${pricedFee}`),
+  signal(String.raw`${feeRequirement}\s+${pricedFee}`),
   signal(String.raw`${employer}\s+(?:will\s+)?charges?\s+(?:${applicant}\s+)?${pricedFee}`),
   signal(String.raw`(?:${price}\s+${namedFee}|${namedFee}${feeAmount})\s+(?:(?:den[ai]|bharn[ai]|(?:pay|jama)\s+karn[ai])\s+h(?:ai|og[ai])|(?:देनी|देना|भरनी|भरना|जमा\s+करना)\s+(?:है|होगी|होगा))`),
+];
+
+const employerFee = String.raw`${feeArticle}(?:${feeRequirement}\s+)?${fee}${feeAmount}`;
+const employerPaidFeeRules = [
+  signal(String.raw`${employer}\s+(?:(?:will|${obligation})\s+)?(?:covers?|covered|pays?|paid|funds?|funded)\s+${employerFee}`),
+  signal(String.raw`${employerFee}\s+(?:(?:is|are|was|were|will\s+be|must\s+be)\s+)?(?:payable|paid|covered|funded)\s+by\s+(?:us|(?:the\s+)?${employerRole})`),
 ];
 
 const namedFeeInText = new RegExp(namedFee, 'iu');
 const recruitmentContext = /\b(?:internships?|jobs?|hiring|recruitment|interviews?|applicants?|candidates?|placement|(?:to|before\s+you)\s+apply)\b|इंटर्नशिप|नौकरी|भर्ती/iu;
 const deniedRole = /\b(?:not\s+(?:an?\s+)?|no\s+)(?:internships?|jobs?)\b/giu;
 const courseContext = /\b(?:courses?|workshops?|enrol(?:l)?(?:ment)?)\b/iu;
+const unrelatedFeePurpose = /^\s+for\s+(?:(?:a|an|the|this|that|our)\s+)?(?:sports?|chess)\s+(?:competitions?|tournaments?)\b/iu;
 const amountRule = signal(money);
 
 interface Clause {
@@ -120,9 +134,16 @@ export function analyzeOpportunity(text: string): OpportunityAnalysis {
     if (stipendOffer) findings['stipend offer'] ??= spanOf(clause, stipendOffer);
     if (paidCourse) findings['paid course'] ??= spanOf(clause, paidCourse);
 
+    // Payer attribution only excludes demands about that fee, not other charges in the clause.
+    const excludedDemandSpans = [
+      ...noFees,
+      ...Array.from(matchesIn(clause, paymentWarningRules), (match) => spanOf(clause, match)),
+      ...Array.from(matchesIn(clause, employerPaidFeeRules), (match) => spanOf(clause, match)),
+    ];
     for (const match of matchesIn(clause, demandRules)) {
       const evidence = spanOf(clause, match);
-      if (noFees.some((noFee) => evidence.start < noFee.end && evidence.end > noFee.start)) continue;
+      if (excludedDemandSpans.some((excluded) => evidence.start < excluded.end && evidence.end > excluded.start)) continue;
+      if (unrelatedFeePurpose.test(clause.text.slice(match.index + match[0].length))) continue;
       const prefix = clause.text.slice(0, match.index).trim();
       if (/\b(?:no|not|optional|waived)\s*$/iu.test(prefix)) continue;
       if (match.groups && !match.groups.payer && !match.groups.polite && prefix) {
