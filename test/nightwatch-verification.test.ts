@@ -188,6 +188,21 @@ test('Strategist receives the pinned baseline false positive, exact evidence, an
   assert.deepEqual(await readdir(directory), ['triage.agent.json']);
 });
 
+test('the issue #3 Strategist spec explicitly lists both accepted JSON response envelopes', async (t) => {
+  const directory = await temporary(t);
+  const result = await omegaTriage(async (_file, args) => {
+    const { instructions } = JSON.parse(await readFile(args[3], 'utf8'));
+    assert.ok(instructions.includes([
+      'Return exactly one of these two JSON objects:',
+      '{"decision":"repair"}',
+      '{"decision":"decline"}',
+      'Do not emit Markdown, code fences, explanations, additional fields, arrays or alternate key names.',
+    ].join('\n')));
+    return '{"decision":"decline"}';
+  }, 'fake-omega.cjs', directory, baselineProbe, 3);
+  assert.equal(parseDecision(result), 'decline');
+});
+
 test('baseline probe failure or invalid UTF-16 evidence stops triage before the model and its call-start event', async (t) => {
   const directory = await temporary(t);
   for (const probe of [async () => { throw new Error('private diagnostic'); }, async (_dir: string, cases: readonly Fixture[]) =>
