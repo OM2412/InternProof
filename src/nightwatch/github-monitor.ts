@@ -112,9 +112,13 @@ function parseHttp(stdout: Buffer) {
   if (!status) return;
   const headers = new Headers();
   for (const line of first.slice(1)) {
-    const field = /^([\w-]+):[ \t]*(.*)$/u.exec(line);
-    if (!field) return;
-    try { headers.append(field[1], field[2]); } catch { return; }
+    const colon = line.indexOf(':');
+    if (colon < 1) return;
+    const name = line.slice(0, colon);
+    const value = line.slice(colon + 1);
+    if (!/^[\w-]+$/u.test(name) || value.includes('\r')) return;
+    // Headers validates the value and trims optional SP/HTAB without overlapping regex matches.
+    try { headers.append(name, value); } catch { return; }
   }
   return { status: Number(status[1]), headers, body: stdout.subarray(headerEnd.index + headerEnd[0].length) };
 }
@@ -127,7 +131,7 @@ function rateFrom(headers: Headers, now: number): GitHubRate {
   const reset = number(headers.get('x-ratelimit-reset'));
   const retry = headers.get('retry-after');
   const delay = number(retry);
-  const retryAt = delay !== undefined ? now + delay * 1000 : retry && /GMT$/u.test(retry) ? Date.parse(retry) : NaN;
+  const retryAt = delay !== undefined ? now + delay * 1000 : retry && /GMT$/u.test(retry) ? Date.parse(retry) : Number.NaN;
   return { ...(limit === undefined ? {} : { limit }), ...(remaining === undefined ? {} : { remaining }),
     ...(reset === undefined ? {} : { resetAt: reset * 1000 }), ...(Number.isFinite(retryAt) ? { retryAt } : {}) };
 }

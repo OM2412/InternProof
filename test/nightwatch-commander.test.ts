@@ -144,6 +144,7 @@ if (process.argv[2] === '--commander-test-child') {
       url: 'https://github.com/OM2412/InternProof/pull/11' };
     let checks = 0;
     const output = await commandShift(root, { ...config, offline: false, publish: true, maxTasks: 1 }, fixture({
+      preflightBase: base,
       scout: async () => ({ ...observation, mode: 'online', githubAuthentication: 'authenticated' }),
       publish: async (task) => {
         assert.equal(task.patchSha256, patchSha256);
@@ -199,6 +200,7 @@ if (process.argv[2] === '--commander-test-child') {
     const github = createGitHubMonitor({ cwd: root, command: 'fake-gh', run: async () => ({ ok: false,
       stdout: Buffer.from(`HTTP/2.0 401 Unauthorized\n\n${JSON.stringify({ message: secret })}`) }) });
     const services = fixture({
+      preflightBase: base,
       scout: async () => {
         github.beginPoll();
         const scan = await runScout({}, { github, fetch: async (url) => {
@@ -221,6 +223,20 @@ if (process.argv[2] === '--commander-test-child') {
     assert.match(stored, /authentication-unavailable/u);
     assert.match(stored, /"httpStatus":\s*401/u);
     assert.equal(stored.includes(secret), false);
+  });
+
+  test('scheduler refuses publication starts without a preflight revision or when HEAD has moved', async (t) => {
+    const root = await temporary(t);
+    const live = { ...config, offline: false, publish: true };
+    for (const preflightBase of [undefined, 'd'.repeat(40)]) {
+      const services = fixture({ preflightBase,
+        scout: async () => assert.fail('Missing or stale preflight must not poll'),
+        repair: async () => assert.fail('Missing or stale preflight must not repair'),
+        publish: async () => assert.fail('Missing or stale preflight must not publish'),
+      });
+      await assert.rejects(commandShift(root, live, services), { code: 'preflight-blocked' });
+      assert.deepEqual((await readdir(root)).filter(validRunId), []);
+    }
   });
 
   test('already-expired publication recovery never starts a probe, worker, or publisher', async (t) => {

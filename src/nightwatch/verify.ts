@@ -1,5 +1,6 @@
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
+import { expectedProbeResult, parseProbeResults, runAnalyzerProbe } from './analyzer-probe.ts';
 import { intake, supportedIssueNumbers } from './issue.ts';
 import type { Fixture, SupportedIssue } from './issue.ts';
 import { atomicWrite } from './persistence.ts';
@@ -21,33 +22,11 @@ function assertPassingTap(output: string, expected: (count: number) => boolean, 
     summary.get('fail') !== 0 || summary.get('skipped') !== 0 || summary.get('todo') !== 0) throw new NightwatchError(code);
 }
 
-const kinds: readonly Fixture['expectedKind'][] = ['payment demand', 'insufficient evidence', 'no-fee statement', 'stipend offer', 'paid course'];
-
-function probeResults(raw: string, cases: readonly Fixture[]) {
-  const results: unknown = JSON.parse(raw);
-  if (!Array.isArray(results) || results.length !== cases.length) throw new Error('Invalid probe results');
-  return cases.map(({ input }, i) => {
-    const result = results[i];
-    if (!kinds.includes(result?.kind) || typeof result.explanation !== 'string') throw new Error('Invalid analyzer contract');
-    const { kind, evidence } = result;
-    if (evidence === null && kind === 'insufficient evidence') return { kind, evidence };
-    const { start, end, text } = evidence ?? {};
-    if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end <= start || end > input.length ||
-        text !== input.slice(start, end)) throw new Error('Invalid UTF-16 evidence');
-    return { kind, evidence: { start, end, text } };
-  });
-}
-
-function expected({ input, expectedKind, evidence }: Fixture) {
-  if (evidence === null) return JSON.stringify({ kind: expectedKind, evidence: null });
-  const start = input.indexOf(evidence);
-  if (start < 0) throw new Error('Invalid trusted fixture');
-  return JSON.stringify({ kind: expectedKind, evidence: { start, end: start + evidence.length, text: evidence } });
-}
+const expected = (fixture: Fixture) => JSON.stringify(expectedProbeResult(fixture));
 
 function assertFixtures(raw: string, cases: readonly Fixture[], failure: Failure): void {
   try {
-    if (probeResults(raw, cases).some((result, i) => JSON.stringify(result) !== expected(cases[i]))) throw new Error();
+    if (parseProbeResults(raw, cases).some((result, i) => JSON.stringify(result) !== expected(cases[i]))) throw new Error();
   } catch {
     throw new NightwatchError(failure);
   }
@@ -66,8 +45,8 @@ export function otherTaskFixtures(issue: SupportedIssue): readonly Fixture[] {
 
 export function assertNoUnrelatedRegressions(before: string, after: string, cases: readonly Fixture[]): void {
   try {
-    const baseline = probeResults(before, cases);
-    if (probeResults(after, cases).some((result, i) => {
+    const baseline = parseProbeResults(before, cases);
+    if (parseProbeResults(after, cases).some((result, i) => {
       const observed = JSON.stringify(result);
       return observed !== expected(cases[i]) && observed !== JSON.stringify(baseline[i]);
     })) throw new Error();
@@ -101,11 +80,7 @@ export async function verifyCandidate(run: Execute, git: Git, npmEntry: string, 
 
   // Use fixed probes, not output claimed by Tirion or assertions it wrote.
   const probe = (fixtures: readonly Fixture[], root = cwd, module = `./${analyzerPath}`) =>
-    run(node, [...restrict(root), '--input-type=module', '--eval', `
-      import { analyzeOpportunity } from ${JSON.stringify(module)};
-      const inputs = ${JSON.stringify(fixtures.map(({ input }) => input))};
-      console.log(JSON.stringify(inputs.map((input) => analyzeOpportunity(input))));
-    `], { ...options, cwd: root });
+    runAnalyzerProbe(run, module, fixtures, { ...options, cwd: root });
   assertIssueResults(await check('issue-evidence-failed', () => probe(task.acceptance)), issue);
   assertFixtures(await check('issue-negative-cases-failed', () => probe(task.controls)), task.controls, 'issue-negative-cases-failed');
   await check('unrelated-regression', async () => {

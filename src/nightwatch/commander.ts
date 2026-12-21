@@ -5,7 +5,8 @@ import { AgentWorkflowRunner, OmegaRuntime, ProviderRegistry, ToolRegistry, defi
   inputStep, outputStep, toolStep, workflowEdge } from '@future-agi/omega-core';
 import { githubRepository, supportedIssueNumbers } from './issue.ts';
 import type { SupportedIssue } from './issue.ts';
-import { failureCode } from './safety.ts';
+import { isSha } from './quality-api.ts';
+import { failureCode, NightwatchError } from './safety.ts';
 import { projectKey } from './scout-api.ts';
 import type { ScoutError } from './scout-api.ts';
 import type { ScoutReport } from './scout.ts';
@@ -22,6 +23,7 @@ type QualityResult = { status: 'pending' | 'passed' | 'failed' | 'needs-review';
 export type RecordAction = (role: string, kind: string) => Promise<void>;
 export interface CommanderServices {
   base(): Promise<string>;
+  preflightBase?: string;
   scout(deadline: number): Promise<ScoutReport>;
   repair(task: Task, base: string, deadline: number, action: RecordAction): Promise<RepairResult>;
   inspect(task: Task, base: string): Promise<RepairResult | undefined>;
@@ -86,14 +88,21 @@ export async function inspectShift(root: string, id: string) {
 }
 
 export async function commandShift(root: string, requested: ShiftConfig | string, services: CommanderServices) {
+  const publicationStart = typeof requested !== 'string' && requested.publish;
+  const preflightBase = services.preflightBase;
   if (typeof requested !== 'string') validateConfig(requested);
+  if (publicationStart && !isSha(preflightBase)) throw new NightwatchError('preflight-blocked');
   const now = services.now ?? Date.now;
   const clock = services.sleep ?? wait;
   const startedWall = Date.now();
   const release = await claimCommander(root);
   try {
-    const store = typeof requested === 'string' ? await ShiftStore.open(root, requested) :
-      await ShiftStore.start(root, await services.base(), requested, now());
+    const start = async (config: ShiftConfig) => {
+      const base = await services.base();
+      if (publicationStart && base !== preflightBase) throw new NightwatchError('preflight-blocked');
+      return ShiftStore.start(root, base, config, now());
+    };
+    const store = typeof requested === 'string' ? await ShiftStore.open(root, requested) : await start(requested);
     const { config, base, deadline } = store.shift;
     validateConfig(config);
     services.onShift?.(store);

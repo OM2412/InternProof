@@ -1,4 +1,5 @@
 import { delimiter, isAbsolute, join } from 'node:path';
+import { committedAnalyzerProbe } from './analyzer-probe.ts';
 import type { RepairServices } from './engine.ts';
 import { childEnv, execute, findFile, NightwatchError } from './safety.ts';
 import type { Execute } from './safety.ts';
@@ -32,11 +33,11 @@ export function makeRepairServices(workspace: string, gitPath: string, options: 
       if (options.pinned && current !== options.pinned) throw new NightwatchError('recovery-incompatible');
       return current;
     },
-    triage: async (directory, issue) => {
+    triage: async (directory, issue, base) => {
       if (options.resuming) throw new NightwatchError('recovery-incompatible');
       const entry = await resolveOmegaEntry();
-      await options.action?.('strategist', 'strategist.call-started');
-      return omegaTriage(run, entry, directory, issue);
+      return omegaTriage(run, entry, directory, committedAnalyzerProbe(run, git, workspace, base), issue,
+        () => options.action?.('strategist', 'strategist.call-started') ?? Promise.resolve());
     },
     prepare: async (directory, base) => {
       await options.action?.('commander', 'worktrees.prepare-started');

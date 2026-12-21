@@ -9,10 +9,12 @@ import { availableGh, createGitHubMonitor } from './github-monitor.ts';
 import type { RepairServices } from './engine.ts';
 import { atomicWrite, inspectDirectory, runtimeRoot, validRunId } from './persistence.ts';
 import { publishCandidate } from './publisher.ts';
+import { isSha } from './quality-api.ts';
 import { checkCandidateQuality } from './quality.ts';
 import { availableGit, makeRepairServices, timeRemaining } from './repair-services.ts';
 import { execute, failureCode, NightwatchError } from './safety.ts';
 import { runScout } from './scout.ts';
+import { runShiftPreflight } from './shift-preflight.ts';
 import { checkoutPaths, Git, sourceBase } from './worktree.ts';
 
 const offlineBase = 'a'.repeat(40);
@@ -153,28 +155,66 @@ async function commanderServices(workspace: string, runtime: string, offline: bo
   return services;
 }
 
-async function main(args: readonly string[]) {
-  const parsed = parseCommanderArgs(args);
-  if (!parsed) {
-    console.error('Usage: npm run nightwatch:commander -- [--offline | --hours 6 --poll-seconds 300] [--max-repairs 4] [--max-tasks 5] [--publish --base-branch main] | [--offline] --status SHIFT_ID | [--offline] --resume SHIFT_ID [--publish]');
-    return 2;
-  }
+async function launchCommander(workspace: string, parsed: NonNullable<ReturnType<typeof parseCommanderArgs>>, preflightBase?: string) {
   const { config, id, readMode } = parsed;
-  const workspace = await realpath(process.cwd());
+  if (readMode === '--status' && id) {
+    const parent = join(workspace, '.runtime');
+    const runtime = join(parent, 'nightwatch');
+    const root = join(runtime, config.offline ? 'commander-simulated' : 'commander');
+    for (const path of [parent, runtime, root]) await inspectDirectory(path);
+    console.log(JSON.stringify(await inspectShift(root, id)));
+    return 0;
+  }
   const runtime = await runtimeRoot(workspace);
   const root = await shiftRoot(runtime, config.offline);
-  if (readMode === '--status' && id) { console.log(JSON.stringify(await inspectShift(root, id))); return 0; }
   const old = id ? await ShiftStore.open(root, id) : undefined;
   const offlineNow = old?.events.at(-1)?.at ?? epoch;
   const services = await commanderServices(workspace, runtime, config.offline, config.publish, offlineNow);
-  const report = await commandShift(root, id ?? config, services);
+  const report = await commandShift(root, id ?? config, { ...services, preflightBase });
   console.log(JSON.stringify({ shiftId: report.shiftId, mode: report.mode, stop: report.stop, statistics: report.statistics,
     reportDirectory: join(root, report.shiftId) }));
   return report.statistics.successfulPolls === 0 || (report.stop && 'stop' in report.stop && report.stop.stop !== 'deadline') ? 1 : 0;
 }
 
+type PreflightRefusal = { status: 'blocked'; reason: 'preflight-blocked' | 'preflight-unavailable' | 'preflight-revision-changed';
+  blockedChecks?: string[] };
+
+type CommanderCliDependencies = { workspace?: () => Promise<string>; preflight?: typeof runShiftPreflight;
+  launch?: typeof launchCommander; onRefusal?: (summary: PreflightRefusal) => void };
+
+export async function runCommanderCli(args: readonly string[], deps: CommanderCliDependencies = {}) {
+  const parsed = parseCommanderArgs(args);
+  if (!parsed) {
+    console.error('Usage: npm run nightwatch:commander -- [--offline | --hours 6 --poll-seconds 300] [--max-repairs 4] [--max-tasks 5] [--publish --base-branch main] | [--offline] --status SHIFT_ID | [--offline] --resume SHIFT_ID [--publish]');
+    return 2;
+  }
+  const workspace = await (deps.workspace ?? (() => realpath(process.cwd())))();
+  const refuse = (reason: PreflightRefusal['reason'], blockedChecks?: string[]) => {
+    (deps.onRefusal ?? ((value) => console.error(JSON.stringify(value))))({ status: 'blocked', reason,
+      ...(blockedChecks ? { blockedChecks } : {}) });
+    return 1;
+  };
+  let preflightBase: string | undefined;
+  if (!parsed.readMode && !parsed.config.offline && parsed.config.publish) {
+    // No runtime directory, shift reservation, or repair/publication services exist yet.
+    const result = await Promise.resolve().then(() => (deps.preflight ?? runShiftPreflight)(workspace, parsed.config.baseBranch))
+      .catch(() => undefined);
+    if (!result) return refuse('preflight-unavailable');
+    if (result.status !== 'ready') return refuse('preflight-blocked', Object.entries(result.checks ?? {})
+      .filter(([, check]) => check.status === 'blocked').map(([name]) => name));
+    const { localSha, remoteSha } = result.checks.baseRevision;
+    if (!isSha(localSha) || localSha !== remoteSha) return refuse('preflight-blocked', ['baseRevision']);
+    preflightBase = localSha;
+  }
+  try { return await (deps.launch ?? launchCommander)(workspace, parsed, preflightBase); }
+  catch (error) {
+    if (preflightBase && failureCode(error, 'workflow-failed') === 'preflight-blocked') return refuse('preflight-revision-changed');
+    throw error;
+  }
+}
+
 if (import.meta.main) {
-  try { process.exitCode = await main(process.argv.slice(2)); }
+  try { process.exitCode = await runCommanderCli(process.argv.slice(2)); }
   catch (error) {
     console.error(JSON.stringify({ status: 'failed', reason: failureCode(error,
       error instanceof Error && error.message === 'commander-active' ? 'runtime-locked' : 'workflow-failed') }));

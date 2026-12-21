@@ -4,14 +4,19 @@ import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
+import { analyzeOpportunity } from '../src/analyze-opportunity.ts';
+import { committedAnalyzerProbe } from '../src/nightwatch/analyzer-probe.ts';
+import type { Fixture } from '../src/nightwatch/issue.ts';
 import { issue2NegativeCases } from '../src/nightwatch/issue-2-feedback.ts';
 import { analyzerPath, intake, issue2, issue2Cases, regressionPath, supportedIssueNumbers, taskRegistry } from '../src/nightwatch/issue.ts';
 import { childEnv } from '../src/nightwatch/safety.ts';
-import { omegaTriage, parseDecision, runTriagePreflight } from '../src/nightwatch/triage.ts';
+import { omegaTriage, parseDecision } from '../src/nightwatch/triage.ts';
 import { assertIssueResults, assertNoUnrelatedRegressions, otherTaskFixtures, verifyCandidate } from '../src/nightwatch/verify.ts';
 import { tirionArgs } from '../src/nightwatch/worker.ts';
 import { assertChangedFiles, checkoutPaths, Git, restoreCheckouts, stageCandidate } from '../src/nightwatch/worktree.ts';
 import type { Checkouts } from '../src/nightwatch/worktree.ts';
+
+const baselineProbe = async (_directory: string, cases: readonly Fixture[]) => JSON.stringify(cases.map(({ input }) => analyzeOpportunity(input)));
 
 const allowed = ` M ${analyzerPath}\0?? ${regressionPath}\0`;
 const originals = [
@@ -94,9 +99,13 @@ test('the agent-spec and worker commands expose only the fixed controls', async 
     assert.equal(spec.model, 'google:gemini-2.5-flash');
     assert.deepEqual(spec.tools, []);
     assert.deepEqual(spec.sandbox, { mode: 'none' });
-    assert.deepEqual(JSON.parse(args[5]), { issue: 2, syntheticExamples: expectedInputs });
+    const evidence = JSON.parse(args[5]);
+    assert.equal(evidence.issue, 2);
+    assert.equal(evidence.objective, issue2.objective);
+    assert.deepEqual(evidence.reproductions.map(({ input }: { input: string }) => input), expectedInputs);
+    assert.deepEqual(evidence.controls.map(({ input }: { input: string }) => input), negativeInputs);
     return '{"decision":"repair"}';
-  }, 'omega-launch.cjs', directory);
+  }, 'omega-launch.cjs', directory, baselineProbe);
   assert.equal(parseDecision(result), 'repair');
   const args = tirionArgs();
   const option = (name: string) => args[args.indexOf(name) + 1];
@@ -117,15 +126,90 @@ test('a non-#2 Strategist and worker receive only their selected trusted task', 
   const directory = await temporary(t);
   const task = intake(4);
   await omegaTriage(async (_file, args) => {
-    assert.deepEqual(JSON.parse(args[5]), { issue: 4, objective: task.objective,
-      syntheticExamples: task.acceptance.map(({ input }) => input), expectedKinds: ['insufficient evidence'] });
+    const evidence = JSON.parse(args[5]);
+    assert.equal(evidence.issue, 4);
+    assert.equal(evidence.objective, task.objective);
+    assert.deepEqual(evidence.reproductions.map(({ input }: { input: string }) => input), task.acceptance.map(({ input }) => input));
+    assert.deepEqual(evidence.reproductions[0].expected, { kind: 'insufficient evidence', evidence: null });
+    assert.deepEqual(evidence.controls.map(({ input }: { input: string }) => input), task.controls.map(({ input }) => input));
     return '{"decision":"repair"}';
-  }, 'omega-launch.cjs', directory, 4);
+  }, 'omega-launch.cjs', directory, baselineProbe, 4);
   const args = tirionArgs(undefined, 4);
   const prompt = args[args.indexOf('--prompt') + 1];
   assert.match(prompt, /test\/nightwatch-issue-4\.test\.ts/u);
   assert.doesNotMatch(prompt, /nightwatch-issue-2|sports competition/u);
   assert.deepEqual(JSON.parse(prompt.split('\n').at(-1)!), { reproductions: task.acceptance, controls: task.controls });
+});
+
+test('Strategist receives the pinned baseline false positive, exact evidence, and controls and can decline it', async (t) => {
+  const directory = await temporary(t);
+  const task = intake(3);
+  const base = 'a'.repeat(40);
+  const order: string[] = [];
+  const source = 'export const analyzeOpportunity = () => { throw new Error("probe is simulated"); };';
+  const git = new Git('fake-git', async (_file, args) => {
+    assert.deepEqual(args.slice(-4), ['--no-replace-objects', 'cat-file', 'blob', `${base}:${analyzerPath}`]);
+    order.push('committed-blob');
+    return source;
+  });
+  const cases = [...task.acceptance, ...task.controls];
+  const falsePositive = 'mandatory joining fee';
+  const positiveResults = cases.map(({ input, expectedKind, evidence }, i) => ({
+    kind: i === 0 ? 'payment demand' : expectedKind,
+    evidence: simulatedEvidence(input, i === 0 ? falsePositive : evidence),
+    explanation: 'internal baseline explanation, never part of the prompt',
+  }));
+  const probe = committedAnalyzerProbe(async (_file, args, opts) => {
+    order.push('local-probe');
+    assert.ok(args.includes('--permission') && args.includes(`--allow-fs-read=${opts.cwd}`));
+    assert.equal(await readFile(join(opts.cwd, 'analyze-opportunity.ts'), 'utf8'), source);
+    assert.ok(args.at(-1)?.includes(JSON.stringify(cases.map(({ input }) => input))));
+    assert.ok(!Object.hasOwn(opts.env ?? {}, 'GH_TOKEN'));
+    return JSON.stringify(positiveResults);
+  }, git, directory, base);
+  const decision = await omegaTriage(async (_file, args) => {
+    order.push('gemini-double');
+    const input = JSON.parse(args[5]);
+    assert.equal(input.reproducibleMismatch, true);
+    assert.equal(input.objective, task.objective);
+    assert.deepEqual(input.reproductions[0], { input: task.acceptance[0].input,
+      expected: { kind: 'insufficient evidence', evidence: null },
+      actual: { kind: 'payment demand', evidence: positiveResults[0].evidence }, mismatch: true });
+    assert.equal(input.controls[1].mismatch, false);
+    assert.deepEqual(input.controls[1].actual.evidence, positiveResults.at(-1)?.evidence);
+    assert.doesNotMatch(args[5], /internal baseline explanation|probe is simulated/u);
+    const spec = JSON.parse(await readFile(args[3], 'utf8'));
+    assert.match(spec.instructions, /false positive.*no applicant payment obligation.*employer-paid fee/u);
+    assert.match(spec.instructions, /Decline unsafe, ambiguous, or already-correct tasks/u);
+    return '{"decision":"decline"}';
+  }, 'omega-launch.cjs', directory, probe, 3, async () => { order.push('call-started'); });
+  assert.equal(parseDecision(decision), 'decline');
+  assert.deepEqual(order, ['committed-blob', 'local-probe', 'call-started', 'gemini-double']);
+  assert.deepEqual(await readdir(directory), ['triage.agent.json']);
+});
+
+test('baseline probe failure or invalid UTF-16 evidence stops triage before the model and its call-start event', async (t) => {
+  const directory = await temporary(t);
+  for (const probe of [async () => { throw new Error('private diagnostic'); }, async (_dir: string, cases: readonly Fixture[]) =>
+    JSON.stringify(cases.map(() => ({ kind: 'payment demand', evidence: { start: 0, end: 1, text: 'bogus' }, explanation: 'raw' })))]) {
+    await assert.rejects(omegaTriage(async () => assert.fail('Do not call Gemini'), 'fake-omega.cjs', directory, probe, 3,
+      async () => assert.fail('Do not record a paid model call')), { code: 'triage-failed', message: 'triage-failed' });
+  }
+  assert.deepEqual(await readdir(directory), []);
+});
+
+test('Strategist sees no reproducible mismatch when all registered acceptance probes agree', async (t) => {
+  const directory = await temporary(t);
+  const matching = async (_dir: string, cases: readonly Fixture[]) => JSON.stringify(cases.map((fixture) => ({
+    kind: fixture.expectedKind, evidence: simulatedEvidence(fixture.input, fixture.evidence), explanation: 'fixture double',
+  })));
+  const decision = await omegaTriage(async (_file, args) => {
+    const input = JSON.parse(args[5]);
+    assert.equal(input.reproducibleMismatch, false);
+    assert.ok(input.reproductions.every(({ mismatch }: { mismatch: boolean }) => !mismatch));
+    return '{"decision":"decline"}';
+  }, 'fake-omega.cjs', directory, matching, 6);
+  assert.equal(parseDecision(decision), 'decline');
 });
 
 test('the Git file allowlist rejects staged, ignored, deleted, and lookalike paths', () => {

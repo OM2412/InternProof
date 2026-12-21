@@ -118,6 +118,25 @@ test('HTTP failures retain only structured status and reject bad, oversized, and
   }
 });
 
+test('bounded HTTP header parsing preserves valid fields, optional whitespace, and line endings', async () => {
+  for (const eol of ['\n', '\r\n']) {
+    const stdout = Buffer.from(['HTTP/2.0 200 OK', 'X-Header_1: a:b', 'X-Empty:' + ' \t'.repeat(3000),
+      'X-RateLimit-Remaining:' + ' \t'.repeat(3000) + '123\t ', 'X-RateLimit-Limit:5000', '', '{"number":2}'].join(eol));
+    const monitor = mock(async (_file, args) => args.at(-1) === 'user' ? user() : { ok: true, stdout });
+    assert.deepEqual(await monitor.get(issue), { value: { number: 2 } });
+    assert.deepEqual(monitor.snapshot().rateLimit, { remaining: 123, limit: 5000 });
+  }
+});
+
+test('HTTP header syntax and header-block bounds reject malformed fields without parsing their bodies', async () => {
+  for (const header of [':empty-name', 'no-colon', ' X-Folded: value', 'X-Space : value', 'X.Invalid: value',
+    'X-Invalid:\0', 'X-Bad:' + ' \t'.repeat(7000) + '\rnot-a-line-break', 'X-Too-Long:' + ' '.repeat(16 * 1024)]) {
+    const stdout = Buffer.from(`HTTP/2.0 200 OK\n${header}\n\n{"number":2}`);
+    const monitor = mock(async (_file, args) => args.at(-1) === 'user' ? user() : { ok: true, stdout });
+    assert.deepEqual(await monitor.get(issue), { error: { code: 'invalid-response' } });
+  }
+});
+
 test('quota cooldown and spent commands carry across polls and a reconstructed monitor', async () => {
   let time = start;
   let until = 0;

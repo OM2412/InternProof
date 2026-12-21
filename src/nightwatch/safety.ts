@@ -10,7 +10,7 @@ export type Failure = 'unsupported-issue' | 'malformed-triage' | 'triage-failed'
   'issue-evidence-failed' | 'issue-negative-cases-failed' | 'regression-tests-failed' |
   'typecheck-failed' | 'tests-failed' | 'build-failed' | 'unrelated-regression' | 'recovery-corrupt' |
   'recovery-incompatible' | 'recovery-active' | 'recovery-busy' | 'recovery-completed' |
-  'reconciliation-required' | 'shift-deadline';
+  'reconciliation-required' | 'shift-deadline' | 'preflight-blocked';
 
 export class NightwatchError extends Error {
   readonly code: Failure;

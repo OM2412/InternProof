@@ -59,7 +59,7 @@ To check live Gemini triage without starting a repair, use Omega CLI **1.5.0** w
 npm run nightwatch:triage-preflight -- --issue 2
 ```
 
-Preflight makes a live model call via `omega run --spec` with `--backend google --model gemini-2.5-flash`. It reports only the validated `repair` or `decline` decision; an Omega error or invalid response fails the command without falling back to echo. It uses a temporary directory, cannot invoke Tirion or Git, and creates no repair worktree, repair lock, or repository changes. `NIGHTWATCH_OMEGA_ENTRY` can point to the absolute Node entry point (e.g. `omega-launch.cjs`) if `omega` is not on `PATH`.
+The **triage** preflight reads the committed analyzer with local Git and probes it in a temporary directory before making one live model call via `omega run --spec` with `--backend google --model gemini-2.5-flash`. It reports only the validated `repair` or `decline` decision. Failed baseline probes stop before inference; an Omega error or invalid response fails without retry or echo fallback. It does not invoke Tirion, create a repair worktree or lock, or change the repository. `NIGHTWATCH_OMEGA_ENTRY` can point to the absolute Node entry point (e.g. `omega-launch.cjs`) if `omega` is not on `PATH`.
 
 For a live repair on Windows, also install Tirion CLI **0.5.0.983** and make `tirion.exe` and `git.exe` available on `PATH`. Tirion uses `gpt-6.2-sol` with the saved, authenticated Build provider profile. If needed, set `NIGHTWATCH_TIRION_PROFILE` to the verified saved profile name or `NIGHTWATCH_TIRION_EXE` to the absolute executable path. Do not put API keys in NightWatch configuration.
 
@@ -85,7 +85,7 @@ Runtime output is ignored under `.runtime/nightwatch/<runId>/`. `checkpoints/` h
 
 Independent evaluation of the first repair surfaced a false positive: a payment to confirm a seat on a shuttle bus is not evidence of a recruitment fee. The verifier now checks that example and other unrelated payment requests separately from the six existing positive cases. The positive classifications and exact UTF-16 span checks are unchanged. The negative cases must return `insufficient evidence`; a failure blocks candidate patch output even if all positives pass.
 
-Tirion receives both sets as acceptance criteria. Omega triage still receives only the positive examples.
+Tirion receives both sets as acceptance criteria. Since Section 08B, the Strategist also receives both sets with their committed-baseline observations.
 
 ## Section 06: Native Omega process-crash recovery
 
@@ -178,7 +178,7 @@ npm run nightwatch:commander -- --resume $shiftId
 # Add --publish again to resume if the shift was originally publication-enabled and writes are still intended.
 ```
 
-A live shift can call paid models; the offline command never does. Offline uses the real Omega tool graphs, deterministic data and a virtual clock over three cycles. Its fake patch is not a Git patch. Simulated records are separate from live records, and repeated offline shifts still respect their simulated reservation history. A simulation does not qualify a real six-hour shift. This implementation was tested without launching a paid repair, a six-hour shift or remote writes.
+A live shift can call paid models; the offline command never does. A new live shift with `--publish` must pass Commander's own read-only readiness check before launch (see Section 08B). Offline uses the real Omega tool graphs, deterministic data and a virtual clock over three cycles. Its fake patch is not a Git patch. Simulated records are separate from live records, and repeated offline shifts still respect their simulated reservation history. A simulation does not qualify a real six-hour shift. This implementation was tested without launching a paid repair, a six-hour shift or remote writes.
 
 ### Scheduling and recovery
 
@@ -219,6 +219,14 @@ npm run nightwatch:shift-preflight -- --base-branch feat/omega-repair-engine
 The command returns a JSON `ready` or `blocked` result with individual checks; exit codes are `0` ready, `1` blocked, and `2` invalid arguments. It verifies the CLI login and repository access, compares committed local `HEAD` to the live GitHub branch tip without fetching, runs live curated issue and public Sonar main discovery, inspects observed quota, and checks Node 24, Omega CLI/Core 1.5.0, and Tirion `--version` via the existing worker supervisor. This is a read-only check: no shift or repair store, paid inference, repair, remote mutations, or merges. It does not test model credentials by calling providers or prove write permissions by attempting publication. The Sonar discovery check tests availability, not whether the main gate is green.
 
 If PR #7 is open, the preflight exercises the existing Guardian with its observed head and its latest associated CI run's historical base SHA, independently pinning the PR's current base as well. Missing or failing exact-head evidence blocks the preflight; a confirmed closed PR is skipped. A passing historical exercise is evidence only for that PR and head. It does not attest to final `main`, the selected base branch, or a future candidate. Human review remains required, and nothing is merged automatically.
+
+## Section 08B: Evidence-grounded Strategist and mandatory preflight
+
+Before live triage, NightWatch reads `src/analyze-opportunity.ts` from the pinned Git commit, not from the working tree or a worker checkout. A restricted local Node probe runs the selected task's registered synthetic reproductions, acceptance variants, and controls. The tool-free Strategist receives the trusted objective, exact expected and observed classifications and UTF-16 evidence spans (or `null`), and mismatch flags. It receives no analyzer source, explanation text, remote issue content, or credentials. A failed or malformed probe blocks triage before inference. The independent verifier still checks a candidate against the unchanged acceptance criteria.
+
+A false positive is a valid repair target even when the text contains no applicant payment obligation, as with an employer-paid fee misclassified as a demand. Gemini can still decline unsafe, ambiguous, or already-correct tasks. The response remains strictly `{"decision":"repair"}` or `{"decision":"decline"}`; NightWatch does not retry to get a different decision.
+
+For every new publication-enabled live shift, Commander reruns the read-only **shift** preflight internally. An earlier standalone result or a PowerShell command sequence cannot bypass it. A blocked or unavailable check prints a sanitized JSON refusal and exits nonzero before creating a shift or starting repair or publication; where available it names the failed checks. Commander also rejects a source revision that changed between the check and shift creation. The check does not call a model or launch a repair worker (`tirion --version` only), and readiness remains a point-in-time observation, not proof of model or write access. Offline simulation, local-only shifts, read-only status, and recovery do not run this new-start gate. Resume retains its original deadline and existing reconciliation rules.
 
 This project includes no website, Java backend, or browser extension.
 

@@ -3,12 +3,16 @@ import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
+import { analyzeOpportunity } from '../src/analyze-opportunity.ts';
+import { runCommanderCli } from '../src/nightwatch/commander-cli.ts';
+import type { Fixture } from '../src/nightwatch/issue.ts';
 import type { MonitoringCommand } from '../src/nightwatch/github-monitor.ts';
 import { NightwatchError } from '../src/nightwatch/safety.ts';
 import { parseShiftPreflightArgs, runShiftPreflight } from '../src/nightwatch/shift-preflight.ts';
 import { runTriagePreflight } from '../src/nightwatch/triage.ts';
 
 const root = () => mkdtemp(join(process.env.NIGHTWATCH_TEST_SCRATCH ?? tmpdir(), 'nightwatch-preflight-test-'));
+const probe = async (_directory: string, cases: readonly Fixture[]) => JSON.stringify(cases.map(({ input }) => analyzeOpportunity(input)));
 
 test('triage preflight only calls Omega with the Google route and cleans up its scratch directory', async (t) => {
   const scratch = await root();
@@ -23,7 +27,7 @@ test('triage preflight only calls Omega with the Google route and cleans up its 
       assert.equal(dirname(cwd), scratch);
       assert.deepEqual(await readdir(cwd), ['triage.agent.json']);
       return JSON.stringify({ decision });
-    }, 'fake-omega.cjs', scratch);
+    }, 'fake-omega.cjs', probe, scratch);
     assert.deepEqual(result, { mode: 'live-triage-preflight', issue: 2, backend: 'google', model: 'gemini-2.5-flash', decision });
     assert.deepEqual(await readdir(scratch), []);
   }
@@ -39,7 +43,7 @@ test('triage preflight fails closed on an Omega error or echo output with no fal
       calls++;
       if (fail) throw new NightwatchError('triage-failed');
       return 'Echo: {"decision":"repair"}';
-    }, 'fake-omega.cjs', scratch), { code: fail ? 'triage-failed' : 'malformed-triage' });
+    }, 'fake-omega.cjs', probe, scratch), { code: fail ? 'triage-failed' : 'malformed-triage' });
     assert.equal(calls, 1);
     assert.deepEqual(await readdir(scratch), []);
   }
@@ -105,4 +109,52 @@ test('shift preflight blocks mismatched revisions even when both sources are rea
   assert.deepEqual(result.checks.baseRevision, { status: 'blocked', reason: 'revision-mismatch', localSha: local, remoteSha });
   assert.equal(result.checks.githubDiscovery.status, 'passed');
   assert.equal(result.checks.sonarDiscovery.status, 'passed');
+});
+
+test('new publishing Commander refuses blocked or thrown readiness before opening runtime state', async (t) => {
+  const workspace = await root();
+  t.after(() => rm(workspace, { recursive: true, force: true }));
+  const { deps } = shiftFixture('c'.repeat(40));
+  const reports: unknown[] = [];
+  const options = { workspace: async () => workspace, onRefusal: (report: unknown) => { reports.push(report); } };
+  const args = ['--publish', '--base-branch', branch];
+  assert.equal(await runCommanderCli(args, { ...options, preflight: (cwd, selected) => runShiftPreflight(cwd, selected, deps) }), 1);
+  assert.equal(await runCommanderCli(args, { ...options, preflight: async () => { throw new Error('private error'); } }), 1);
+  assert.deepEqual(reports, [
+    { status: 'blocked', reason: 'preflight-blocked', blockedChecks: ['baseRevision'] },
+    { status: 'blocked', reason: 'preflight-unavailable' },
+  ]);
+  assert.deepEqual(await readdir(workspace), []);
+});
+
+test('Commander gates every new publication-enabled shift on readiness and passes the verified revision to launch', async () => {
+  const { deps } = shiftFixture(remoteSha);
+  const order: string[] = [];
+  assert.equal(await runCommanderCli(['--publish', '--base-branch', branch], {
+    workspace: async () => process.cwd(),
+    preflight: async (cwd, selected) => { order.push('preflight'); return runShiftPreflight(cwd, selected, deps); },
+    launch: async (_cwd, parsed, approved) => {
+      order.push('launch');
+      assert.equal(parsed.config.baseBranch, branch);
+      assert.equal(approved, remoteSha);
+      return 0;
+    },
+  }), 0);
+  assert.deepEqual(order, ['preflight', 'launch']);
+});
+
+test('offline, local-only, status, and resume do not rerun the new-shift publication preflight', async (t) => {
+  const id = '00000000-0000-0000-0000-000000000000';
+  const workspace = await root();
+  t.after(() => rm(workspace, { recursive: true, force: true }));
+  const options = { workspace: async () => workspace, preflight: async () => assert.fail('No preflight') };
+  for (const args of [['--offline'], [], ['--resume', id, '--publish']]) {
+    assert.equal(await runCommanderCli(args, { ...options, launch: async (_cwd, _parsed, approved) => {
+      assert.equal(approved, undefined);
+      return 0;
+    } }), 0);
+  }
+  // A status request for unknown history must not create a runtime directory.
+  await assert.rejects(runCommanderCli(['--status', id], options), { code: 'ENOENT' });
+  assert.deepEqual(await readdir(workspace), []);
 });

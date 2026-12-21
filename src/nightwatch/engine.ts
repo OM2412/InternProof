@@ -15,7 +15,7 @@ import type { Checkouts } from './worktree.ts';
 
 export interface RepairServices {
   base(): Promise<string>;
-  triage(directory: string, issue: SupportedIssue): Promise<string>;
+  triage(directory: string, issue: SupportedIssue, base: string): Promise<string>;
   prepare(directory: string, base: string): Promise<Checkouts>;
   repair(checkouts: Checkouts, workflowRunId: string, issue: SupportedIssue): Promise<string>;
   verify(directory: string, checkouts: Checkouts, issue: SupportedIssue): Promise<void>;
@@ -164,9 +164,11 @@ async function executeWorkflow(store: RunPersistence, workflow: Workflow, servic
 
   const tools = [
     tool('intake', 'unsupported-issue', () => ({ issue })),
-    tool('triage', 'triage-failed', async () => ({
-      decision: parseDecision(await (services ? services.triage(store.directory, issue) : dryRunTriage())),
-    })),
+    tool('triage', 'triage-failed', async () => {
+      if (!services) return { decision: parseDecision(await dryRunTriage()) };
+      if (!store.base) throw new NightwatchError('workspace-failed');
+      return { decision: parseDecision(await services.triage(store.directory, issue, store.base)) };
+    }),
   ];
   if (mode === 'live' && services) tools.push(
     tool('prepare', 'workspace-failed', async () => effectOutput('prepare', await store.effect('prepare', async () => {
