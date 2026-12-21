@@ -12,10 +12,21 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test --test-isolation=none",
     "build": "tsc --project tsconfig.build.json",
+    "nightwatch:dry-run": "node src/nightwatch/cli.ts dry-run",
+    "nightwatch:triage-preflight": "node src/nightwatch/preflight.ts",
+    "nightwatch:worker-preflight": "node src/nightwatch/worker-preflight.ts",
+    "nightwatch:shift-preflight": "node src/nightwatch/shift-preflight.ts",
+    "nightwatch:live": "node src/nightwatch/cli.ts live",
+    "nightwatch:resume": "node src/nightwatch/cli.ts resume",
+    "nightwatch:scout": "node src/nightwatch/scout-cli.ts",
+    "nightwatch:commander": "node src/nightwatch/commander-cli.ts",
     "test:coverage": "node -e \"require('node:fs').mkdirSync('coverage', { recursive: true })\" && node --test --test-isolation=none --experimental-test-coverage --test-coverage-include=\"src/**/*.ts\" --test-reporter=spec --test-reporter=lcov --test-reporter-destination=stdout --test-reporter-destination=coverage/lcov.info"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
     "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "1.5.0"
   }
 }
