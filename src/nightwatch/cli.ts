@@ -1,14 +1,9 @@
 import { realpath } from 'node:fs/promises';
-import { delimiter, isAbsolute, join } from 'node:path';
 import { resumeNightwatch, runNightwatch } from './engine.ts';
-import type { RepairServices } from './engine.ts';
 import { parseIssueNumber } from './issue.ts';
 import { runtimeRoot, validRunId } from './persistence.ts';
-import { childEnv, execute, failureCode, findFile, NightwatchError } from './safety.ts';
-import { omegaTriage, resolveOmegaEntry } from './triage.ts';
-import { verifyCandidate } from './verify.ts';
-import { Git, prepareCheckouts, restoreCheckouts, sourceBase } from './worktree.ts';
-import { resolveTirionExecutable, superviseTirion } from './worker.ts';
+import { availableGit, makeRepairServices } from './repair-services.ts';
+import { failureCode } from './safety.ts';
 
 async function main(args: string[]): Promise<number> {
   const [mode, flag, value, extra, scope] = args;
@@ -31,23 +26,7 @@ async function main(args: string[]): Promise<number> {
     return result.status === 'simulated' ? 0 : 1;
   }
 
-  const path = (childEnv().PATH ?? '').split(delimiter).filter(isAbsolute);
-  const exe = process.platform === 'win32' ? '.exe' : '';
-  const git = new Git(await findFile(path.map((entry) => join(entry, `git${exe}`))));
-  // Resolve executables only for stages that actually run on this controller.
-  const services: RepairServices = {
-    base: () => sourceBase(git, workspace),
-    triage: async (directory, task) => {
-      if (resumeCommand) throw new NightwatchError('recovery-incompatible');
-      return omegaTriage(execute, await resolveOmegaEntry(), directory, task);
-    },
-    prepare: (directory, base) => prepareCheckouts(git, workspace, directory, base),
-    repair: async (checkouts, workflowRunId, task) => superviseTirion(await resolveTirionExecutable(), checkouts.worker,
-      workflowRunId, process.env.NIGHTWATCH_TIRION_PROFILE, task),
-    verify: async (directory, checkouts, task) => verifyCandidate(execute, git,
-      await findFile([process.env.npm_execpath ?? '']), checkouts, directory, task),
-    restore: (checkouts, repaired, verified, task) => restoreCheckouts(git, checkouts, repaired, verified, task),
-  };
+  const services = makeRepairServices(workspace, await availableGit(), { resuming: resumeCommand });
   const result = resumeCommand ? await resumeNightwatch(root, value, services, expectedIssue) :
     await runNightwatch(root, 'live', issue!, services, pause ? (marker) => console.log(JSON.stringify(marker)) : undefined);
   console.log(JSON.stringify(result));

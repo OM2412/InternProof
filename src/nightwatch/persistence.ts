@@ -72,7 +72,7 @@ type Snapshot = { runId: string; workflowRunId: string; manifest: string; sequen
 type Owner = { runId: string; pid: number };
 type Receipt = { runId: string; step: Effect; workflowRunId: string; value?: JsonObject };
 
-async function newJson(path: string, data: unknown): Promise<void> {
+export async function newJson(path: string, data: unknown): Promise<void> {
   await publish(path, `${JSON.stringify(data, null, 2)}\n`, true);
 }
 
@@ -151,6 +151,7 @@ export class RunPersistence {
   failure?: Failure;
 
   constructor(root: string, input: WorkflowInput, workflow: string, base?: string, runId = randomUUID() as string) {
+    if (!validRunId(runId) || !isSupportedIssue(input.issue)) throw corrupt();
     this.#manifest = { schema: 1, runId, workflow, input, ...(base === undefined ? {} : { base }) };
     this.directory = join(root, runId);
     this.#lock = join(root, `issue-${input.issue}.live.lock`);
@@ -296,6 +297,30 @@ export class RunPersistence {
     await sealed(this.path('checkpoints', filename(sequence)), {
       runId: this.runId, workflowRunId, manifest: digestJson(this.#manifest), sequence, checkpoint,
     });
+  }
+
+  async terminal() {
+    const result = await readJson(this.path('result.json'), true);
+    if (!result) return undefined;
+    if (result.runId !== this.runId || result.issue !== this.input.issue || result.mode !== 'live') throw corrupt();
+    if (result.status === 'failed') {
+      await inspectDirectory(this.path('effects'));
+      const started = await readSealed<Receipt>(this.path('effects', 'repair.started.json'), true);
+      const done = await readSealed<Receipt>(this.path('effects', 'repair.completed.json'), true);
+      if (started && (started.runId !== this.runId || started.step !== 'repair' || !validSession(started.workflowRunId) ||
+          started.value !== undefined)) throw corrupt();
+      if (done && (!started || done.runId !== this.runId || done.step !== 'repair' || done.workflowRunId !== started.workflowRunId ||
+          !isObject(done.value) || !validSession(done.value.sessionId))) throw corrupt();
+      return { status: 'failed' as const, workerSettled: !started || !!done };
+    }
+    const { checkpoint, workflowRunId } = await this.load();
+    if (checkpoint.phase !== 'finished' || workflowRunId !== result.workflowRunId ||
+        digestJson(checkpoint.completedNodeIds) !== digestJson(result.completed) || !checkpoint.completedNodeIds.includes('output')) throw corrupt();
+    if (result.status === 'declined' && !checkpoint.completedNodeIds.includes('prepare')) return { status: 'declined' as const };
+    if (result.status !== 'verified' || !checkpoint.completedNodeIds.includes('verify')) throw corrupt();
+    const patchSha256 = await this.artifactDigest();
+    if (patchSha256 !== this.receipt('verify')?.patchDigest) throw corrupt();
+    return { status: 'verified' as const, patchSha256 };
   }
 
   receipt(step: Effect): JsonObject | undefined { return this.#effects.get(step)?.value; }

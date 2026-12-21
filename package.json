@@ -18,6 +18,7 @@
     "nightwatch:live": "node src/nightwatch/cli.ts live",
     "nightwatch:resume": "node src/nightwatch/cli.ts resume",
     "nightwatch:scout": "node src/nightwatch/scout-cli.ts",
+    "nightwatch:commander": "node src/nightwatch/commander-cli.ts",
     "test:coverage": "node -e \"require('node:fs').mkdirSync('coverage', { recursive: true })\" && node --test --test-isolation=none --experimental-test-coverage --test-coverage-include=\"src/**/*.ts\" --test-reporter=spec --test-reporter=lcov --test-reporter-destination=stdout --test-reporter-destination=coverage/lcov.info"
   },
   "devDependencies": {

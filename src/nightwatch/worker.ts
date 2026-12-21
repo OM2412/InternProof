@@ -50,7 +50,7 @@ export function resolveTirionExecutable(): Promise<string> {
   return findFile(override ? [override] : workerSandboxEnv().PATH.split(delimiter).filter(Boolean).map((dir) => join(dir, exe)));
 }
 
-type Invocation = { operation: 'repair'; workflowRunId: string; providerProfile?: string; issue?: SupportedIssue } | { operation: 'version' };
+type Invocation = { operation: 'repair'; workflowRunId: string; providerProfile?: string; issue?: SupportedIssue; timeoutMs?: number } | { operation: 'version' };
 
 export function workerLaunchOptions(command: string, cwd: string, invocation: Invocation) {
   const repair = invocation.operation === 'repair';
@@ -61,7 +61,7 @@ export function workerLaunchOptions(command: string, cwd: string, invocation: In
       inheritEnv: false, maxOutputBytes: 8192, env: workerSandboxEnv() },
     profile: { ...profile, allowedTools: repair ? tools : [] },
     task: repair ? task(invocation.issue ?? 2) : 'Check the installed Tirion version. No model or repair.',
-    timeoutMs: repair ? workerTimeout : preflightTimeout,
+    timeoutMs: repair ? Math.min(workerTimeout, invocation.timeoutMs ?? workerTimeout) : preflightTimeout,
     parent: repair ? { runId: invocation.workflowRunId, workflowRunId: invocation.workflowRunId, workflowNodeId: 'repair' } : undefined,
   };
 }
@@ -92,8 +92,8 @@ async function launchTirion(command: string, cwd: string, invocation: Invocation
 }
 
 export async function superviseTirion(command: string, cwd: string, workflowRunId: string,
-  providerProfile?: string, issue: SupportedIssue = 2): Promise<string> {
-  return (await launchTirion(command, cwd, { operation: 'repair', workflowRunId, providerProfile, issue })).id;
+  providerProfile?: string, issue: SupportedIssue = 2, timeoutMs?: number): Promise<string> {
+  return (await launchTirion(command, cwd, { operation: 'repair', workflowRunId, providerProfile, issue, timeoutMs })).id;
 }
 
 export async function runWorkerPreflight(command: string, scratch = tmpdir(), launch = launchTirion) {

@@ -160,17 +160,47 @@ npm run nightwatch:resume -- --run $runId --issue 4  # Optional expected issue g
 
 Scout reads only `api.github.com` for `OM2412/InternProof` issue metadata and `sonarcloud.io` for project `OM2412_InternProof`. Anonymous GETs have a five-second deadline and a 256 KiB response cap, with at most five Sonar issue pages and no redirects or retries. After a rate limit it stops requesting that source. A PR request never falls back to main. The stdout JSON includes scan timestamps, scope, per-source errors and each task's eligibility. A successful empty findings list is distinct from a partial or unavailable result. Exit codes: `0` complete observation (including a retrieved red gate), `1` incomplete, `2` invalid usage.
 
-Open curated issues are eligible for manual selection, not queued; all Sonar findings are `needs-review`. `--offline` reports `mode: "offline-simulated"`, never a real quality-gate result. Issue or finding text, remote URLs, comments and personal metadata are not passed to models, commands or patch automation. The two APIs are independent observations, not an atomic snapshot.
+Scout itself does not queue or dispatch anything. Open curated issues are eligible for selection; all Sonar findings are `needs-review`. `--offline` reports `mode: "offline-simulated"`, never a real quality-gate result. Issue or finding text, remote URLs, comments and personal metadata are not passed to models, commands or patch automation. The two APIs are independent observations, not an atomic snapshot.
 
 For a candidate, the Guardian accepts only `src/analyze-opportunity.ts` and the selected `test/nightwatch-issue-N.test.ts`. It runs all 11 original analyzer tests and checks the target's locally authored reproductions and controls, including exact UTF-16 slices for non-null evidence. For other tasks it compares independent probes of the pristine committed analyzer and candidate in separate processes: an unchanged existing failure or an improvement is allowed, but a new or changed failure blocks the patch. It also requires the dedicated regression tests, typecheck, full test suite and build. Output stays local and requires human review; the live Sonar Scout reports the existing analysis, not the quality gate for an unsubmitted candidate.
 
 Resume reads the issue and task fingerprint from the sealed run manifest and verifies them against the selected registry entry and checkpoint. The same issue lock prevents a duplicate controller while its repair is running; separate issues have separate isolated checkouts, not coordinated merge order. Older active checkpoints from the issue-2-only workflow are incompatible and fail closed without migration or rewriting the historical run directories. Existing completed history remains inspectable.
 
-### Section 07B and later: not implemented
+## Section 07B: Commander shifts
 
-- Durable Commander scheduling, six-hour unattended runs, and reconciliation of uncertain effects.
-- Candidate publication, merge coordination, and Sonar-driven rerouting.
-- Arbitrary GitHub issue intake, authenticated/private discovery, browser support, or automatic fix generation from Sonar findings.
+```powershell
+npm run nightwatch:commander -- --offline
+npm run nightwatch:commander -- --hours 6 --poll-seconds 300 --max-repairs 4
+npm run nightwatch:commander -- --hours 6 --poll-seconds 300 --max-repairs 4 --publish --base-branch main
+npm run nightwatch:commander -- --status $shiftId
+npm run nightwatch:commander -- --resume $shiftId
+# Add --offline to status/resume for a simulated shift ID.
+# Add --publish again to resume if the shift was originally publication-enabled and writes are still intended.
+```
+
+A live shift can call paid models; the offline command never does. Offline uses the real Omega tool graphs, deterministic data and a virtual clock over three cycles. Its fake patch is not a Git patch. Simulated records are separate from live records, and repeated offline shifts still respect their simulated reservation history. A simulation does not qualify a real six-hour shift. This implementation was tested without launching a paid repair, a six-hour shift or remote writes.
+
+### Scheduling and recovery
+
+The Commander pins committed `HEAD`, assigns a shift ID (printed at startup), and runs real Omega handoffs: **Scout → Commander → repair workflow → Publisher → Quality Guardian**. The nested repair workflow still uses the Strategist (Gemini), Repair Engineer (Omega-supervised Tirion) and independent verifier. Scans on later cycles are fresh public GitHub and SonarCloud reads, not generated work. Only open curated issues can dispatch after a complete scan. Priority favors misleading classifications and reproducible failures; the configured cap `--max-tasks` (default 5) limits admitted tasks, while `--max-repairs` (0–5) limits attempted repairs per shift. Concurrency is fixed at one (`--max-workers 1`). Poll delays begin after each cycle and back off on failures or rate limits; after three consecutive failures the breaker opens until a later probe. Repair never runs repeatedly against an unchanged revision: one reservation per issue and pinned commit, including across shifts. Budget exhaustion leaves remaining eligible tasks queued while polling continues.
+
+Logs under `.runtime/nightwatch/commander/<shiftId>/events/` record timestamped handoffs and transitions (`discovered`, `queued`, `running`, `locally-verified`, `awaiting-gate`, `gate-passed`, `gate-failed`, `declined`, `blocked`, `needs-review`). The original repair records and task locks remain separate and untouched by queue bookkeeping. Only one Commander per live runtime can own the queue. The durable worker fence survives a controller crash so a potentially orphaned worker cannot overlap a new Commander worker. Resume reads a verified terminal receipt if present; otherwise it uses the existing native task resume if the recorded checkpoint and receipts permit it. Ambiguous interruptions are blocked, not re-run. An uncertain worker can fence future shifts until human reconciliation: preserve the ledger, confirm the original process and descendants have stopped, and review the task before retiring the incident. There is no automatic fence reset. Do not run manual repairs concurrently with Commander.
+
+The shift uses its original deadline after restart; it does not extend the window or start new repair work after it. Network and subprocess deadlines are bounded. Final cleanup/reporting can finish after the dispatch deadline. If Git `HEAD` changes, the controller stops dispatching. Keep the same checkout and clock when resuming. A missing or failed receipt never becomes a successful repair.
+
+### Publication and quality evidence
+
+Default operation is local-only. `--publish` opts in to a separate trusted process; neither model nor worker can call it. It requires `gh` on `PATH`, an active GitHub.com login usable without prompts, and write permission for repository contents and pull requests in `OM2412/InternProof`. Configure authentication outside NightWatch. The live repair itself separately needs the configured Omega/Gemini backend and Tirion Build provider described above. Public Scout and quality reads do not require credentials. If GitHub CLI, its login or publication is unavailable, the candidate remains locally verified with a recorded reason.
+
+The Publisher checks the run, base, approved files and verified SHA-256, and applies the patch in an isolated checkout. `--base-branch` must actually point to the pinned revision at publication time. Only a new `nightwatch/candidate/…` ref and a draft PR may be created, using fixed GitHub CLI calls. It never overwrites a branch, force-pushes, merges, or edits PR #8. It records an intent before remote mutation and checks the existing branch and PR by exact identity on restart. When a write cannot be confirmed it preserves the intent instead of blindly creating another PR. Repository rules may reject publication; this is reported, never bypassed.
+
+The Guardian requires the exact candidate head on an open same-repository PR, a trusted CI workflow revision, successful typecheck/tests/build and Sonar scan-and-wait steps for that run, a matching PR-scoped green gate, and unchanged head and CI evidence on recheck. The public Sonar status endpoint alone cannot identify a commit; the trusted exact-head CI scan-and-wait is the correlation. Missing, stale, failed, foreign or inconsistent evidence cannot promote a candidate. A changed workflow must be reviewed before updating the trusted CI contract. Unsupported and inconclusive Sonar findings go to human review; there is no autonomous Sonar-to-Tirion rerouting. Human review remains mandatory even after a gate passes.
+
+### Morning report
+
+`--status` shows the durable history for the chosen shift. A finished shift writes `morning-report.json` and `morning-report.md` alongside its events. Reports distinguish idle waiting, successful and incomplete polls, dispatch attempts, recovered receipts, API failures and gate evidence. They include observed patch digests, run IDs, PR/CI links and timestamps. Elapsed live time is measured from original shift start to finish (including downtime if resumed); simulated time is separate. The controller counts local model/worker invocation starts, not provider-internal calls. Provider totals and cost are labelled unavailable. No report is published externally.
+
+Arbitrary GitHub issue intake, private discovery and unattended reconciliation of uncertain effects remain unsupported.
 
 This project includes no website, Java backend, authentication, or browser extension.
 

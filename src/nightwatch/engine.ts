@@ -53,13 +53,13 @@ type Workflow = ReturnType<typeof definition>;
 const identity = (workflow: Workflow, issue: SupportedIssue) => digestJson({ omega: '1.5.0', workflow, task: intake(issue) });
 
 export async function runNightwatch(root: string, mode: Mode, number: number, services?: RepairServices,
-  pauseAfterRepair?: ReportReady) {
+  pauseAfterRepair?: ReportReady, assignedRunId?: string) {
   const issue = intake(number);
   if (mode === 'live' && !services) throw new NightwatchError('workflow-failed');
   const base = mode === 'live' ? await services?.base() : undefined;
   if (mode === 'live' && !validBase(base)) throw new NightwatchError('workspace-failed');
   const workflow = definition(mode);
-  const store = new RunPersistence(root, { issue: issue.number, mode }, identity(workflow, issue.number), base);
+  const store = new RunPersistence(root, { issue: issue.number, mode }, identity(workflow, issue.number), base, assignedRunId);
   await store.start();
   return executeWorkflow(store, workflow, services, undefined, pauseAfterRepair);
 }
@@ -123,6 +123,12 @@ function effectOutput(effect: 'prepare' | 'repair' | 'verify', receipt: JsonObje
   if (effect === 'prepare') return { prepared: true };
   if (effect === 'repair') return { sessionId: receipt.sessionId };
   return { verified: true };
+}
+
+export async function inspectNightwatchResult(root: string, runId: string, issue: SupportedIssue, base: string) {
+  const store = await RunPersistence.open(root, runId, (number) => identity(definition('live'), number), issue);
+  if (store.base !== base) throw new NightwatchError('recovery-incompatible');
+  return store.terminal();
 }
 
 export async function resumeNightwatch(root: string, runId: string, services: RepairServices, expectedIssue?: SupportedIssue) {
