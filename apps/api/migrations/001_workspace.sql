@@ -1,0 +1,120 @@
+CREATE TABLE users (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  issuer text NOT NULL CHECK (length(issuer) BETWEEN 1 AND 2048),
+  subject text NOT NULL CHECK (length(subject) BETWEEN 1 AND 255),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (issuer, subject)
+);
+
+CREATE TABLE company_identities (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  normalized_name text NOT NULL UNIQUE,
+  display_name text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE recruitment_campaigns (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  company_identity_id uuid NOT NULL REFERENCES company_identities(id) ON DELETE RESTRICT,
+  internal_label text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (company_identity_id, internal_label)
+);
+
+CREATE TABLE opportunities (
+  owner_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  company_identity_id uuid REFERENCES company_identities(id) ON DELETE SET NULL,
+  campaign_id uuid REFERENCES recruitment_campaigns(id) ON DELETE SET NULL,
+  title text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (owner_id, id)
+);
+CREATE INDEX opportunities_company_idx ON opportunities(company_identity_id);
+CREATE INDEX opportunities_campaign_idx ON opportunities(campaign_id);
+
+CREATE TABLE sync_records (
+  owner_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  resource text NOT NULL CHECK (resource IN ('applications', 'scans')),
+  id uuid NOT NULL,
+  version integer NOT NULL CHECK (version > 0),
+  deleted boolean NOT NULL DEFAULT false,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (owner_id, resource, id)
+);
+CREATE INDEX sync_records_active_idx ON sync_records(owner_id, resource, id) WHERE NOT deleted;
+
+CREATE TABLE applications (
+  owner_id uuid NOT NULL,
+  id uuid NOT NULL,
+  resource text GENERATED ALWAYS AS ('applications'::text) STORED,
+  opportunity_id uuid,
+  company text NOT NULL CHECK (length(company) BETWEEN 1 AND 150),
+  position text NOT NULL CHECK (length(position) BETWEEN 1 AND 150),
+  status text NOT NULL CHECK (status IN ('saved', 'applied', 'interview', 'offer', 'rejected', 'withdrawn')),
+  deadline date,
+  archived boolean NOT NULL DEFAULT false,
+  PRIMARY KEY (owner_id, id),
+  FOREIGN KEY (owner_id, resource, id) REFERENCES sync_records(owner_id, resource, id) ON DELETE CASCADE,
+  FOREIGN KEY (owner_id, opportunity_id) REFERENCES opportunities(owner_id, id) ON DELETE SET NULL (opportunity_id)
+);
+CREATE INDEX applications_opportunity_idx ON applications(owner_id, opportunity_id) WHERE opportunity_id IS NOT NULL;
+CREATE INDEX applications_deadline_idx ON applications(owner_id, deadline) WHERE NOT archived AND deadline IS NOT NULL;
+
+CREATE TABLE application_status_history (
+  owner_id uuid NOT NULL,
+  application_id uuid NOT NULL,
+  version integer NOT NULL CHECK (version > 0),
+  previous_status text CHECK (previous_status IN ('saved', 'applied', 'interview', 'offer', 'rejected', 'withdrawn')),
+  status text NOT NULL CHECK (status IN ('saved', 'applied', 'interview', 'offer', 'rejected', 'withdrawn')),
+  changed_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (owner_id, application_id, version),
+  FOREIGN KEY (owner_id, application_id) REFERENCES applications(owner_id, id) ON DELETE CASCADE
+);
+
+CREATE TABLE scan_results (
+  owner_id uuid NOT NULL,
+  id uuid NOT NULL,
+  resource text GENERATED ALWAYS AS ('scans'::text) STORED,
+  kind text NOT NULL CHECK (kind IN ('payment demand', 'no-fee statement', 'stipend offer', 'paid course', 'insufficient evidence')),
+  PRIMARY KEY (owner_id, id),
+  FOREIGN KEY (owner_id, resource, id) REFERENCES sync_records(owner_id, resource, id) ON DELETE CASCADE
+);
+
+CREATE TABLE evidence_spans (
+  owner_id uuid NOT NULL,
+  scan_id uuid NOT NULL,
+  ordinal smallint NOT NULL CHECK (ordinal >= 0),
+  excerpt text NOT NULL CHECK (length(excerpt) BETWEEN 1 AND 600),
+  start_offset integer NOT NULL CHECK (start_offset >= 0),
+  end_offset integer NOT NULL CHECK (end_offset > start_offset AND end_offset <= 600),
+  PRIMARY KEY (owner_id, scan_id, ordinal),
+  FOREIGN KEY (owner_id, scan_id) REFERENCES scan_results(owner_id, id) ON DELETE CASCADE
+);
+
+CREATE TABLE sync_mutations (
+  owner_id uuid NOT NULL,
+  resource text NOT NULL,
+  record_id uuid NOT NULL,
+  mutation_id uuid NOT NULL,
+  fingerprint text NOT NULL CHECK (length(fingerprint) = 64),
+  version integer NOT NULL CHECK (version > 0),
+  deleted boolean NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (owner_id, resource, record_id, mutation_id),
+  FOREIGN KEY (owner_id, resource, record_id) REFERENCES sync_records(owner_id, resource, id) ON DELETE CASCADE
+);
+
+CREATE TABLE audit_events (
+  id bigint GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+  actor_id uuid REFERENCES users(id) ON DELETE SET NULL,
+  resource text NOT NULL CHECK (resource IN ('applications', 'scans')),
+  resource_id uuid NOT NULL,
+  action text NOT NULL CHECK (action IN ('create', 'update', 'delete')),
+  occurred_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX audit_events_actor_time_idx ON audit_events(actor_id, occurred_at DESC);

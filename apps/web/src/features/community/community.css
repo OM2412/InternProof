@@ -1,0 +1,24 @@
+.community-stack { display: grid; gap: var(--s2); min-width: 0; overflow-wrap: anywhere; }
+.community-actions { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s1); }
+.community-stack :is(select, textarea), .community-actions select { max-width: 100%; min-height: var(--s6); padding: var(--s1); border: 1px solid var(--control-border); border-radius: var(--radius); background: var(--background); color: var(--text); font: inherit; }
+.community-stack textarea { width: 100%; resize: vertical; }
+.community-stack pre { white-space: pre-wrap; max-width: 100%; overflow-wrap: anywhere; }
+.community-metrics { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,115px),1fr)); gap: var(--s1); margin: 0; }
+.community-metrics dt { color: inherit; font-size: .78rem; }
+.community-metrics dd { margin: 0; color: var(--emerald); font: 600 1.45rem var(--font-display); }
+.editorial-section--paper .community-metrics dd { color: var(--ink); }
+.community-chart-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,275px),1fr)); gap: var(--s2); align-items: start; }
+.community-chart, .community-campaigns { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s1); }
+.community-chart { max-height: 440px; overflow-y: auto; }
+.community-chart li { display: grid; grid-template-columns: minmax(80px,1fr) minmax(32px,1fr) auto; align-items: center; gap: var(--s1); }
+.community-chart meter { width: 100%; }
+.community-campaigns li { border-block-start: 1px solid var(--border); padding-block: var(--s1); }
+.community-campaigns a { font-weight: 700; }
+.community-live-card { padding: var(--s2); }
+.research-timeline { display: grid; gap: var(--s2); list-style: none; margin: 0; padding: 0; }
+.research-timeline li { padding: var(--s2); border: 1px solid var(--border); border-inline-start: 3px solid var(--emerald); border-radius: var(--radius); }
+.research-timeline time { color: var(--muted); font-family: var(--font-mono); }
+.research-table { max-width: 100%; overflow-x: auto; }
+.research-table table { width: 100%; border-collapse: collapse; text-align: start; }
+.research-table caption { text-align: start; padding-block: var(--s1); color: var(--muted); }
+.research-table :is(th,td) { padding: var(--s1); border-block-end: 1px solid var(--border); text-align: start; }

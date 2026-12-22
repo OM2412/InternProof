@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>InternProof opportunity scan</title>
+  <link rel="stylesheet" href="popup.css">
+  <script defer src="popup.js"></script>
+</head>
+<body>
+  <main>
+    <header><img src="mark.svg" width="32" height="32" alt=""><p>InternProof / Developer preview</p></header>
+    <h1>Check the wording.</h1>
+    <p>Analyze a recruitment message locally. Text findings do not verify an employer.</p>
+    <button type="button" id="scan-selection">Scan selected text</button>
+    <details>
+      <summary>Use visible page text instead</summary>
+      <p>This reads eligible text in the top-level page, not just your selection. Forms, editable fields, hidden content and known credential patterns are excluded.</p>
+      <button type="button" class="secondary" id="scan-page">Allow and scan this page</button>
+    </details>
+    <p id="notice" role="status" aria-atomic="true"></p>
+    <details>
+      <summary>Saved findings and workspace</summary>
+      <p>Only findings you save are stored locally. Nothing syncs automatically.</p>
+      <ul id="findings" aria-label="Saved findings"></ul>
+      <details>
+        <summary>Delete saved findings</summary>
+        <p>This clears all findings saved by this extension. It does not affect the website.</p>
+        <button type="button" class="secondary" id="clear-findings">Confirm deletion</button>
+      </details>
+      <form id="workspace-form">
+        <label for="workspace-origin">Workspace site origin</label>
+        <input type="url" id="workspace-origin" required maxlength="2048" aria-describedby="origin-hint" disabled>
+        <p id="origin-hint">Use the website’s HTTPS origin or the local development address. Do not include a path.</p>
+        <button type="submit" class="secondary" id="save-origin" disabled>Save workspace address</button>
+      </form>
+    </details>
+    <details>
+      <summary>Optional private sync</summary>
+      <p>Connect only if you configured the API at <code>http://localhost:8787</code>. This popup sends nothing until you connect and approve an individual finding.</p>
+      <form id="sync-session">
+        <label for="sync-token">OIDC API access token</label>
+        <input id="sync-token" name="token" type="password" autocomplete="off" maxlength="8000" required>
+        <button type="submit" class="secondary" id="sync-connect">Connect until popup closes</button>
+      </form>
+      <div id="sync-controls" hidden>
+        <p id="sync-account"></p>
+        <button type="button" class="secondary" id="sync-disconnect">Disconnect</button>
+        <label for="sync-finding">Saved finding</label>
+        <select id="sync-finding"></select>
+        <pre id="sync-preview"></pre>
+        <label><input id="sync-consent" type="checkbox"> Send only the reviewed finding to my private account</label>
+        <button type="button" id="sync-upload">Sync reviewed copy</button>
+        <button type="button" class="secondary" id="sync-review">Review server copy</button>
+        <pre id="sync-remote" hidden></pre>
+        <button type="button" class="secondary" id="sync-rebase" hidden>Use reviewed version as upload base</button>
+      </div>
+      <p id="sync-status" role="status"></p>
+    </details>
+    <details id="report-tools">
+      <summary>Private community reporting</summary>
+      <p>Use the configured local API. Only the confirmed form is sent; no tab content, source URL, or saved evidence is attached automatically. This is not an official complaint.</p>
+      <form id="report-connect" hidden>
+        <label>OIDC API access token <input type="password" name="token" required maxlength="8000" autocomplete="off"></label>
+        <button type="submit" class="secondary">Connect until popup closes</button>
+      </form>
+      <div id="report-session" hidden>
+        <p id="report-account"></p>
+        <button id="report-disconnect" type="button" class="secondary">Disconnect</button>
+        <form id="report-draft">
+          <label>Identity type <select name="target"><option value="campaign">Campaign</option><option value="company">Company named in listing</option></select></label>
+          <label>Company or campaign name <input name="label" required maxlength="120"></label>
+          <label>Public opportunity URL (optional) <input name="url" type="url" maxlength="1500"></label>
+          <label>Report category <select name="category" id="report-category"></select></label>
+          <label>Description <textarea name="description" rows="4" required minlength="12" maxlength="1500"></textarea></label>
+          <label>Redacted evidence (optional) <textarea name="evidence" rows="3" maxlength="800"></textarea></label>
+          <button type="submit">Review before sending</button>
+        </form>
+        <div id="report-confirm" hidden>
+          <pre id="report-preview"></pre>
+          <label><input type="checkbox" id="report-consent"> I consent to sending these exact details to InternProof moderators.</label>
+          <button type="button" id="report-submit">Confirm submission</button>
+          <button type="button" id="report-edit" class="secondary">Back to edit</button>
+        </div>
+        <button type="button" id="report-history" class="secondary">Load private history</button>
+        <button type="button" id="report-more" class="secondary" hidden>Load more reports</button>
+        <ul id="report-list" aria-label="Private history and report statuses"></ul>
+      </div>
+      <button type="button" id="report-check" class="secondary">Check reporting availability</button>
+      <p id="report-status" role="status" aria-atomic="true"></p>
+    </details>
+  </main>
+</body>
+</html>

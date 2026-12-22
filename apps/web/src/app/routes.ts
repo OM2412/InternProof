@@ -1,0 +1,31 @@
+export const routes = {
+  home: { path: '/', label: 'Overview', title: 'Recruitment safety for students' },
+  design: { path: '/design-system', label: 'Design system', title: 'Design system' },
+  mission: { path: '/nightwatch', label: 'Mission Control', title: 'NightWatch Mission Control' },
+  extension: { path: '/extension', label: 'Extension download', title: 'Chromium extension download' },
+  workspace: { path: '/workspace', label: 'Workspace', title: 'Student workspace' },
+  intelligence: { path: '/intelligence', label: 'Recruitment intelligence', title: 'Recruitment intelligence' },
+  research: { path: '/intelligence/profiles', label: 'Company and campaign profiles', title: 'Research directory' },
+  reports: { path: '/workspace/reports', label: 'Community reports', title: 'Private community reports' },
+  reviews: { path: '/workspace/reviews', label: 'Opportunity scanner', title: 'Opportunity scanner' },
+  history: { path: '/workspace/history', label: 'Scan history', title: 'Scan history' },
+  applications: { path: '/workspace/applications', label: 'Application tracker', title: 'Application tracker' },
+  data: { path: '/workspace/data', label: 'Manage local data', title: 'Manage personal data' },
+  complaints: { path: '/workspace/complaints', label: 'Complaint assistance', title: 'Complaint assistance centre' },
+  privacy: { path: '/workspace/privacy', label: 'Privacy centre', title: 'Privacy centre' },
+  sync: { path: '/workspace/sync', label: 'Optional sync', title: 'Optional private sync' },
+} as const
+
+export const overviewSections = {
+  watch: { id: 'recruitment-watch', label: 'Recruitment Watch' },
+  reports: { id: 'reporting', label: 'Reporting dashboard' },
+  scan: { id: 'scan-demo', label: 'Opportunity scan' },
+  extension: { id: 'extension', label: 'Browser extension' },
+  tracker: { id: 'application-tracker', label: 'Application tracker' },
+  method: { id: 'methodology', label: 'Verification method' },
+  complaint: { id: 'complaint-preparation', label: 'Complaint preparation' },
+  founder: { id: 'founder', label: 'Founder story' },
+  nightwatch: { id: 'nightwatch', label: 'NightWatch' },
+  download: { id: 'download', label: 'Extension availability' },
+  faq: { id: 'faq', label: 'FAQ' },
+} as const

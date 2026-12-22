@@ -1,0 +1,25 @@
+* { box-sizing: border-box; }
+body { width: 350px; max-width: 100vw; margin: 0; background: linear-gradient(145deg, var(--surface), var(--background) 45%); color: var(--text); font: 400 14px/1.55 system-ui, sans-serif; }
+main { display: grid; gap: var(--s1); padding: var(--s2); overflow-wrap: anywhere; }
+header { display: flex; align-items: center; gap: var(--s1); color: var(--emerald); font: 600 .67rem/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: .09em; }
+h1, p, ul { margin: 0; }
+h1 { letter-spacing: -.06em; line-height: 1.1; font-size: 1.85rem; }
+p { color: var(--muted); }
+button, input { min-height: 42px; padding: var(--s1); border: 1px solid transparent; border-radius: var(--radius); font: inherit; }
+button { width: fit-content; background: var(--emerald); color: var(--ink); font-weight: 700; cursor: pointer; }
+button.secondary, input { border-color: var(--control-border); background: var(--surface-low); color: var(--text); }
+button:disabled { opacity: .65; cursor: default; }
+:focus-visible { outline: 2px solid var(--emerald); outline-offset: 2px; }
+details { border-block-start: 1px solid var(--border); padding-block: var(--s1); }
+summary { cursor: pointer; }
+details > :not(summary) { margin-block-start: var(--s1); }
+#notice:empty, #findings:empty { display: none; }
+#notice { color: var(--text); }
+ul { max-height: 170px; overflow: auto; padding-inline-start: var(--s3); }
+form:not([hidden]), #sync-controls:not([hidden]) { display: grid; gap: var(--s1); }
+#sync-controls pre { width: 100%; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted); }
+#sync-controls select { width: 100%; color: var(--text); background: var(--surface-low); padding: var(--s1); border: 1px solid var(--control-border); }
+#sync-consent, #report-consent { min-height: auto; }
+#report-session:not([hidden]), #report-confirm:not([hidden]) { display: grid; gap: var(--s1); }
+#report-session :is(textarea,select,input:not([type=checkbox])) { width: 100%; max-width: 100%; padding: var(--s1); color: var(--text); background: var(--surface-low); border: 1px solid var(--control-border); font: inherit; }
+#report-preview { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; color: var(--text); }

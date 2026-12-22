@@ -1,0 +1,80 @@
+import assert from 'node:assert/strict'
+import { existsSync, readFileSync } from 'node:fs'
+import { registerHooks } from 'node:module'
+import { test } from 'node:test'
+import ts from 'typescript'
+import { createElement } from 'react'
+import { renderToReadableStream } from 'react-dom/server'
+import { matchRoutes, MemoryRouter } from 'react-router'
+import { routes } from '../src/app/routes.ts'
+import { historicalShift, nightwatchLinks, workflow } from '../src/features/nightwatch/evidence.ts'
+
+// Use the existing compiler for SSR checks without Vite, browser permissions or API configuration.
+const sourceRoot = new URL('../src/', import.meta.url).href
+const hooks = registerHooks({
+  resolve(specifier, context, next) {
+    if (context.parentURL?.startsWith(sourceRoot) && specifier.startsWith('.')) {
+      const url = new URL(specifier, context.parentURL)
+      for (const extension of ['.ts', '.tsx']) {
+        const candidate = new URL(url.href + extension)
+        if (existsSync(candidate)) return next(candidate.href, context)
+      }
+    }
+    return next(specifier, context)
+  },
+  load(uri, context, next) {
+    if (!uri.startsWith(sourceRoot)) return next(uri, context)
+    if (uri.endsWith('.css')) return { format: 'module', source: '', shortCircuit: true }
+    if (!/\.tsx?$/u.test(uri)) return next(uri, context)
+    const source = readFileSync(new URL(uri), 'utf8').replaceAll('import.meta.env', '({ BASE_URL: "/", PROD: true, DEV: false })')
+    const { outputText } = ts.transpileModule(source, { fileName: uri, compilerOptions: { target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext, jsx: ts.JsxEmit.ReactJSX } })
+    return { format: 'module', source: outputText, shortCircuit: true }
+  },
+})
+const { App, appRoutes } = await import('../src/app/app.tsx')
+
+async function render(path) {
+  const stream = await renderToReadableStream(createElement(MemoryRouter, { initialEntries: [path] }, createElement(App)), { onError(error) { throw error } })
+  await stream.allReady
+  return new Response(stream).text()
+}
+
+test.after(() => hooks.deregister())
+
+test('Mission Control renders only the historical snapshot and fixed public PR evidence', async () => {
+  assert.deepEqual(historicalShift, {
+    mode: 'historical', liveStatus: 'not-connected', shiftId: 'dbb253c5-421d-4d9f-9318-c2ed3e7512a8', scheduledHours: 6,
+    polls: { successful: 9, incomplete: 2, requestsReserved: 135 },
+    repairs: { attempts: 4, simulatedStarts: 0, pullRequests: [9, 10, 11, 12], individualChecksPassed: 8 },
+    recovery: 'resumed-persistent-state-after-shutdown', integrated: { pullRequest: 13, localRegressionTestsPassed: 31, workflow: 'passed' },
+  })
+  const html = (await render('/nightwatch?log=INJECTED_PRIVATE_OUTPUT')).replaceAll('<!-- -->', '')
+  assert.match(html, /Historical playback.*Live status not connected/u)
+  assert.match(html, /scheduled window, not uninterrupted activity/u)
+  assert.match(html, /Persistent state was resumed after an unexpected laptop shutdown/u)
+  assert.match(html, /31 analyzer regression tests passed locally/u)
+  assert.match(html, /8 individual CI and SonarQube checks passed/u)
+  for (const { name } of workflow) assert.ok(html.includes(`<h3>${name}</h3>`), name)
+  assert.deepEqual([...html.matchAll(/href="(https:\/\/github\.com\/[^"]+)"/gu)].map((match) => match[1]), [9, 10, 11, 12, 13].map(nightwatchLinks.pullRequest).concat(nightwatchLinks.actions))
+  assert.doesNotMatch(html, /INJECTED_PRIVATE_OUTPUT|\.runtime|file:\/\/|<form\b/u)
+})
+
+test('all published paths match actual routes; homepage links, unavailable state and clean extension handoff render', async () => {
+  for (const destination of Object.values(routes)) {
+    const match = matchRoutes(appRoutes, destination.path)?.at(-1)?.route
+    assert.ok(match?.index || match?.path === destination.path, destination.path)
+  }
+  assert.equal(matchRoutes(appRoutes, '/workspace/no-such-feature').at(-1).route.path, '*')
+  assert.equal(matchRoutes(appRoutes, '/no-such-feature').at(-1).route.path, '*')
+  const home = await render('/')
+  for (const destination of [routes.reviews, routes.extension, routes.workspace, routes.intelligence, routes.research, routes.complaints, routes.mission]) assert.ok(home.includes(`href="${destination.path}"`), destination.path)
+  const download = await render(routes.extension.path)
+  assert.match(download, /href="\/downloads\/internproof-chromium-preview\.zip" download/u)
+  assert.match(download, /No data is transferred or synced when the site opens/u)
+  assert.ok(download.includes(`href="${routes.reviews.path}"`))
+  const scanner = await render('/workspace/reviews')
+  assert.match(scanner, /Scan an opportunity/u)
+  assert.match(scanner, /<textarea id="scan-source"[^>]*><\/textarea>/u)
+  assert.match(await render(routes.research.path), /This preview has no configured research service/u)
+  assert.match(await render(routes.complaints.path), /Complaint assistance/u)
+})

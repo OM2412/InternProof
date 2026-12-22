@@ -1,0 +1,9 @@
+.complaints textarea, .complaints select { max-width: 100%; padding: var(--s1); background: var(--background); color: var(--text); border: 1px solid var(--control-border); border-radius: var(--radius); font: inherit; }
+.complaints textarea { width: 100%; resize: vertical; }
+.complaints pre { margin: 0; max-width: 100%; }
+.complaints h3, .complaints h4 { overflow-wrap: anywhere; }
+.complaint-steps { padding-inline-start: var(--s3); display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); color: var(--muted); }
+.complaint-steps [aria-current] { font-weight: 750; color: var(--emerald); }
+.complaint-evidence, .complaint-authority { min-width: 0; padding: var(--s2); border: 1px solid var(--border); border-radius: var(--radius); }
+.complaint-evidence legend { padding-inline: var(--s1); }
+.complaints summary { cursor: pointer; }

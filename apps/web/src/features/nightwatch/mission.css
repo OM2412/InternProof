@@ -1,0 +1,25 @@
+.mission-hero { padding-block: clamp(3rem, 9vw, 8rem); border-bottom: 1px solid var(--border); background: radial-gradient(ellipse at 90% 0%, #183c42, transparent 66%), var(--surface-low); }
+.mission-hero .container { display: grid; justify-items: start; gap: var(--s2); }
+@media (prefers-reduced-motion: no-preference) {
+  .mission-hero .container { animation: mission-reveal 320ms var(--ease) both; }
+  @keyframes mission-reveal { from { opacity: .65; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+}
+.mission-hero h1 { max-width: 15ch; font-size: clamp(3rem, 9vw, 7.5rem); letter-spacing: -.075em; line-height: .94; }
+.mission-hero h1 span { color: var(--emerald); }
+.mission-hero p:not(.eyebrow) { max-width: 62ch; color: var(--muted); }
+.mission-status, .mission-prs { display: flex; flex-wrap: wrap; gap: var(--s1); }
+.mission-id { font-size: .875rem; overflow-wrap: anywhere; }
+.mission-body { display: grid; gap: clamp(2.5rem, 7vw, 6rem); padding-block: var(--s6) var(--s8); }
+.mission-body section { display: grid; gap: var(--s2); }
+.mission-body h2 { font-size: clamp(1.75rem, 5vw, 3rem); letter-spacing: -.055em; }
+.mission-body h3 { font-size: 1.25rem; }
+.mission-metrics, .mission-workflow, .mission-outcomes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1px; margin: 0; padding: 1px; overflow: hidden; border-radius: var(--radius); background: var(--border); }
+.mission-metrics > div, .mission-workflow > li, .mission-outcomes > div { display: grid; align-content: start; gap: var(--s1); padding: var(--s3); background: var(--surface-low); }
+.mission-metrics dt, .mission-workflow p { color: var(--muted); }
+.mission-metrics dd { grid-row: 1; margin: 0; color: var(--emerald); font: 700 clamp(1.75rem, 5vw, 2.75rem)/1.1 var(--font-display); font-variant-numeric: tabular-nums; }
+.mission-workflow { list-style: none; }
+.mission-step { color: var(--emerald); font: .85rem/1.5 var(--font-mono); }
+.mission-recovery { display: grid; justify-items: start; gap: var(--s1); padding: var(--s3); border-inline-start: 2px solid var(--emerald); background: var(--surface-low); }
+.mission-prs { list-style: none; padding: 0; margin: 0; }
+.mission-prs a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--s2); border: 1px solid var(--control-border); border-radius: var(--radius); }
+.mission-prs a:hover { background: var(--surface); }

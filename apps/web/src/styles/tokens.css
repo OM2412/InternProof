@@ -1,0 +1,31 @@
+:root {
+  color-scheme: dark;
+  --background: #08121c;
+  --surface: #142433;
+  --border: #263b49;
+  --text: #f1f6f7;
+  --muted: #a5b8c3;
+  --emerald: #46e4b0;
+  --warning: #f3af52;
+  --danger: #f06565;
+  --ink: #08121c;
+  --surface-low: #0d1a25;
+  --control-border: #597281;
+  --font-body: 'Inter Variable', Inter, system-ui, sans-serif;
+  --font-display: 'Space Grotesk Variable', 'Space Grotesk', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', monospace;
+  --s1: 8px;
+  --s2: 16px;
+  --s3: 24px;
+  --s4: 32px;
+  --s5: 40px;
+  --s6: 48px;
+  --s8: 64px;
+  --s10: 80px;
+  --s12: 96px;
+  --max-content: 1320px;
+  --gutter: clamp(var(--s2), 4.45vw, var(--s8));
+  --radius: 8px;
+  --ease: cubic-bezier(.2, .75, .25, 1);
+  --quick: 180ms;
+}
