@@ -55,7 +55,7 @@ test('Mission Control renders only the historical snapshot and fixed public PR e
   assert.match(html, /31 analyzer regression tests passed locally/u)
   assert.match(html, /8 individual CI and SonarQube checks passed/u)
   for (const { name } of workflow) assert.ok(html.includes(`<h3>${name}</h3>`), name)
-  assert.deepEqual([...html.matchAll(/href="(https:\/\/github\.com\/[^"]+)"/gu)].map((match) => match[1]), [9, 10, 11, 12, 13].map(nightwatchLinks.pullRequest).concat(nightwatchLinks.actions))
+  assert.deepEqual([...html.matchAll(/href="(https:\/\/github\.com\/[^"]+)"/gu)].map((match) => match[1]), [9, 10, 11, 12, 13].map(nightwatchLinks.pullRequest).concat(nightwatchLinks.actions, 'https://github.com/OM2412/InternProof'))
   assert.doesNotMatch(html, /INJECTED_PRIVATE_OUTPUT|\.runtime|file:\/\/|<form\b/u)
 })
 
@@ -77,4 +77,26 @@ test('all published paths match actual routes; homepage links, unavailable state
   assert.match(scanner, /<textarea id="scan-source"[^>]*><\/textarea>/u)
   assert.match(await render(routes.research.path), /This preview has no configured research service/u)
   assert.match(await render(routes.complaints.path), /Complaint assistance/u)
+})
+
+test('terms render the required limitations and the compact footer works in public and workspace layouts', async () => {
+  const terms = await render(routes.terms.path)
+  assert.match(terms, /Terms &amp; Conditions/u)
+  assert.match(terms, /does not legally verify employers, confirm fraud, guarantee job legitimacy/u)
+  assert.match(terms, /does not file official complaints or FIRs for you/u)
+  assert.match(terms, /short-lived OIDC bearer tokens/u)
+  assert.match(terms, /MIT License/u)
+  for (const [label, href] of [['Privacy &amp; Limitations', routes.privacy.path], ['Terms &amp; Conditions', routes.terms.path]]) {
+    assert.ok(terms.includes(`>${label}</a>`), label)
+    assert.ok(terms.includes(`href="${href}"`), href)
+  }
+  assert.match(terms, /href="https:\/\/github\.com\/OM2412\/InternProof" target="_blank" rel="noopener noreferrer"/u)
+  assert.match(terms, /Runs locally by default\. Findings describe supplied text and do not verify employers\./u)
+
+  const workspace = await render(routes.reviews.path)
+  assert.match(workspace, /Local-first · No login required/u)
+  assert.match(workspace, /Privacy &amp; Limitations/u)
+  assert.match(workspace, /Terms &amp; Conditions/u)
+  assert.match(await render(routes.sync.path), /Optional OIDC Auth/u)
+  assert.match(await render(routes.reports.path), /Optional OIDC Auth/u)
 })

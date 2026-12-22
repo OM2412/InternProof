@@ -14,6 +14,16 @@ export interface DisplayDetails {
   readonly method: string | null
 }
 
+export interface EvidenceSnippet {
+  readonly text: string
+  readonly start: number
+  readonly end: number
+  readonly evidenceStart: number | null
+  readonly evidenceEnd: number | null
+  readonly leadingEllipsis: boolean
+  readonly trailingEllipsis: boolean
+}
+
 export const findingLabels: Record<OpportunityAnalysis['kind'], string> = {
   'payment demand': 'Payment demand',
   'no-fee statement': 'No-fee statement',
@@ -53,13 +63,58 @@ export const findingMeta: Record<OpportunityAnalysis['kind'], FindingMeta> = {
 const explicitMoney = /(?:(?:₹|\$|£|€|(?:INR|USD|Rs\.?)\s*)\s*\p{Nd}+(?:,\p{Nd}+)*(?:\.\p{Nd}+)?|\p{Nd}+(?:,\p{Nd}+)*(?:\.\p{Nd}+)?\s*(?:INR|USD|rupees|रुपये))/iu
 const explicitPurpose = /(?:(?:(?:non[ -]?)?refundable|nominal|one[ -]?time|small|initial|minimal)\s+){0,2}(?:(?:registration|joining|onboarding|application|processing|placement|recruitment|interview|security|training|internship)[ -]+(?:fees?|charges?|deposits?)|(?:रजिस्ट्रेशन|पंजीकरण|जॉइनिंग|आवेदन)\s+(?:फीस|शुल्क))|(?:monthly|weekly)?\s*stipend|(?:(?:optional|self-paced)\s+)?paid\s+(?:(?:online|training)\s+)?(?:courses?|workshops?)/iu
 const explicitMethods = /\b(?:UPI|Google Pay|GPay|PhonePe|Paytm|BHIM|NEFT|IMPS|RTGS|bank transfer|wire transfer|PayPal|cryptocurrency|crypto|USDT|Bitcoin|gift cards?|QR code|debit card|credit card)\b/giu
+const sentenceEnd = /[.!?।\r\n]+/gu
+
+export function evidenceSnippet(source: string, evidence: OpportunityAnalysis['evidence'], maximumLength = 480): EvidenceSnippet {
+  if (!evidence) {
+    const end = Math.min(source.length, maximumLength)
+    return { text: source.slice(0, end), start: 0, end, evidenceStart: null, evidenceEnd: null, leadingEllipsis: false, trailingEllipsis: end < source.length }
+  }
+
+  let start = 0
+  for (const match of source.slice(0, evidence.start).matchAll(sentenceEnd)) start = match.index + match[0].length
+  let end = source.length
+  const suffix = source.slice(evidence.end)
+  const firstEnd = sentenceEnd.exec(suffix)
+  sentenceEnd.lastIndex = 0
+  if (firstEnd) {
+    end = evidence.end + firstEnd.index + firstEnd[0].length
+    const remainder = source.slice(end)
+    const secondEnd = sentenceEnd.exec(remainder)
+    sentenceEnd.lastIndex = 0
+    if (secondEnd && end - start + secondEnd.index + secondEnd[0].length <= maximumLength) {
+      end += secondEnd.index + secondEnd[0].length
+    }
+  }
+
+  const evidenceLength = evidence.end - evidence.start
+  if (end - start > maximumLength && evidenceLength <= maximumLength) {
+    const context = maximumLength - evidenceLength
+    start = Math.max(start, evidence.start - Math.floor(context / 2))
+    end = Math.min(end, start + maximumLength)
+    if (end < evidence.end) {
+      end = evidence.end
+      start = Math.max(0, end - maximumLength)
+    }
+  }
+
+  return {
+    text: source.slice(start, end),
+    start,
+    end,
+    evidenceStart: evidence.start - start,
+    evidenceEnd: evidence.end - start,
+    leadingEllipsis: start > 0,
+    trailingEllipsis: end < source.length,
+  }
+}
 
 /** Extract only values explicitly stated in the text; never invent missing fields. */
 export function extractDisplayDetails(source: string, analysis: OpportunityAnalysis): DisplayDetails {
   const excerpt = analysis.evidence?.text ?? ''
-  const amount = analysis.kind === 'no-fee statement'
-    ? null
-    : (excerpt.match(explicitMoney)?.[0].trim() ?? null)
+  const statedAmount = excerpt.match(explicitMoney)?.[0].trim() ?? null
+  const amountDigits = statedAmount?.replace(/^(?:₹|\$|£|€|INR|USD|Rs\.?)\s*/iu, '').replace(/[,\s]/gu, '') ?? ''
+  const amount = analysis.kind === 'no-fee statement' || /^0+(?:\.0+)?$/u.test(amountDigits) ? null : statedAmount
 
   const purpose = excerpt.match(explicitPurpose)?.[0].trim() ?? null
 

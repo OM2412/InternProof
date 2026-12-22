@@ -9,6 +9,10 @@ export function WorkspaceIntro({ label, title, children }: { label: string; titl
   return <header className="workspace-intro"><p className="eyebrow">Workspace / {label}</p><h1>{title}</h1><p>{children}</p></header>
 }
 
+export function OptionalAuthNote({ children }: { children: ReactNode }) {
+  return <div className="workspace-auth-note"><span className="workspace-auth-note__badge">Optional OIDC Auth</span><p>{children}</p></div>
+}
+
 export function WorkspaceData({ children }: { children: (records: WorkspaceRecords) => ReactNode }) {
   const { resource, refresh } = useWorkspace()
   if (resource.phase === 'loading') return <LoadingState label="Reading this browser’s workspace…" />

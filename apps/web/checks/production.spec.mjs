@@ -34,7 +34,7 @@ test('the built manifest, precache and local server support clean scanner reload
   const script = await scriptResponse.text()
   const config = JSON.parse(/^const OFFLINE = (.*);$/mu.exec(script)[1])
   assert.match(config.version, /^[a-f\d]{24}$/u)
-  assert.deepEqual(config.pages, [routes.home.path, routes.reviews.path, routes.extension.path])
+  assert.deepEqual(config.pages, [routes.home.path, routes.reviews.path, routes.extension.path, routes.terms.path])
   const assets = new Set(config.assets.map(([path]) => path))
   for (const [, path] of shell.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/gu)) assert.ok(assets.has(path), path)
   const entryPath = /<script type="module"[^>]*src="([^"]+)"/u.exec(shell)[1]

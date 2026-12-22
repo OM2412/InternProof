@@ -10,7 +10,7 @@ import { Alert, Card } from '../../shared/ui/feedback'
 import { syncSelections } from './sync-selection'
 import type { Selection } from './sync-selection'
 import { useWorkspace } from './workspace-context'
-import { WorkspaceData, WorkspaceIntro } from './workspace-ui'
+import { OptionalAuthNote, WorkspaceData, WorkspaceIntro } from './workspace-ui'
 
 type Session = ReturnType<typeof createSyncSession>
 const selectionKey = (item: Selection) => `${item.resource}:${item.local}`
@@ -117,6 +117,7 @@ export function SyncPage() {
 
   return <div className="workspace-page">
     <WorkspaceIntro label="Optional sync" title="Review what you share">Guest tools work without an account. Nothing is synchronized until you open a session and approve an individual copy.</WorkspaceIntro>
+    <OptionalAuthNote>Core scanning and tracking work without sign-up. Sync uses a short-lived OIDC API access token only after you choose to connect and approve a copy.</OptionalAuthNote>
     {notice && <Alert tone="warning" title="Sync status" announce="polite">{notice}</Alert>}
     {!apiOrigin || !online ? <Alert title="Sync unavailable">{!online ? 'Reconnect to use optional sync. Local records remain on this device.' : 'No private sync service is configured for this preview.'}</Alert>
       : !session ? <Card><form onSubmit={(event) => void connect(event)} className="workspace-stack">

@@ -2,6 +2,8 @@
 .workspace-intro { display: grid; justify-items: start; gap: var(--s2); padding-block-end: var(--s1); }
 .workspace-intro h1 { font-size: clamp(2.5rem, 6vw, 4.75rem); letter-spacing: -.065em; }
 .workspace-intro > p:not(.eyebrow) { max-width: 54ch; color: var(--muted); }
+.workspace-auth-note { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); }
+.workspace-auth-note p { color: var(--muted); font-size: .875rem; }
 .workspace-page { overflow-wrap: anywhere; }
 .workspace-page :is(h2, h3, h4) { font-family: var(--font-display); line-height: 1.2; }
 .workspace-page h2 { font-size: clamp(1.3rem, 2.4vw, 1.65rem); }

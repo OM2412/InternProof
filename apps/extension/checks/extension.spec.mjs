@@ -1,13 +1,16 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
+import { deflateSync } from 'node:zlib'
 import { analyzeOpportunity } from '../../../src/analyze-opportunity.ts'
 import { analyzeExtractedText, evidenceParts } from '../src/analyzer-adapter.ts'
 import { extractRecruitmentText } from '../src/extraction.ts'
+import { calculateInsights } from '../src/insights.ts'
 import { maximumTextLength, redactRecruitmentText } from '../src/privacy.ts'
 import { parseContentRequest, parsePopupRequest, parseStartScan, senderRole, supportedPage, workspaceOrigin } from '../src/protocol.ts'
-import { createStorage, defaultWorkspaceOrigin } from '../src/storage.ts'
-import { extractDisplayDetails, findingMeta, readAnalysis, reportDraft } from '../src/view.ts'
+import { analyzeResumeMatch, extractPdfText, readResumeFile } from '../src/resume-match.ts'
+import { createStorage, defaultWorkspaceOrigin, maximumResumeLength } from '../src/storage.ts'
+import { evidenceSnippet, extractDisplayDetails, findingMeta, readAnalysis, reportDraft } from '../src/view.ts'
 
 const source = '🌙\r\nनमस्ते 👋🏽\nइंटर्नशिप के लिए ₹५०० रजिस्ट्रेशन फीस देनी होगी।'
 const seen = '₹५०० रजिस्ट्रेशन फीस देनी होगी'
@@ -20,7 +23,10 @@ function text(data) { return { nodeType: 3, data } }
 function element(localName, children = [], { style = {}, attrs = [] } = {}) {
   const node = {
     nodeType: 1, localName, style: { display: 'block', visibility: 'visible', whiteSpace: 'normal', ...style },
-    matches: (query) => query.split(',').some((selector) => selector === localName || attrs.includes(selector)),
+    matches: (query) => query.split(',').some((selector) => {
+      const trimmed = selector.trim()
+      return trimmed === localName || attrs.includes(trimmed)
+    }),
   }
   node.firstChild = children[0]
   children.forEach((child, index) => { child.nextSibling = children[index + 1] })
@@ -28,8 +34,20 @@ function element(localName, children = [], { style = {}, attrs = [] } = {}) {
 }
 function document(children, range = null) {
   const body = element('body', children)
+  function querySelector(selector) {
+    const stack = []
+    if (body.firstChild) stack.push(body.firstChild)
+    while (stack.length) {
+      const node = stack.pop()
+      if (node.nextSibling) stack.push(node.nextSibling)
+      if (node.nodeType === 1 && node.matches(selector)) return node
+      if (node.firstChild) stack.push(node.firstChild)
+    }
+    return null
+  }
   return {
     body, documentElement: element('html', [body]), contentType: 'text/html',
+    querySelector,
     defaultView: { getComputedStyle: (node) => node.style },
     createRange: () => {
       let node
@@ -67,6 +85,31 @@ test('page extraction skips private and hidden subtrees without even reading the
   assert.doesNotMatch(result.text, /OTP|12-34 56/u)
   assert.equal(result.limited, false)
   assert.equal(analyzeExtractedText(result.text).kind, 'payment demand')
+})
+
+test('page extraction prefers a job description container and excludes navigation chrome', async () => {
+  const forbiddenText = () => ({ nodeType: 3, get data() { throw new Error('Read excluded page chrome') } })
+  const dom = document([
+    element('nav', [forbiddenText()]),
+    element('header', [forbiddenText()]),
+    element('main', [text('Generic page content should not replace the job detail.')]),
+    element('div', [text('Software Engineer Intern. Required: Python and React. Remote role.')], {
+      attrs: ['.jobs-description__content'],
+    }),
+    element('footer', [forbiddenText()]),
+    element('aside', [forbiddenText()]),
+    element('div', [forbiddenText()], { attrs: ['[role="complementary"]'] }),
+  ])
+  const result = await extractRecruitmentText(dom, 'page', new AbortController().signal)
+  assert.equal(result.text, 'Software Engineer Intern. Required: Python and React. Remote role.')
+  assert.doesNotMatch(result.text, /Generic page|navigation|footer/u)
+
+  const genericMain = await extractRecruitmentText(document([
+    element('p', [text('Body content outside the listing.')]),
+    element('article', [text('Secondary article content.')]),
+    element('main', [text('Primary main listing.')]),
+  ]), 'page', new AbortController().signal)
+  assert.equal(genericMain.text, 'Primary main listing.')
 })
 
 test('selection is sliced at UTF-16 boundaries, does not fall back to the whole page, and omits credential fragments', async () => {
@@ -129,10 +172,16 @@ test('extension storage persists only bounded findings and a validated workspace
   assert.equal((await reopened.list())[0].id, savedId)
   assert.deepEqual(savedFinding, { kind: analysis.kind, explanation: analysis.explanation, evidence: seen, savedAt: '2026-04-03T00:00:00Z' })
   assert.ok(!JSON.stringify(findings).includes(source))
-  assert.equal(await reopened.getOrigin(), defaultWorkspaceOrigin)
+  assert.equal(defaultWorkspaceOrigin, 'https://intern-proof-nine.vercel.app')
+  assert.equal(await reopened.getOrigin(), 'https://intern-proof-nine.vercel.app')
   await assert.rejects(repo.setOrigin('javascript:alert(1)'))
   await repo.setOrigin('https://example.com/')
   assert.equal(await reopened.getOrigin(), 'https://example.com')
+  await repo.setResumeText('Python · React · portfolio')
+  assert.equal(await reopened.getResumeText(), 'Python · React · portfolio')
+  await assert.rejects(repo.setResumeText('x'.repeat(maximumResumeLength + 1)), /local storage limit/u)
+  await repo.clearResumeText()
+  assert.equal(await reopened.getResumeText(), '')
   await repo.clear()
   assert.deepEqual(await reopened.list(), [])
 })
@@ -155,7 +204,7 @@ test('validates scope, sender role, payload size and URL boundaries', () => {
   }
   assert.equal(supportedPage(contentSender.url), true)
   for (const url of ['http://remote.example', 'https://user:pass@example.com', 'https://example.com/?text=private', 'javascript:alert(1)']) assert.equal(workspaceOrigin(url), null)
-  assert.equal(workspaceOrigin('http://localhost:5173/'), defaultWorkspaceOrigin)
+  assert.equal(workspaceOrigin('http://localhost:5173/'), 'http://localhost:5173')
 })
 
 test('worker injects only on explicit popup start, refuses unredacted payloads, and opens a clean handoff URL', async () => {
@@ -209,10 +258,18 @@ test('worker injects only on explicit popup start, refuses unredacted payloads, 
 
 test('source manifest keeps minimal MV3 permissions, no automatic injection, and only local opt-in sync', async () => {
   const manifest = JSON.parse(await readFile(new URL('../manifest.json', import.meta.url), 'utf8'))
+  const icons = {
+    '16': 'icons/icon-16.png',
+    '32': 'icons/icon-32.png',
+    '48': 'icons/icon-48.png',
+    '128': 'icons/icon-128.png',
+  }
   assert.equal(manifest.manifest_version, 3)
   assert.deepEqual(manifest.permissions, ['activeTab', 'scripting', 'storage'])
+  assert.deepEqual(manifest.icons, icons)
   assert.deepEqual(manifest.background, { service_worker: 'worker.js' })
   assert.equal(manifest.action.default_popup, 'popup.html')
+  assert.deepEqual(manifest.action.default_icon, icons)
   for (const key of ['host_permissions', 'optional_host_permissions', 'optional_permissions', 'content_scripts', 'externally_connectable', 'web_accessible_resources']) assert.ok(!(key in manifest))
   assert.equal(manifest.content_security_policy.extension_pages.split('; ').find((entry) => entry.startsWith('connect-src')), 'connect-src http://localhost:8787')
 })
@@ -244,4 +301,77 @@ test('display detail extraction surfaces only explicitly stated amount, purpose,
     purpose: null,
     method: null,
   })
+
+  const zeroAmount = 'Pay a registration fee of ₹0.'
+  assert.equal(extractDisplayDetails(zeroAmount, analyzeExtractedText(zeroAmount)).amount, null)
+})
+
+test('compact evidence snippets keep the exact UTF-16 highlight and trim long surrounding text', () => {
+  const source = `${'Old context. '.repeat(60)}🌙 Pay a refundable registration fee of ₹2,500. Final note.`
+  const analysis = analyzeExtractedText(source)
+  const snippet = evidenceSnippet(source, analysis.evidence, 120)
+  assert.ok(snippet.text.length <= 120)
+  assert.equal(snippet.leadingEllipsis, true)
+  assert.equal(source.slice(snippet.start + snippet.evidenceStart, snippet.start + snippet.evidenceEnd), analysis.evidence.text)
+})
+
+test('insights report wording signals and recognized domains without implying endorsement', () => {
+  const listing = 'Software Engineer Intern. Requirements: Python and React. Remote role. Stipend ₹10,000.'
+  const signals = calculateInsights(listing, 'payment demand', 'jobs.linkedin.com')
+  assert.deepEqual(signals.map(({ id }) => id), ['payment-safety', 'source-recognition', 'listing-clarity', 'pressure-check'])
+  assert.equal(signals[0].score, 0)
+  assert.equal(signals[1].score, 100)
+  assert.match(signals[1].detail, /not an endorsement/u)
+  assert.equal(signals[2].score, 100)
+  assert.equal(signals[3].score, 100)
+  const recognizedDomains = [
+    'linkedin.com', 'amazon.jobs', 'internshala.com', 'unstop.com', 'naukri.com', 'indeed.com',
+    'greenhouse.io', 'lever.co', 'workday.com', 'wellfound.com',
+  ]
+  for (const domain of recognizedDomains) {
+    assert.equal(calculateInsights(listing, 'no-fee statement', `jobs.${domain}`)[1].score, 100)
+  }
+  assert.equal(calculateInsights(listing, 'no-fee statement', 'careers.example.com')[1].score, 100)
+  assert.equal(calculateInsights(listing, 'no-fee statement', 'notlinkedin.com')[1].score, 0)
+  assert.equal(calculateInsights(listing, 'stipend offer', 'example.com')[0].score, 100)
+  assert.equal(calculateInsights(listing, 'paid course', 'example.com')[0].score, 50)
+  assert.equal(calculateInsights(listing, 'insufficient evidence', 'example.com')[0].score, 50)
+  const pressure = calculateInsights('Urgent! Pay a registration fee via UPI on WhatsApp today.', 'payment demand', 'example.com')
+  assert.equal(pressure[3].score, 15)
+  assert.equal(calculateInsights('Urgent listing deadline today.', 'insufficient evidence', 'example.com')[3].score, 65)
+  assert.equal(calculateInsights('Pay a joining fee via UPI.', 'payment demand', 'example.com')[3].score, 35)
+})
+
+test('resume match compares listing keywords locally and returns category gaps and tailored suggestions', () => {
+  const listing = 'Software Engineer Intern. Requirements: Python, React, SQL, Git, problem-solving and communication. Remote.'
+  const result = analyzeResumeMatch(listing, 'Python, React, Git projects; strong communication skills.')
+  assert.deepEqual(result.matchedSkills, ['Communication', 'Python', 'React', 'Git'])
+  assert.deepEqual(result.missingSkills, ['Problem solving', 'SQL', 'Internship', 'Software engineering'])
+  assert.equal(result.score, 50)
+  assert.equal(result.categories.find(({ id }) => id === 'tools-stack').score, 75)
+  assert.equal(result.suggestions.length, 5)
+  assert.ok(result.suggestions[0].includes('Problem solving'))
+  assert.ok(result.suggestions.slice(0, 4).every((suggestion) => suggestion.includes('If accurate')))
+
+  const empty = analyzeResumeMatch('An unusual role with no supported keywords.', '')
+  assert.equal(empty.score, 0)
+  assert.deepEqual(empty.matchedSkills, [])
+  assert.equal(empty.suggestions.length, 3)
+})
+
+test('resume file reader accepts text files and extracts text-based PDF operators with scanned-PDF fallback', async () => {
+  assert.equal(await readResumeFile(new File(['Python and React'], 'resume.txt')), 'Python and React')
+  assert.equal(await readResumeFile(new File(['SQL and Git'], 'resume.md')), 'SQL and Git')
+
+  const uncompressed = new TextEncoder().encode('%PDF-1.4\n1 0 obj\n<<>>\nstream\nBT (Hello \\(there\\)) Tj ET\nendstream\nendobj')
+  assert.equal(await extractPdfText(uncompressed.buffer), 'Hello (there)')
+  const unicodeHex = new TextEncoder().encode('%PDF-1.4\n1 0 obj\n<<>>\nstream\nBT <FEFF0050007900740068006F006E> Tj ET\nendstream\nendobj')
+  assert.equal(await extractPdfText(unicodeHex.buffer), 'Python')
+
+  const compressed = deflateSync(Buffer.from('BT [(Python) 10 ( React)] TJ ET'))
+  const pdf = Buffer.concat([Buffer.from(`%PDF-1.4\n1 0 obj\n<< /Length ${compressed.length} /Filter /FlateDecode >>\nstream\n`), compressed, Buffer.from('\nendstream\nendobj')])
+  const exactPdfBytes = pdf.buffer.slice(pdf.byteOffset, pdf.byteOffset + pdf.byteLength)
+  assert.equal(await extractPdfText(exactPdfBytes), 'Python React')
+  await assert.rejects(readResumeFile(new File(['%PDF-1.4 no text'], 'scan.pdf')), /For scanned PDFs/u)
+  await assert.rejects(readResumeFile(new File(['not a resume'], 'resume.docx')), /Choose a \.txt/u)
 })

@@ -4,9 +4,11 @@ import { workspaceOrigin } from './protocol.ts'
 
 const savedKey = 'savedFindingsV1'
 const workspaceKey = 'workspaceOriginV1'
+const resumeKey = 'resumeTextV1'
 export const syncLinksKey = 'syncLinksV1'
 const maximumSaved = 30
-export const defaultWorkspaceOrigin = 'http://localhost:5173'
+export const maximumResumeLength = 30_000
+export const defaultWorkspaceOrigin = 'https://intern-proof-nine.vercel.app'
 
 export type SavedFinding = {
   id: string
@@ -43,6 +45,15 @@ export function createStorage(area: StorageArea, now = () => new Date().toISOStr
       const value = (await area.get([workspaceKey]))[workspaceKey]
       return (typeof value === 'string' && workspaceOrigin(value)) || defaultWorkspaceOrigin
     },
+    getResumeText: async () => {
+      const value = (await area.get([resumeKey]))[resumeKey]
+      return typeof value === 'string' && value.length <= maximumResumeLength ? value : ''
+    },
+    setResumeText: (text: string) => write(async () => {
+      if (text.length > maximumResumeLength) throw new Error('Resume text exceeds the local storage limit')
+      await area.set({ [resumeKey]: text })
+    }),
+    clearResumeText: () => write(() => area.remove([resumeKey])),
     setOrigin: (origin: string) => write(async () => {
       const validated = workspaceOrigin(origin)
       if (!validated) throw new Error('Invalid workspace origin')

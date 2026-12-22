@@ -6,17 +6,29 @@ import { crc32 } from 'node:zlib'
 const base = new URL('../', import.meta.url)
 const output = new URL('dist/unpacked/', base)
 const filename = 'internproof-chromium-preview.zip'
-const names = ['content.js', 'manifest.json', 'mark.svg', 'popup.css', 'popup.html', 'popup.js', 'worker.js']
-assert.deepEqual((await readdir(output)).sort(), names)
+const iconNames = [128, 16, 32, 48].map((size) => `icons/icon-${size}.png`)
+const names = ['content.js', ...iconNames, 'manifest.json', 'mark.svg', 'popup.css', 'popup.html', 'popup.js', 'worker.js']
+const unpackedNames = ['content.js', 'icons', 'manifest.json', 'mark.svg', 'popup.css', 'popup.html', 'popup.js', 'worker.js']
+assert.deepEqual((await readdir(output)).sort(), unpackedNames)
+assert.deepEqual((await readdir(new URL('icons/', output))).sort(), iconNames.map((name) => name.slice('icons/'.length)).sort())
 const files = new Map(await Promise.all(names.map(async (name) => [name, await readFile(new URL(name, output))])))
 assert.deepEqual(files.get('manifest.json'), await readFile(new URL('manifest.json', base)))
 const manifest = JSON.parse(files.get('manifest.json').toString('utf8'))
 assert.equal(manifest.manifest_version, 3)
 assert.deepEqual(manifest.permissions, ['activeTab', 'scripting', 'storage'])
+assert.deepEqual(manifest.icons, Object.fromEntries([16, 32, 48, 128].map((size) => [String(size), `icons/icon-${size}.png`])))
 assert.deepEqual(manifest.background, { service_worker: 'worker.js' })
 assert.equal(manifest.action.default_popup, 'popup.html')
+assert.deepEqual(manifest.action.default_icon, manifest.icons)
+assert.equal(manifest.content_security_policy.extension_pages.split('; ').find((entry) => entry.startsWith('connect-src')), 'connect-src http://localhost:8787')
 assert.match(files.get('popup.html').toString('utf8'), /<script defer src="popup\.js"><\/script>/u)
 assert.match(files.get('popup.css').toString('utf8'), /--emerald:/u)
+for (const size of [16, 32, 48, 128]) {
+  const icon = files.get(`icons/icon-${size}.png`)
+  assert.equal(icon.toString('hex', 0, 8), '89504e470d0a1a0a')
+  assert.equal(icon.readUInt32BE(16), size)
+  assert.equal(icon.readUInt32BE(20), size)
+}
 for (const name of ['popup.js', 'worker.js', 'content.js']) {
   const body = files.get(name).toString('utf8')
   assert.ok(body.length > 100)

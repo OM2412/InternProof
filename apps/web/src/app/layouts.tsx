@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router'
-import { overviewSections, routes } from './routes'
+import { routes } from './routes'
 import { Icon } from '../shared/ui/icon'
 import { Navigation } from '../shared/ui/navigation'
 import type { NavigationItem } from '../shared/ui/navigation'
@@ -38,32 +38,19 @@ function Header({ workspace = false }: { workspace?: boolean }) {
   )
 }
 
-const footerGroups = [
-  { label: 'Explore', sections: [overviewSections.watch, overviewSections.scan], pages: [routes.intelligence, routes.research, routes.workspace] },
-  { label: 'Resources', sections: [overviewSections.method, overviewSections.faq], pages: [routes.extension, routes.complaints, routes.privacy] },
-  { label: 'Project', sections: [overviewSections.founder], pages: [routes.mission, routes.design] },
-]
-
 function Footer() {
   return (
     <footer className="site-footer">
       <div className="container site-footer__inner">
-        <div className="site-footer__identity"><Brand /><p>Know what to check before you commit. A recruitment safety project for students and early-career applicants.</p></div>
-        <nav aria-label="Footer" className="site-footer__groups">
-          {footerGroups.map(({ label, sections, pages }) => (
-            <div key={label} className="site-footer__group">
-              <p>{label}</p>
-              <ul>
-                {sections.map((section) => <li key={section.id}><Link to={`${routes.home.path}#${section.id}`}>{section.label}</Link></li>)}
-                {pages?.map((page) => <li key={page.path}><Link to={page.path}>{page.label}</Link></li>)}
-              </ul>
-            </div>
-          ))}
+        <p className="site-footer__brand">InternProof · Local-first student recruitment safety</p>
+        <nav aria-label="Footer">
+          <ul className="site-footer__links">
+            <li><Link to={routes.privacy.path}>Privacy &amp; Limitations</Link></li>
+            <li><Link to={routes.terms.path}>Terms &amp; Conditions</Link></li>
+            <li><a href="https://github.com/OM2412/InternProof" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          </ul>
         </nav>
-        <div className="site-footer__end">
-          <span className="site-footer__edition">InternProof / Public preview</span>
-          <p>Independent project. No affiliation with government agencies.</p>
-        </div>
+        <p className="site-footer__honesty">Runs locally by default. Findings describe supplied text and do not verify employers.</p>
       </div>
     </footer>
   )
@@ -81,9 +68,14 @@ export function WorkspaceLayout() {
       <Header workspace />
       <ConnectivityNotice />
       <div className="container workspace-layout">
+        <div className="workspace-local-status">
+          <span className="workspace-local-status__badge">Local-first · No login required</span>
+          <p>Core features work in this browser without sign-up; optional cloud sync and community reporting use OIDC bearer authorization.</p>
+        </div>
         <aside className="workspace-sidebar"><p className="workspace-sidebar__label">Workspace</p><Navigation key={pathname} label="Workspace" items={workspaceItems} variant="workspace" /></aside>
         <main id="main-content" tabIndex={-1} className="workspace-main"><WorkspaceProvider><RouteContent /></WorkspaceProvider></main>
       </div>
+      <Footer />
     </div>
   )
 }

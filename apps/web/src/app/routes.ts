@@ -1,5 +1,6 @@
 export const routes = {
   home: { path: '/', label: 'Overview', title: 'Recruitment safety for students' },
+  terms: { path: '/terms', label: 'Terms & Conditions', title: 'Terms & Conditions' },
   design: { path: '/design-system', label: 'Design system', title: 'Design system' },
   mission: { path: '/nightwatch', label: 'Mission Control', title: 'NightWatch Mission Control' },
   extension: { path: '/extension', label: 'Extension download', title: 'Chromium extension download' },

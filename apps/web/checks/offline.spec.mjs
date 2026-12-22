@@ -6,7 +6,7 @@ import { routes } from '../src/app/routes.ts'
 import { workerHarness } from './worker-harness.mjs'
 
 const files = [['/index.html', ['text/html']], ['/assets/entry-test.js', ['text/javascript']], ['/app.webmanifest', ['application/manifest+json']]]
-const fixture = { version: 'test', pages: [routes.home.path, routes.reviews.path, routes.extension.path], assets: files }
+const fixture = { version: 'test', pages: [routes.home.path, routes.reviews.path, routes.extension.path, routes.terms.path], assets: files }
 const worker = `const OFFLINE = ${JSON.stringify(fixture)};\n${await readFile(new URL('../offline-worker.js', import.meta.url), 'utf8')}`
 
 function asset(url, { contentType, cacheControl, responseURL = url }) {

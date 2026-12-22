@@ -1,121 +1,91 @@
-# InternProof
+<p align="center">
+  <img src="apps/web/public/mark.svg" width="88" height="88" alt="InternProof shield logo">
+</p>
 
-InternProof is a local-first student workspace and recruitment-evidence project. It includes the pure analyzer and NightWatch repair tooling, a Vite web app, an optional PostgreSQL/OIDC API, and a Chromium developer-preview extension. It does not verify employers, issue fraud verdicts, or submit complaints on a user's behalf.
+<h1 align="center">InternProof</h1>
 
-## Run locally
+<p align="center"><strong>Autonomous Maintenance Crew + Privacy-First Recruitment Safety for Students</strong></p>
 
-Use Node.js 24 and npm. The root analyzer and NightWatch checks need no accounts or API keys. The web, API, and extension are separate packages with their own lockfiles and setup instructions.
+<p align="center">
+  <a href="https://nodejs.org/"><img alt="Node.js 24" src="https://img.shields.io/badge/Node.js-24-339933?logo=node.js&logoColor=white"></a>
+  <a href="https://www.typescriptlang.org/"><img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white"></a>
+  <a href="https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3"><img alt="Chrome MV3" src="https://img.shields.io/badge/Chrome-MV3-4285F4?logo=googlechrome&logoColor=white"></a>
+  <a href="https://www.npmjs.com/package/@future-agi/omega-core"><img alt="Future AGI Omega" src="https://img.shields.io/badge/Future%20AGI-Omega-6857D9"></a>
+  <img alt="Tirion" src="https://img.shields.io/badge/Repair%20Worker-Tirion-334B5C">
+  <a href="https://sonarcloud.io/project/overview?id=OM2412_InternProof"><img alt="SonarQube Cloud" src="https://img.shields.io/badge/SonarQube-Cloud-126ED3?logo=sonarqubecloud&logoColor=white"></a>
+</p>
 
-```sh
-npm ci
-npm run typecheck
+<p align="center">Built for WeMakeDevs NightShift 2026 · Open source under the MIT License</p>
+
+> [!IMPORTANT]
+> **[PENDING BEFORE SUBMISSION]** This checkout and reachable Git history contain no committed `runs/` directory or 6+ hour unattended-run logs, and no demo video link or video file was found. The website's Mission Control uses a hand-curated historical snapshot; it explicitly labels six hours as the *scheduled window*, not uninterrupted activity. Do not present that snapshot as run-log proof. Commit the real run evidence and add a real demo video of 3 minutes or less before submission.
+
+## Quick Links
+
+| Resource | Link |
+| --- | --- |
+| Live Web App | [intern-proof-nine.vercel.app](https://intern-proof-nine.vercel.app/) |
+| Live API Health | [internproof-api.onrender.com/health](https://internproof-api.onrender.com/health) — liveness only; [`/ready`](https://internproof-api.onrender.com/ready) checks database and migration readiness. |
+| Extension Download | [Download the Chromium preview ZIP](https://intern-proof-nine.vercel.app/downloads/internproof-chromium-preview.zip) |
+| Demo Video (3 minutes or less) | **[PENDING BEFORE SUBMISSION — add the published video URL]** |
+| SonarQube Cloud Dashboard | [Project `OM2412_InternProof`](https://sonarcloud.io/project/overview?id=OM2412_InternProof) |
+| Repository | [github.com/OM2412/InternProof](https://github.com/OM2412/InternProof) |
+
+## Hackathon Proof & Requirements Matrix — WeMakeDevs NightShift
+
+| NightShift requirement | Repository evidence | Proof | Status |
+| --- | --- | --- | --- |
+| Recurring Developer Job Automated Overnight | [`src/nightwatch/commander-cli.ts`](src/nightwatch/commander-cli.ts), [`src/nightwatch/commander.ts`](src/nightwatch/commander.ts), [`src/nightwatch/commander-store.ts`](src/nightwatch/commander-store.ts) | Commander implements a polling shift and accepts a six-hour duration. It is operator-started and runs on that host; code is not proof of an unattended overnight run. | **PARTIAL** — execution proof missing |
+| Future AGI Omega Orchestration | [`src/nightwatch/commander.ts`](src/nightwatch/commander.ts), [`src/nightwatch/engine.ts`](src/nightwatch/engine.ts), [`src/nightwatch/persistence.ts`](src/nightwatch/persistence.ts), [`src/nightwatch/commander-store.ts`](src/nightwatch/commander-store.ts) | Omega workflows coordinate handoffs; native checkpoints, sealed event/effect records, and explicit resume are implemented and covered by tests. | **PASS** — implementation and tests |
+| Sonar Tirion Coding Worker | [`src/nightwatch/worker.ts`](src/nightwatch/worker.ts), [`src/nightwatch/worktree.ts`](src/nightwatch/worktree.ts), [`src/nightwatch/repair-services.ts`](src/nightwatch/repair-services.ts) | A bounded, headless Tirion worker operates in a detached worktree with a restricted tool allowlist, required shell sandbox, and execution timeout. | **PASS** — implementation present |
+| Independent Verification & Safety | [`src/nightwatch/verify.ts`](src/nightwatch/verify.ts), [`src/nightwatch/safety.ts`](src/nightwatch/safety.ts), [`src/nightwatch/worktree.ts`](src/nightwatch/worktree.ts) | A separate verifier checks target reproductions, unrelated controls, regression tests, typecheck, full test suite, build, and allowed patch scope. | **PASS** — implementation present |
+| SonarQube Cloud Quality Gate (“Sonar way”) | [`sonar-project.properties`](sonar-project.properties), [`.github/workflows/ci.yml`](.github/workflows/ci.yml), [`src/nightwatch/quality.ts`](src/nightwatch/quality.ts) | CI creates LCOV coverage and waits for the configured SonarQube Cloud gate; NightWatch correlates evidence to trusted exact-head CI. The public status API returned `OK` during this audit, with new coverage `87.3` against an `80` threshold. Gate name is cloud-side and not specified in repository config. `apps/extension`, `apps/web`, and `apps/api` are outside the root Sonar source scope. | **PASS** — integration and observed gate; gate name external |
+| 6+ Hours Unattended Execution Proof | `runs/` — **not present or tracked**; `git log --all -- runs/` has no matching run history. Shift implementation: [`src/nightwatch/commander.ts`](src/nightwatch/commander.ts). | No committed log exists to link or establish actual start/end times, elapsed duration, poll/cycle count, or repair outcomes. The Mission Control snapshot is not a substitute. See the submission checklist below. | **MISSING** — add real logs |
+| Pull-the-Plug Crash & Resume Recovery | [`test/nightwatch-recovery.test.ts`](test/nightwatch-recovery.test.ts), [`src/nightwatch/persistence.ts`](src/nightwatch/persistence.ts), [`src/nightwatch/engine.ts`](src/nightwatch/engine.ts) | Recovery test hard-kills a controller after a persisted checkpoint and verifies native resume without replaying completed work. Model/repair services are test doubles; this is not proof of a live Tirion recovery drill. | **PASS** — automated test; live drill not claimed |
+
+### 6-hour run evidence checklist
+
+There are currently no committed run files to inspect. NightWatch writes live Commander reports to the ignored local `.runtime/nightwatch/commander/<shiftId>/` directory; those reports are not submission artifacts until the real, reviewed evidence is deliberately committed under `runs/`. Once an actual `morning-report.json` is committed there, this PowerShell command reads its recorded start/end, elapsed time, poll counts, repair attempts, and task outcomes:
+
+```powershell
+if (Test-Path .\runs) {
+  Get-ChildItem .\runs -Recurse -Filter morning-report.json | ForEach-Object {
+    $report = Get-Content $_.FullName -Raw | ConvertFrom-Json
+    [pscustomobject]@{
+      File = $_.FullName
+      StartedAt = $report.startedAt
+      FinishedAt = $report.finishedAt
+      ElapsedMs = $report.elapsedMs
+      SuccessfulPolls = $report.statistics.successfulPolls
+      IncompletePolls = $report.statistics.incompletePolls
+      RepairAttempts = $report.statistics.repairAttempts
+      Outcomes = (($report.tasks | ForEach-Object { "$($_.issue):$($_.state)" }) -join ', ')
+    }
+  }
+} else {
+  Write-Output 'MISSING: runs/ is absent; no committed execution evidence to inspect.'
+}
+```
+
+The report's `timeline` contains timestamped events. A configured six-hour duration or a reserved request count is not evidence that a process ran continuously for six hours.
+
+### Pull-the-plug recovery drill
+
+The automated recovery test is safe to run locally and uses real Omega checkpoints with deterministic service doubles:
+
+```powershell
 npm test
-npm run test:coverage
-npm run build
 ```
 
-For product packages, see [`apps/web/README.md`](apps/web/README.md), [`apps/api/README.md`](apps/api/README.md), and [`apps/extension/README.md`](apps/extension/README.md). The complete release checklist is [`docs/deployment.md`](docs/deployment.md).
-
-The tests use Node's built-in test runner and synthetic examples. The root build writes JavaScript and type declarations to `dist/`.
-
-## Product architecture
-
-- **Analyzer and NightWatch:** `src/` contains the pure rule-based analyzer and the local, human-reviewed repair/monitoring workflows. NightWatch never applies, commits, pushes, merges, or deploys a candidate automatically.
-- **Versioned contracts:** `apps/contracts/v1` owns DTO validation, privacy checks, typed clients, and idempotent sync coordination shared by the web app and extension.
-- **Web app:** `apps/web` is a React/Vite local-first frontend. Analysis and workspace records remain in the browser unless a user explicitly approves an API sync or report action.
-- **API and database:** `apps/api` is a Fastify resource server backed by PostgreSQL. OIDC access tokens, exact CORS origins, owner-qualified queries, bounded JSON requests, timeouts, and structured redacted logs protect optional private features.
-- **Extension:** `apps/extension` is a Manifest V3 Chromium developer preview using `activeTab`, `scripting`, and restricted extension storage. Scans are local and user-triggered; optional private API features are explicit and currently local-API only.
-
-## What is implemented
-
-`analyzeOpportunity(text)` is a pure, rule-based TypeScript function. After building, import it from `./dist/analyze-opportunity.js`:
-
-```js
-import { analyzeOpportunity } from './dist/analyze-opportunity.js';
-
-const result = analyzeOpportunity('To join the internship, you must pay a joining fee of ₹750.');
-console.log(result.kind);           // payment demand
-console.log(result.evidence?.text); // you must pay a joining fee of ₹750
-```
-
-The result includes an explanation and, when available, an exact source span with `text`, `start` (inclusive), and `end` (exclusive). Offsets are JavaScript string indices, so `text.slice(start, end)` reproduces the span exactly. The function distinguishes applicant payment demands, explicit no-fee statements, employer-paid stipend offers, and clearly priced courses. It returns `insufficient evidence` when it cannot establish any of those from the text. A detected demand takes priority over a stipend or course mentioned elsewhere in the same input.
-
-The analyzer uses no network, models, or runtime dependencies. Its rules cover common English phrases and some Hindi-English phrasing; they can miss paraphrases, implied demands, or payment instructions that depend on other messages. A no-fee result describes a statement in the text, not a guarantee. No result is a fraud verdict or a probability score.
-
-## CI and SonarQube
-
-GitHub Actions runs typechecking, the existing tests with Node.js coverage, and the build on pushes to `main` and pull requests. `npm run test:coverage` writes `coverage/lcov.info`; coverage measures execution, not the accuracy of fee classification.
-
-The workflow uses SonarQube Cloud OIDC authentication with a temporary, project-scoped token instead of a stored `SONAR_TOKEN` secret. A Sonar organization administrator must enable secretless analysis, and Automatic Analysis must be OFF before the CI scanner runs. The scanner waits for the quality gate and fails the job when the gate fails. Keep the existing quality gate and New Code baseline unchanged.
-
-Fork pull requests run local checks but skip Sonar authentication and scanning because GitHub does not grant them OIDC credentials. Their local success is not a Sonar quality-gate result. The workflow never merges code automatically.
-
-- [GitHub Actions](https://github.com/OM2412/InternProof/actions)
-- [SonarQube Cloud project](https://sonarcloud.io/project/overview?id=OM2412_InternProof)
-
-## Section 04: NightWatch repair engine
-
-The original repair engine covered only [GitHub issue #2](https://github.com/OM2412/InternProof/issues/2). Section 07A now supports the five curated issues #2–6. Repair intake uses local synthetic fixtures; it does not download issue text, comments, attachments, or student data. Installing or testing NightWatch does not repair the analyzer.
+For an **actual live** Tirion drill, use the following only after reviewing the code and configuring the documented Omega/Gemini and Tirion credentials. The repair may make paid model calls. Terminal A starts a real repair and pauses after the repair checkpoint:
 
 ```powershell
-npm run nightwatch:dry-run -- --issue 2
-```
-
-Dry-run runs the real Omega workflow and writes checkpoints and events. The triage answer is deterministic and simulated: it does not start Gemini, Tirion, a repair worktree, or patch verification. Tests also exercise the live workflow graph with simulated services; passing these tests is not a live repair result.
-
-To check live Gemini triage without starting a repair, use Omega CLI **1.5.0** with Google authentication already configured:
-
-```powershell
-npm run nightwatch:triage-preflight -- --issue 2
-```
-
-The **triage** preflight reads the committed analyzer with local Git and probes it in a temporary directory before making one live model call via `omega run --spec` with `--backend google --model gemini-2.5-flash`. It reports only the validated `repair` or `decline` decision. Failed baseline probes stop before inference; an Omega error or invalid response fails without retry or echo fallback. It does not invoke Tirion, create a repair worktree or lock, or change the repository. `NIGHTWATCH_OMEGA_ENTRY` can point to the absolute Node entry point (e.g. `omega-launch.cjs`) if `omega` is not on `PATH`.
-
-For a live repair on Windows, also install Tirion CLI **0.5.0.983** and make `tirion.exe` and `git.exe` available on `PATH`. Tirion uses `gpt-6.2-sol` with the saved, authenticated Build provider profile. If needed, set `NIGHTWATCH_TIRION_PROFILE` to the verified saved profile name or `NIGHTWATCH_TIRION_EXE` to the absolute executable path. Do not put API keys in NightWatch configuration.
-
-To check worker launch without a model call or repair, run:
-
-```powershell
-npm run nightwatch:worker-preflight
-```
-
-The preflight uses the same Omega supervisor, command allowlist, and minimal sandbox environment as the repair worker. It runs only `tirion --version` in a temporary directory; it does not open a repair worktree or read or clear a repair lock. NightWatch normalizes the sandbox’s copy of `PATH` (including removing Windows trailing directory separators except at roots) and excludes relative entries. It does not change the system or shell `PATH`.
-
-After reviewing and committing the engine, explicitly start one live repair from the repository root in a Windows terminal that permits subprocess output capture. If the host refuses subprocess creation or I/O, treat that as a failed run; do not disable sandboxing. The command is:
-
-```powershell
-npm run nightwatch:live -- --issue 2
-```
-
-The live graph checks the triage decision before creating detached worker and verification worktrees from committed `HEAD` in an isolated local clone. Tirion has workspace access, a time limit, no shell or subagents in its tool allowlist, and `fail-on-ask`. NightWatch accepts only changes to `src/analyze-opportunity.ts` and the selected issue's dedicated regression file. The verifier installs locked dependencies without lifecycle scripts and runs test and build scripts with Node filesystem permissions. These guards are not a general-purpose OS sandbox for hostile patches; review a verified candidate before applying it.
-
-Runtime output is ignored under `.runtime/nightwatch/<runId>/`. `checkpoints/` holds the actual Omega snapshots, `events/` holds timestamped JSON records without transcripts or raw process output, and `result.json` records the run outcome and completed steps. Worker failures record only their status, exit code when available, and a known failure category, not raw output or environment values. Use `candidate.patch` only when `result.json` says `verified`. No patch is automatically applied, committed, pushed, or merged. Local checks do not establish a SonarQube quality-gate result.
-
-## Section 05.3: Feedback-driven repair verification
-
-Independent evaluation of the first repair surfaced a false positive: a payment to confirm a seat on a shuttle bus is not evidence of a recruitment fee. The verifier now checks that example and other unrelated payment requests separately from the six existing positive cases. The positive classifications and exact UTF-16 span checks are unchanged. The negative cases must return `insufficient evidence`; a failure blocks candidate patch output even if all positives pass.
-
-Tirion receives both sets as acceptance criteria. Since Section 08B, the Strategist also receives both sets with their committed-baseline observations.
-
-## Section 06: Native Omega process-crash recovery
-
-NightWatch uses Omega Core 1.5.0's `AgentWorkflowRunner.resume` with the saved native checkpoint and the same workflow definition, following [Omega Cookbook Recipe 39](https://docs.futureagi.com/docs/omega/cookbook/39-crash-safe-workflow). The logical `runId` and run directory stay the same; each controller that enters Omega gets a separate `workflowRunId`. `attempts/` records the attempt IDs and, on resume, the checkpoint ID reported by Omega. `result.json` lists the attempts in order. Earlier events and checkpoints are retained, not replaced.
-
-### Windows PowerShell pull-the-plug drill
-
-Run this **after review**, from the same local repository and unchanged `HEAD` in both terminals. The first command makes real, potentially paid Gemini and Tirion calls. This is a demo flag, not a production wait state. The pause won't occur if triage declines or repair fails.
-
-In terminal A:
-
-```powershell
-Set-Location C:\Users\omjad\Projects\InternProof
 npm run nightwatch:live -- --issue 2 --pause-after-repair
 ```
 
-Wait for the single JSON line with `"kind":"nightwatch.recovery-ready"`. It appears only after the repair receipt and the native **after-repair** checkpoint are durably saved. Verification has not started. Leave terminal A running. Copy the entire line into the here-string in terminal B; use the PID from this marker, not the npm wrapper, and do not reuse an old marker.
+After Terminal A prints the JSON `nightwatch.recovery-ready` line, copy that entire line into Terminal B:
 
 ```powershell
-Set-Location C:\Users\omjad\Projects\InternProof
 $ready = @'
 PASTE_THE_RECOVERY_READY_JSON_LINE_HERE
 '@ | ConvertFrom-Json
@@ -127,7 +97,7 @@ $owner = Get-Content ".runtime\nightwatch\issue-$($ready.issue).live.lock\owner.
 $controller = Get-Process -Id $controllerPid -ErrorAction Stop
 if ($owner.runId -ne $runId -or $owner.pid -ne $controllerPid -or $controller.ProcessName -ne 'node' -or
     $controller.StartTime.ToUniversalTime() -gt ([DateTimeOffset]::Parse($owner.at)).UtcDateTime) {
-    throw 'The recorded controller does not match the running Node process'
+  throw 'The recorded controller does not match the running Node process'
 }
 Stop-Process -InputObject $controller -Force -ErrorAction Stop
 Get-Process -Id $controllerPid -ErrorAction SilentlyContinue | Wait-Process -Timeout 15 -ErrorAction Stop
@@ -135,112 +105,125 @@ npm run nightwatch:resume -- --run $runId
 Get-Content (Join-Path $runDir 'result.json') -Raw
 ```
 
-A successful drill shows the same `runId`, a new Omega attempt linked to `$ready.checkpointId`, and `verify` and `output` started on the resumed attempt. There should be just one `effect.started` event each for `prepare` and `repair` across the whole run. Inspect `events/`, `attempts/`, and the original checkpoint before using `candidate.patch`; only a `verified` result authorizes manual review of the patch. The command does not apply or publish it.
+The result must report `verified` before the candidate patch is considered for human review. The live drill is **not claimed as completed** by this repository's current committed evidence.
 
-### What can be recovered
+## Architecture Overview — Two Clean Layers
 
-- Resume is explicit and local to the same runtime directory, source Git `HEAD`, workflow/receipt version, and host. The issue lock and exclusive controller claims prevent competing runs. A live or unqueryable PID is treated as active; PID reuse can require manual inspection.
-- A valid nonterminal checkpoint with a saved triage decision can continue. A stage that never started can run. If an effect completed and its receipt reached disk before Omega saved the next checkpoint, Omega may re-enter that node, but NightWatch returns the recorded result without repeating the worktree, worker, or verifier operation. Recovery revalidates existing worktree bindings, detached heads, the base and expected change state; it does not rebuild the worktrees. If verification was already recorded, recovery checks the saved patch digest.
-- An interrupted `prepare`, `repair`, or `verify` with a start receipt but no completion receipt requires manual reconciliation. The controller's death does not prove its subprocesses stopped. Recovery does not replay unfinished triage, legacy Section 04/05 runs, failures, or terminal checkpoints. A kill after the terminal checkpoint but before `result.json` can leave a lock and no verified result; do not use the patch in that case.
-- On rejection, retain the lock, records, and worktrees. Inspect `owner.json`, `controllers/`, `effects/`, and the retained worktrees. Before manually retiring a lock, confirm that all controllers and subprocesses have stopped and review or discard the candidate. Do not edit receipts or checkpoints to bypass a rejection.
-- This is single-host **process-crash** recovery on a local filesystem with atomic file publication and hard links (e.g. NTFS). Checksums detect accidental corruption, not malicious local modifications. Host power loss, unsupported filesystems, a moved runtime directory, and distributed ownership are outside the guarantee.
+### Layer 1: InternProof NightWatch
 
-The regression suite hard-kills and restarts real Node controllers using the installed Omega SDK with deterministic service doubles. It tests native continuation and safety refusals, not live Gemini/Tirion or a live candidate. The restricted verifier's nested `npm test` skips the child-process tests because that verifier deliberately forbids child processes. Run `npm test` from the normal workspace to exercise them. A completed live run alone does not prove recovery. The Section 06 live pull-the-plug drill was demonstrated separately; Section 07A does not rerun a paid drill.
+NightWatch is the operator-started maintenance crew judged for NightShift. Omega orchestrates bounded workflows and durable state; Tirion proposes focused code changes in an isolated worktree; a separate verifier checks the candidate. A time-bounded Commander shift can poll for curated work. Publication is an explicit opt-in, the quality guardian checks exact-head CI/Sonar evidence, and a human still reviews the candidate. The project does not include a hosted scheduler or automatic merge/deploy service.
 
-## Section 07A: Multi-issue crew and read-only Scout
+### Layer 2: InternProof Student Product
 
-| Role | Implemented in 07A |
-| --- | --- |
-| Scout | A separate, read-only Omega workflow queries public GitHub and SonarQube Cloud metadata and prints a sanitized discovery report. |
-| Strategist | The existing tool-free Omega/Gemini assessment receives only the selected local task and returns `repair` or `decline`. |
-| Repair Engineer | The existing Omega-supervised Tirion worker receives only local fixtures and the selected two-file edit scope. |
-| Quality Guardian | The isolated verifier checks the target independently, compares unrelated task fixtures against the same base, and enforces the existing local quality checks. |
-| Commander | The manual CLI, per-task locks, effect receipts and native Omega resume exist; a durable scheduler and Scout-to-repair orchestration do not. |
+The student product addresses confusing recruitment payment wording, including refundable registration fees and urgent UPI/WhatsApp requests. It includes a deterministic TypeScript analyzer, a native Chromium MV3 extension with a laser scan overlay and inline SVG signal charts, local resume-to-listing keyword matching, a React/Vite workspace, and an optional Fastify/PostgreSQL API. The analyzer identifies text patterns; it does not verify a company or determine fraud.
 
-The immutable registry is the only source of repair tasks. It covers [#2 shortlist/orientation](https://github.com/OM2412/InternProof/issues/2), [#3 employer-paid fees](https://github.com/OM2412/InternProof/issues/3), [#4 refunds](https://github.com/OM2412/InternProof/issues/4), [#5 warnings](https://github.com/OM2412/InternProof/issues/5), and [#6 unrelated registration fees](https://github.com/OM2412/InternProof/issues/6). The #2 fixtures include the previous shuttle bus case and unrelated event/movie seat booking. No production analyzer logic was changed in this section. The five `test/nightwatch-issue-N.test.ts` files start with contrast cases that pass the base analyzer; a repair must add regression coverage for its defect and satisfy the independent target fixtures.
+```mermaid
+flowchart LR
+  subgraph NW["Layer 1 · NightWatch maintenance crew"]
+    Operator["Operator starts CLI"] --> Omega["Omega workflows / Commander"]
+    Omega --> Scout["Curated GitHub + SonarQube observations"]
+    Scout --> Triage["Repair triage"]
+    Triage --> Tirion["Bounded headless Tirion worker"]
+    Tirion --> WT["Isolated Git worktrees"]
+    WT --> Verify["Independent verifier"]
+    Verify --> Candidate["Verified local candidate"]
+    Candidate -->|explicit opt-in| Publish["Draft PR publisher"]
+    Publish --> Gate["Exact-head CI + SonarQube quality evidence"]
+    Gate --> Review["Human review; no automatic merge"]
+    State[("Local checkpoints and receipts")]
+    Omega -. "durable state" .-> State
+    State -. "explicit process-crash resume" .-> Omega
+  end
 
-```powershell
-npm run nightwatch:scout                    # Live, saved gh login; public Sonar main
-npm run nightwatch:scout -- --pr 8           # Live reads; Sonar PR #8 only
-npm run nightwatch:scout -- --offline        # Simulated data; no network or model
-npm run nightwatch:dry-run -- --issue 4      # Simulated repair orchestration; no model
-npm run nightwatch:live -- --issue 4         # Manual, paid model calls after review
-npm run nightwatch:resume -- --run $runId --issue 4  # Optional expected issue guard
+  subgraph Product["Layer 2 · Student product"]
+    Listing["Student-selected text or page"] --> Extension["Chromium MV3 extension"]
+    Paste["Pasted recruitment text"] --> Web["React/Vite workspace"]
+    Extension --> Analyzer["Deterministic UTF-16 analyzer"]
+    Web --> Analyzer
+    Extension --> Resume["Local resume match + SVG signals"]
+    Web --> Local["Browser-local workspace data"]
+    Extension --> Local
+    Consent["Explicit consent"] --> API["Optional Fastify / PostgreSQL API"]
+  end
 ```
 
-Scout reads only `api.github.com` for `OM2412/InternProof` issue metadata and `sonarcloud.io` for project `OM2412_InternProof`. Section 08A describes CLI authentication, transport limits, and throttling. A PR request never falls back to main. The stdout JSON includes scan timestamps, scope, per-source errors and each task's eligibility. A successful empty findings list is distinct from a partial or unavailable result. Exit codes: `0` complete observation (including a retrieved red gate), `1` incomplete, `2` invalid usage.
+## Student Product Highlights & Privacy Guarantees
 
-Scout itself does not queue or dispatch anything. Open curated issues are eligible for selection; all Sonar findings are `needs-review`. `--offline` reports `mode: "offline-simulated"`, never a real quality-gate result. Issue or finding text, remote URLs, comments and personal metadata are not passed to models, commands or patch automation. The two APIs are independent observations, not an atomic snapshot.
+- [`src/analyze-opportunity.ts`](src/analyze-opportunity.ts) performs deterministic English/Hindi recruitment wording analysis and returns exact JavaScript UTF-16 evidence offsets, preserving emoji and other Unicode text.
+- The extension uses only the MV3 permissions `activeTab`, `scripting`, and `storage`. It scans after a user action; it does not scrape pages in the background.
+- Page extraction filters private/non-content regions and redacts recognizable credential/OTP patterns before passing extracted text inside the extension. Pattern-based redaction is not a guarantee that every secret will be detected.
+- Resume matching and supported `.txt`, `.md`, or text-based `.pdf` extraction run locally. A resume is kept only in `chrome.storage.local` after the user chooses to save it; it is not transmitted.
+- Web scans and workspace records are browser-local by default. Optional sync or reporting requires explicit review/consent and a configured API. The extension's optional API integration is restricted to `http://localhost:8787`.
+- The result is not a fraud probability, employer verification, legal determination, or hiring prediction. Recognized domains are not endorsements; resume matching is keyword alignment, not a hiring score.
 
-For a candidate, the Guardian accepts only `src/analyze-opportunity.ts` and the selected `test/nightwatch-issue-N.test.ts`. It runs all 11 original analyzer tests and checks the target's locally authored reproductions and controls, including exact UTF-16 slices for non-null evidence. For other tasks it compares independent probes of the pristine committed analyzer and candidate in separate processes: an unchanged existing failure or an improvement is allowed, but a new or changed failure blocks the patch. It also requires the dedicated regression tests, typecheck, full test suite and build. Output stays local and requires human review; the live Sonar Scout reports the existing analysis, not the quality gate for an unsubmitted candidate.
+## Quick Start, Local Verification & Extension Install
 
-Resume reads the issue and task fingerprint from the sealed run manifest and verifies them against the selected registry entry and checkpoint. The same issue lock prevents a duplicate controller while its repair is running; separate issues have separate isolated checkouts, not coordinated merge order. Older active checkpoints from the issue-2-only workflow are incompatible and fail closed without migration or rewriting the historical run directories. Existing completed history remains inspectable.
-
-## Section 07B: Commander shifts
+Use Node.js 24.x and npm. From the repository root, install the package dependencies; the extension reuses the web package's TypeScript and Vite installation.
 
 ```powershell
-npm run nightwatch:commander -- --offline
+npm ci
+npm --prefix apps/web ci
+npm --prefix apps/api ci
+```
+
+Run a deterministic NightWatch dry run and root checks:
+
+```powershell
+npm run nightwatch:dry-run -- --issue 2
+npm run typecheck
+npm test
+npm run build
+```
+
+Build and verify the extension and web package:
+
+```powershell
+npm --prefix apps/extension run typecheck
+npm --prefix apps/extension test
+npm --prefix apps/extension run build
+npm --prefix apps/extension run verify
+
+npm --prefix apps/web run typecheck
+npm --prefix apps/web test
+npm --prefix apps/web run build
+npm --prefix apps/extension run verify -- --website
+```
+
+Run API checks:
+
+```powershell
+npm --prefix apps/api run typecheck
+npm --prefix apps/api test
+```
+
+To start a live Commander shift, provision the documented GitHub CLI, Omega/Gemini, and Tirion setup first. It runs on the local operator host, may make paid model calls, and does not publish unless publication is separately enabled:
+
+```powershell
 npm run nightwatch:commander -- --hours 6 --poll-seconds 300 --max-repairs 4
-npm run nightwatch:commander -- --hours 6 --poll-seconds 300 --max-repairs 4 --publish --base-branch main
-npm run nightwatch:commander -- --status $shiftId
-npm run nightwatch:commander -- --resume $shiftId
-# Add --offline to status/resume for a simulated shift ID.
-# Add --publish again to resume if the shift was originally publication-enabled and writes are still intended.
 ```
 
-A live shift can call paid models; the offline command never does. A new live shift with `--publish` must pass Commander's own read-only readiness check before launch (see Section 08B). Offline uses the real Omega tool graphs, deterministic data and a virtual clock over three cycles. Its fake patch is not a Git patch. Simulated records are separate from live records, and repeated offline shifts still respect their simulated reservation history. A simulation does not qualify a real six-hour shift. This implementation was tested without launching a paid repair, a six-hour shift or remote writes.
+### Load the Chromium extension unpacked
 
-### Scheduling and recovery
+1. Build with the extension commands above, or download the [website ZIP](https://intern-proof-nine.vercel.app/downloads/internproof-chromium-preview.zip).
+2. Extract the ZIP if downloaded. The local unpacked build is `apps/extension/dist/unpacked/`.
+3. Open `chrome://extensions` in desktop Chrome or `edge://extensions` in desktop Edge, then enable **Developer mode**.
+4. Choose **Load unpacked** and select the directory containing `manifest.json`; optionally pin InternProof from the Extensions menu.
 
-The Commander pins committed `HEAD`, assigns a shift ID (printed at startup), and runs real Omega handoffs: **Scout → Commander → repair workflow → Publisher → Quality Guardian**. The nested repair workflow still uses the Strategist (Gemini), Repair Engineer (Omega-supervised Tirion) and independent verifier. Scans on later cycles are fresh authenticated GitHub and public SonarCloud reads, not generated work. Only open curated issues can dispatch after a complete scan. Priority favors misleading classifications and reproducible failures; the configured cap `--max-tasks` (default 5) limits admitted tasks, while `--max-repairs` (0–5) limits attempted repairs per shift. Concurrency is fixed at one (`--max-workers 1`). Poll delays begin after each cycle and back off on failures or rate limits; after three consecutive failures the breaker opens until a later probe. Repair never runs repeatedly against an unchanged revision: one reservation per issue and pinned commit, including across shifts. Budget exhaustion leaves remaining eligible tasks queued while polling continues.
+This is a Chromium developer preview, not a signed store release. See [`apps/extension/README.md`](apps/extension/README.md) for browser support and installation limits.
 
-Logs under `.runtime/nightwatch/commander/<shiftId>/events/` record timestamped handoffs and transitions (`discovered`, `queued`, `running`, `locally-verified`, `awaiting-gate`, `gate-passed`, `gate-failed`, `declined`, `blocked`, `needs-review`). The original repair records and task locks remain separate and untouched by queue bookkeeping. Only one Commander per live runtime can own the queue. The durable worker fence survives a controller crash so a potentially orphaned worker cannot overlap a new Commander worker. Resume reads a verified terminal receipt if present; otherwise it uses the existing native task resume if the recorded checkpoint and receipts permit it. Ambiguous interruptions are blocked, not re-run. An uncertain worker can fence future shifts until human reconciliation: preserve the ledger, confirm the original process and descendants have stopped, and review the task before retiring the incident. There is no automatic fence reset. Do not run manual repairs concurrently with Commander.
+## Verified Test Snapshot & Author
 
-The shift uses its original deadline after restart; it does not extend the window or start new repair work after it. Network and subprocess deadlines are bounded. Final cleanup/reporting can finish after the dispatch deadline. If Git `HEAD` changes, the controller stops dispatching. Keep the same checkout and clock when resuming. A missing or failed receipt never becomes a successful repair.
+Final verification on 23 December 2026:
 
-### Publication and quality evidence
+| Package | Final passing tests |
+| --- | --- |
+| Root analyzer and NightWatch | `npm test` — 143 passed, 0 failed |
+| Chromium extension | `npm --prefix apps/extension test` — 15 passed, 0 failed |
+| Web app | `npm --prefix apps/web test` — 23 passed, 0 failed |
+| API | `npm --prefix apps/api test` — 19 passed, 0 failed |
 
-Default operation is local-only. `--publish` opts in to a separate trusted process; neither model nor worker can call it. It requires `gh` on `PATH`, an active GitHub.com login usable without prompts, and write permission for repository contents and pull requests in `OM2412/InternProof`. Configure authentication outside NightWatch. The live repair itself separately needs the configured Omega/Gemini backend and Tirion Build provider described above. Publication also requires a complete authenticated Scout observation in the current cycle. Missing or expired GitHub authentication blocks new repair dispatch in a publication-enabled shift and blocks publication, without discarding verified local work or falling back to anonymous reads.
+All listed typechecks, builds, extension verification, and website ZIP verification also passed in the same final run.
 
-The Publisher checks the run, base, approved files and verified SHA-256, and applies the patch in an isolated checkout. `--base-branch` must actually point to the pinned revision at publication time. Only a new `nightwatch/candidate/…` ref and a draft PR may be created, using fixed GitHub CLI calls. It never overwrites a branch, force-pushes, merges, or edits PR #8. It records an intent before remote mutation and checks the existing branch and PR by exact identity on restart. When a write cannot be confirmed it preserves the intent instead of blindly creating another PR. Repository rules may reject publication; this is reported, never bypassed.
+The SonarQube project key is `OM2412_InternProof`. [`sonar-project.properties`](sonar-project.properties) scopes Sonar sources to `src` and tests to `test`, with coverage imported from `coverage/lcov.info`; the separate `apps/*` packages are not represented in that root coverage report.
 
-The Guardian requires the exact candidate head on an open same-repository PR, a trusted CI workflow revision, successful typecheck/tests/build and Sonar scan-and-wait steps for that run, a matching PR-scoped green gate, and unchanged head and CI evidence on recheck. The public Sonar status endpoint alone cannot identify a commit; the trusted exact-head CI scan-and-wait is the correlation. Missing, stale, failed, foreign or inconsistent evidence cannot promote a candidate. A changed workflow must be reviewed before updating the trusted CI contract. Unsupported and inconclusive Sonar findings go to human review; there is no autonomous Sonar-to-Tirion rerouting. Human review remains mandatory even after a gate passes.
-
-### Morning report
-
-`--status` shows the durable history for the chosen shift. A finished shift writes `morning-report.json` and `morning-report.md` alongside its events. Reports distinguish idle waiting, successful and incomplete polls, dispatch attempts, recovered receipts, API failures and gate evidence. They include observed patch digests, run IDs, PR/CI links and timestamps. Elapsed live time is measured from original shift start to finish (including downtime if resumed); simulated time is separate. The controller counts local model/worker invocation starts, not provider-internal calls. Provider totals and cost are labelled unavailable. No report is published externally.
-
-Arbitrary GitHub issue intake, private discovery and unattended reconciliation of uncertain effects remain unsupported.
-
-## Section 08A: Authenticated monitoring and shift preflight
-
-Live Scout and Commander use the saved active `github.com` login for `OM2412`, verified through `GET /user`. Neither uses `gh auth token` nor reads or exports the saved credential. A local, non-interactive `gh api --hostname github.com --method GET --include` subprocess handles fixed paths and bounded query parameters for `OM2412/InternProof`. The subprocess receives a minimal environment with no token, proxy, or debug overrides; it uses the normal GitHub CLI config location. No generic authenticated tool is registered with Omega or Tirion. Only normalized observations and status codes enter reports. GitHub authentication is never sent to SonarQube: Sonar uses separate anonymous HTTPS GETs with credentials omitted and redirects refused. `--offline` bypasses both transports, CLI authentication and paid providers.
-
-GitHub and Sonar monitoring requests default to 20 seconds and are capped at 20 seconds. Smaller explicit timeouts still apply, and requests are clipped to the time remaining before the original shift deadline or the preflight deadline. GitHub CLI output is bounded, its parsed body is capped at 256 KiB, and malformed/oversized output is rejected. Sonar keeps its streamed 256 KiB cap and five-page limit; the Guardian requires complete GitHub lists within its fixed 20-row limit. NightWatch never follows provider-supplied URLs or pagination links and rejects 3xx responses it sees. **`gh api` has no no-redirect switch:** GitHub CLI can follow a redirect internally before returning its final response. The application allowlist constrains initial requests, not CLI-internal hops or behavior. The subprocess trusts the installed CLI, host credential store and CLI settings, including any local refresh configuration; use a trusted installation and leave CLI refresh logging disabled.
-
-Scout and the Guardian share a 3,600-command monitoring budget per shift. A reservation is recorded before each CLI request, so a crash or uncertain command cannot reset the budget. HTTP 429, recognized 403 throttling, and a reported primary quota of 50 or lower pause GitHub probes. The cooldown respects reported reset/retry times when applicable and is saved without credential data. Commander backs off polling on failures, never waits past the original shift deadline, and can continue independent Sonar discovery after the repair budget is exhausted or GitHub is unavailable. Reports distinguish `authenticated`, `anonymous` (direct public library reads), `unavailable`, and `simulated` observations. A missing CLI, wrong account, or expired login is a failure, not an anonymous fallback. Re-authenticate outside NightWatch and let a later poll recheck. The quota is a local guard: it cannot reserve GitHub's shared account quota or account for other clients or unpublished secondary limits. Publication has its own existing trusted CLI checks and does not share the monitoring-command count.
-
-Before starting a live shift, from the clean committed checkout of the target revision, run:
-
-```powershell
-npm run nightwatch:shift-preflight -- --base-branch feat/omega-repair-engine
-```
-
-The preflight has a total window of 300 seconds. The command returns a JSON `ready` or `blocked` result with individual checks; exit codes are `0` ready, `1` blocked, and `2` invalid arguments. It verifies the CLI login and repository access, compares committed local `HEAD` to the live GitHub branch tip without fetching, runs live curated issue and public Sonar main discovery, inspects observed quota, and checks Node 24, Omega CLI/Core 1.5.0, and Tirion `--version` via the existing worker supervisor. This is a read-only check: no shift or repair store, paid inference, repair, remote mutations, or merges. It does not test model credentials by calling providers or prove write permissions by attempting publication. The Sonar discovery check tests availability, not whether the main gate is green.
-
-If PR #7 is open, the preflight exercises the existing Guardian with its observed head and its latest associated CI run's historical base SHA, independently pinning the PR's current base as well. Missing or failing exact-head evidence blocks the preflight; a confirmed closed PR is skipped. A passing historical exercise is evidence only for that PR and head. It does not attest to final `main`, the selected base branch, or a future candidate. Human review remains required, and nothing is merged automatically.
-
-## Section 08B: Evidence-grounded Strategist and mandatory preflight
-
-Before live triage, NightWatch reads `src/analyze-opportunity.ts` from the pinned Git commit, not from the working tree or a worker checkout. A restricted local Node probe runs the selected task's registered synthetic reproductions, acceptance variants, and controls. The tool-free Strategist receives the trusted objective, exact expected and observed classifications and UTF-16 evidence spans (or `null`), and mismatch flags. It receives no analyzer source, explanation text, remote issue content, or credentials. A failed or malformed probe blocks triage before inference. The independent verifier still checks a candidate against the unchanged acceptance criteria.
-
-A false positive is a valid repair target even when the text contains no applicant payment obligation, as with an employer-paid fee misclassified as a demand. Gemini can still decline unsafe, ambiguous, or already-correct tasks. The response remains strictly `{"decision":"repair"}` or `{"decision":"decline"}`; NightWatch does not retry to get a different decision.
-
-For every new publication-enabled live shift, Commander reruns the read-only **shift** preflight internally. An earlier standalone result or a PowerShell command sequence cannot bypass it. A blocked or unavailable check prints a sanitized JSON refusal and exits nonzero before creating a shift or starting repair or publication; where available it names the failed checks. Commander also rejects a source revision that changed between the check and shift creation. The check does not call a model or launch a repair worker (`tirion --version` only), and readiness remains a point-in-time observation, not proof of model or write access. Offline simulation, local-only shifts, read-only status, and recovery do not run this new-start gate. Resume retains its original deadline and existing reconciliation rules.
-
-The product packages are intentionally separate from the root NightWatch package. There is no hosted deployment, managed database, OIDC tenant, extension store listing, or autonomous production repair service in this repository. Use the package READMEs and [`docs/deployment.md`](docs/deployment.md) to distinguish local verification from production infrastructure that still needs to be provisioned.
-
-Tirion implemented the analyzer, product packages, and NightWatch repair engine. ChatGPT assisted with planning and CI, coverage, SonarQube configuration, and production-readiness documentation.
-
-License: MIT.
-
+**Om Singh Jadon** — InternProof, WeMakeDevs NightShift 2026.

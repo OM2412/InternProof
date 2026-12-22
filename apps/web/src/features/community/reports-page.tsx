@@ -5,7 +5,7 @@ import type { ReportClient } from '../../../../contracts/v1/report-client.ts'
 import type { PublicCampaign } from '../../../../contracts/v1/reports.ts'
 import { Button, Field } from '../../shared/ui/controls'
 import { Alert, Card } from '../../shared/ui/feedback'
-import { WorkspaceIntro } from '../workspace/workspace-ui'
+import { OptionalAuthNote, WorkspaceIntro } from '../workspace/workspace-ui'
 import { apiOrigin } from '../../app/api-service'
 import { useOnline } from '../../app/connection'
 import { ReportForm } from './report-form'
@@ -59,6 +59,7 @@ export function ReportsPage() {
 
   return <div className="workspace-page">
     <WorkspaceIntro label="Community reporting" title="Report a recruitment concern privately">An allegation is not a company finding. Only approved, aggregate campaign activity can appear publicly. No government or official submission takes place here.</WorkspaceIntro>
+    <OptionalAuthNote>Local scanning and tracking need no account. Private community reporting is optional and uses a short-lived OIDC API access token when the service is configured.</OptionalAuthNote>
     {failure && <Alert title="Reporting status" tone="warning" announce="assertive">{failure}</Alert>}
     {apiOrigin && online && available === undefined && <p role="status">Checking intake availability…</p>}
     {(!apiOrigin || !online || available === false) && <Card className="community-stack"><h2>Reporting is unavailable</h2><p>{!online ? 'Reconnect to open private community reporting.' : 'Intake requires a configured identity provider, migrated database, and enabled reporting service. Guest tools still work.'}</p>

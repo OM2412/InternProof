@@ -3,6 +3,7 @@ import { createRoutesFromElements, Route, useLocation, useRoutes } from 'react-r
 import { HomePage } from '../features/overview/home-page'
 import { ExtensionPage } from '../features/overview/overview-stories'
 import { ReviewPage } from '../features/workspace/scanner-page'
+import { TermsPage } from '../features/complaints/terms-page'
 import { ButtonLink } from '../shared/ui/controls'
 import { PublicLayout, WorkspaceLayout } from './layouts'
 import { routes } from './routes'
@@ -59,6 +60,7 @@ export const appRoutes = createRoutesFromElements(
   <>
     <Route element={<PublicLayout />}>
       <Route path={routes.home.path} element={<HomePage />} />
+      <Route path={routes.terms.path} element={<TermsPage />} />
       <Route path={routes.extension.path} element={<ExtensionPage />} />
       <Route path={routes.mission.path} element={<MissionPage />} />
       <Route path={routes.intelligence.path} element={<IntelligencePage />} />

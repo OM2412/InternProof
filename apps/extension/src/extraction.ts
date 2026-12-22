@@ -2,11 +2,21 @@ import { maximumTextLength, redactRecruitmentText } from './privacy.ts'
 import type { ScanMode } from './protocol.ts'
 
 const excluded = [
+  'nav,header,footer,aside,[role="navigation"],[role="banner"],[role="contentinfo"],[role="complementary"]',
   'script,style,template,noscript,canvas,svg,iframe,frame,object,embed,video,audio',
   'form,input,textarea,select,option,button,label,[contenteditable],[role="textbox"],[role="combobox"]',
   '[hidden],[inert],[aria-hidden="true" i],[data-private],[data-sensitive],[data-internproof-preview]',
   'details:not([open]),dialog:not([open])',
 ].join(',')
+
+const primaryContentSelectors = [
+  '.jobs-description__content',
+  '.jobs-search__job-details',
+  '.job-details-jobs-unified-top-card__container--two-pane',
+  'main',
+  '[role="main"]',
+  'article',
+]
 
 const blockDisplays = /^(?:block|list-item|flow-root|flex|grid|table|table-row|table-cell|table-caption)(?:$|\s)/u
 const preservedWhitespace = /^(?:pre|pre-wrap|pre-line|break-spaces)$/u
@@ -37,6 +47,14 @@ function safeSelection(document: Document): Range | null {
   return selection?.rangeCount === 1 && !selection.isCollapsed ? selection.getRangeAt(0).cloneRange() : null
 }
 
+function pageContentRoot(document: Document, body: HTMLElement, view: Window): Element {
+  for (const selector of primaryContentSelectors) {
+    const candidate = document.querySelector(selector)
+    if (candidate && !candidate.matches(excluded) && !hidden(view.getComputedStyle(candidate))) return candidate
+  }
+  return body
+}
+
 export async function extractRecruitmentText(document: Document, mode: ScanMode, signal: AbortSignal): Promise<Extracted> {
   signal.throwIfAborted()
   const { body, documentElement, defaultView: view } = document
@@ -46,8 +64,9 @@ export async function extractRecruitmentText(document: Document, mode: ScanMode,
   if (body.matches(excluded) || documentElement.matches(excluded) || hidden(view.getComputedStyle(body)) ||
     hidden(view.getComputedStyle(documentElement))) return { unavailable: 'content' }
 
+  const root = mode === 'page' ? pageContentRoot(document, body, view) : body
   const layout = document.createRange()
-  const stack: WalkerEntry[] = body.firstChild ? [{ node: body.firstChild, container: { element: body, preserve: false } }] : []
+  const stack: WalkerEntry[] = root.firstChild ? [{ node: root.firstChild, container: { element: root, preserve: false } }] : []
   let text = ''
   let limited = false
   let count = 0
