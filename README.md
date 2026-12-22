@@ -1,10 +1,10 @@
-# InternProof NightWatch
+# InternProof
 
-A Night Shift hackathon project. This section analyzes the text of an internship or job opportunity for explicit applicant-paid recruitment fees. It does not verify the claims in an opportunity or judge the organization behind it.
+InternProof is a local-first student workspace and recruitment-evidence project. It includes the pure analyzer and NightWatch repair tooling, a Vite web app, an optional PostgreSQL/OIDC API, and a Chromium developer-preview extension. It does not verify employers, issue fraud verdicts, or submit complaints on a user's behalf.
 
 ## Run locally
 
-Use Node.js 24 and npm. The analyzer, local tests, build, and NightWatch dry-run need no accounts or API keys.
+Use Node.js 24 and npm. The root analyzer and NightWatch checks need no accounts or API keys. The web, API, and extension are separate packages with their own lockfiles and setup instructions.
 
 ```sh
 npm ci
@@ -14,7 +14,17 @@ npm run test:coverage
 npm run build
 ```
 
-The tests use Node's built-in test runner and synthetic examples. The build writes JavaScript and type declarations to `dist/`.
+For product packages, see [`apps/web/README.md`](apps/web/README.md), [`apps/api/README.md`](apps/api/README.md), and [`apps/extension/README.md`](apps/extension/README.md). The complete release checklist is [`docs/deployment.md`](docs/deployment.md).
+
+The tests use Node's built-in test runner and synthetic examples. The root build writes JavaScript and type declarations to `dist/`.
+
+## Product architecture
+
+- **Analyzer and NightWatch:** `src/` contains the pure rule-based analyzer and the local, human-reviewed repair/monitoring workflows. NightWatch never applies, commits, pushes, merges, or deploys a candidate automatically.
+- **Versioned contracts:** `apps/contracts/v1` owns DTO validation, privacy checks, typed clients, and idempotent sync coordination shared by the web app and extension.
+- **Web app:** `apps/web` is a React/Vite local-first frontend. Analysis and workspace records remain in the browser unless a user explicitly approves an API sync or report action.
+- **API and database:** `apps/api` is a Fastify resource server backed by PostgreSQL. OIDC access tokens, exact CORS origins, owner-qualified queries, bounded JSON requests, timeouts, and structured redacted logs protect optional private features.
+- **Extension:** `apps/extension` is a Manifest V3 Chromium developer preview using `activeTab`, `scripting`, and restricted extension storage. Scans are local and user-triggered; optional private API features are explicit and currently local-API only.
 
 ## What is implemented
 
@@ -228,9 +238,9 @@ A false positive is a valid repair target even when the text contains no applica
 
 For every new publication-enabled live shift, Commander reruns the read-only **shift** preflight internally. An earlier standalone result or a PowerShell command sequence cannot bypass it. A blocked or unavailable check prints a sanitized JSON refusal and exits nonzero before creating a shift or starting repair or publication; where available it names the failed checks. Commander also rejects a source revision that changed between the check and shift creation. The check does not call a model or launch a repair worker (`tirion --version` only), and readiness remains a point-in-time observation, not proof of model or write access. Offline simulation, local-only shifts, read-only status, and recovery do not run this new-start gate. Resume retains its original deadline and existing reconciliation rules.
 
-This project includes no website, Java backend, or browser extension.
+The product packages are intentionally separate from the root NightWatch package. There is no hosted deployment, managed database, OIDC tenant, extension store listing, or autonomous production repair service in this repository. Use the package READMEs and [`docs/deployment.md`](docs/deployment.md) to distinguish local verification from production infrastructure that still needs to be provisioned.
 
-Tirion implemented the Section 02 analyzer and tests and the Section 04 Omega-supervised repair engine. ChatGPT assisted with planning and implemented the Section 03 CI, coverage and SonarQube configuration.
+Tirion implemented the analyzer, product packages, and NightWatch repair engine. ChatGPT assisted with planning and CI, coverage, SonarQube configuration, and production-readiness documentation.
 
 License: MIT.
 

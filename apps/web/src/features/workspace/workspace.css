@@ -1,0 +1,49 @@
+.workspace-page { display: grid; align-content: start; gap: var(--s3); max-width: 900px; }
+.workspace-intro { display: grid; justify-items: start; gap: var(--s2); padding-block-end: var(--s1); }
+.workspace-intro h1 { font-size: clamp(2.5rem, 6vw, 4.75rem); letter-spacing: -.065em; }
+.workspace-intro > p:not(.eyebrow) { max-width: 54ch; color: var(--muted); }
+.workspace-page { overflow-wrap: anywhere; }
+.workspace-page :is(h2, h3, h4) { font-family: var(--font-display); line-height: 1.2; }
+.workspace-page h2 { font-size: clamp(1.3rem, 2.4vw, 1.65rem); }
+.workspace-page h3 { font-size: 1.15rem; }
+.workspace-page h4 { font-size: 1rem; }
+.workspace-stack { display: grid; align-content: start; gap: var(--s2); min-width: 0; }
+.workspace-actions, .workspace-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1); }
+.workspace-toolbar { justify-content: space-between; gap: var(--s2); }
+.workspace-actions [aria-pressed='true'] { background: var(--surface); color: var(--emerald); border-color: currentColor; }
+.workspace-notice:empty { margin-block: calc(var(--s3) / -2); }
+.workspace-page .alert .button { margin-block-start: var(--s1); }
+.workspace-page .field :is(textarea, select) { width: 100%; min-height: var(--s6); padding: var(--s1) var(--s2); border: 1px solid var(--control-border); border-radius: var(--radius); background: var(--background); color: var(--text); font: inherit; }
+.workspace-page .field textarea { resize: vertical; }
+.workspace-page .field textarea[aria-invalid='true'] { border-color: var(--danger); }
+.workspace-danger:not(:disabled) { background: var(--danger); color: var(--ink); }
+.workspace-danger:hover:not(:disabled) { background: var(--text); }
+.workspace-evidence { padding: var(--s2); border: 1px solid var(--border); border-radius: var(--radius); background: var(--background); white-space: pre-wrap; overflow-wrap: anywhere; }
+.workspace-evidence mark { background: var(--warning); color: var(--ink); }
+.workspace-dashboard, .workspace-kanban { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: var(--s2); align-items: start; }
+.workspace-records, .workspace-application-list { display: grid; gap: var(--s1); padding: 0; margin: 0; list-style: none; }
+.workspace-record { display: grid; align-content: start; gap: 4px; padding-block: var(--s1); border-block-start: 1px solid var(--border); }
+.workspace-page time { color: var(--muted); font-size: .875rem; }
+.workspace-progress { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 100px), 1fr)); gap: var(--s1); margin: 0; }
+.workspace-progress > div { padding: var(--s1); border: 1px solid var(--border); border-radius: var(--radius); }
+.workspace-progress dd { margin: 0; color: var(--emerald); font-size: 1.25rem; }
+.workspace-disclosure { border-block-start: 1px solid var(--border); }
+.workspace-disclosure summary { padding-block: var(--s1); min-height: 44px; cursor: pointer; }
+.workspace-disclosure summary > span:first-child { font-weight: 650; }
+.workspace-disclosure summary > .workspace-actions { margin-inline-start: var(--s2); font-size: .875rem; color: var(--muted); }
+.workspace-disclosure__body { padding-block: var(--s1); }
+.workspace-lane { min-width: 0; padding: var(--s2); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-low); display: grid; gap: var(--s2); }
+.workspace-lane h3 span { color: var(--muted); }
+.workspace-application { display: grid; gap: var(--s1); min-width: 0; padding: var(--s2); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-low); }
+.workspace-lane .workspace-application { background: var(--background); }
+.workspace-application__metadata { font-size: .875rem; }
+.workspace-move { display: flex; align-items: end; flex-wrap: wrap; gap: var(--s1); }
+.workspace-move .field { flex: 1 1 110px; }
+.workspace-page .workspace-move select { padding-inline: var(--s1); }
+.workspace-notes { white-space: pre-wrap; }
+.workspace-status-history { margin: 0; padding-inline-start: var(--s3); }
+.workspace-status-history time { white-space: normal; }
+@media (forced-colors: active) {
+  .workspace-evidence mark { color: HighlightText; background: Highlight; forced-color-adjust: none; }
+  .workspace-actions [aria-pressed='true'] { border-color: Highlight; }
+}

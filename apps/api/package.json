@@ -1,0 +1,27 @@
+{
+  "name": "@internproof/api",
+  "version": "0.5.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "24.x" },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env src/main.ts",
+    "start": "node --env-file-if-exists=.env dist/api/src/main.js",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --test-isolation=none checks/api.spec.mjs checks/community.spec.mjs checks/research.spec.mjs",
+    "test:postgres": "node --test --test-isolation=none checks/postgres.spec.mjs checks/community-postgres.spec.mjs checks/research-postgres.spec.mjs",
+    "build": "tsc -p tsconfig.build.json",
+    "migrate": "node --env-file-if-exists=.env src/infrastructure/migrate.ts",
+    "seed": "node --env-file-if-exists=.env src/infrastructure/seed.ts"
+  },
+  "dependencies": {
+    "fastify": "^5.8.5",
+    "jose": "^6.2.3",
+    "pg": "^8.20.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.20.0",
+    "typescript": "^5.9.3"
+  }
+}

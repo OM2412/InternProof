@@ -1,0 +1,13 @@
+{
+  "name": "@internproof/extension",
+  "version": "0.6.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "24.x" },
+  "scripts": {
+    "typecheck": "node ../web/node_modules/typescript/bin/tsc --noEmit",
+    "test": "node --test --test-isolation=none checks/extension.spec.mjs",
+    "build": "node tools/package.mjs",
+    "verify": "node tools/verify.mjs"
+  }
+}
