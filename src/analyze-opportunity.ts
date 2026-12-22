@@ -76,6 +76,11 @@ const recruitmentContext = /\b(?:internships?|jobs?|hiring|recruitment|interview
 const deniedRole = /\b(?:not\s+(?:an?\s+)?|no\s+)(?:internships?|jobs?)\b/giu;
 const courseContext = /\b(?:courses?|workshops?|enrol(?:l)?(?:ment)?)\b/iu;
 const unrelatedFeePurpose = /^\s+for\s+(?:(?:a|an|the|this|that|our)\s+)?(?:sports?|chess)\s+(?:competitions?|tournaments?)\b/iu;
+// Carry recruitment context into the next clause only after an explicit selection
+// notice tied to an employment opportunity. A generic mention of internships in
+// an event description is not enough to qualify a later payment request.
+const recruitmentSelectionContext = /\b(?:shortlisted|selected|chosen|accepted)\b[^.!?]{0,100}\b(?:for\s+(?:(?:the|a|an|our|this)\s+)?(?:internships?|jobs?|roles?|positions?)|as\s+(?:an?\s+)?(?:intern|trainee))\b|\b(?:internships?|jobs?|roles?|positions?)\b[^.!?]{0,100}\b(?:shortlisted|selected|chosen|accepted)\b/iu;
+const recruitmentPaymentPurpose = /^\s+to\s+(?:confirm\s+(?:your|the)\s+seat|receive\s+(?:an|your|the)\s+offer\s+letter)\s*$/iu;
 const amountRule = signal(money);
 
 interface Clause {
@@ -123,12 +128,20 @@ const explanations: Record<FindingKind, string> = {
 export function analyzeOpportunity(text: string): OpportunityAnalysis {
   const findings: Partial<Record<FindingKind, EvidenceSpan>> = {};
   let amount: EvidenceSpan | null = null;
+  let previousSelectionNotice = false;
 
   for (const clause of clausesOf(text)) {
+    // Keep the previous non-empty clause across CR/LF boundaries produced by CRLF.
+    if (!clause.text.trim()) continue;
+    const followsSelectionNotice = previousSelectionNotice;
     const noFees = Array.from(matchesIn(clause, noFeeRules), (match) => spanOf(clause, match));
     const stipendOffer = matchesIn(clause, stipendRules).next().value;
     const paidCourse = matchesIn(clause, courseRules).next().value;
     const recruitment = recruitmentContext.test(clause.text.replace(deniedRole, ' '));
+    const selectionText = clause.text.replace(deniedRole, ' ');
+    previousSelectionNotice = !clause.question
+      && !/\b(?:not|never|isn't|aren't|wasn't|weren't|haven't|hasn't)\b[^.!?]{0,20}\b(?:shortlisted|selected|chosen|accepted)\b/iu.test(selectionText)
+      && recruitmentSelectionContext.test(selectionText);
     const course = courseContext.test(clause.text);
     if (noFees[0]) findings['no-fee statement'] ??= noFees[0];
     if (stipendOffer) findings['stipend offer'] ??= spanOf(clause, stipendOffer);
@@ -152,7 +165,13 @@ export function analyzeOpportunity(text: string): OpportunityAnalysis {
         const recruitmentLeadIn = /^(?:to\s+(?:apply|join|register)|for\s+(?:this|the|our)\s+(?:internship|job))\b.*[,:]$/iu;
         if (!recruitmentLeadIn.test(prefix)) continue;
       }
-      if (!recruitment && (!namedFeeInText.test(evidence.text) || course)) continue;
+      if (!recruitment && (!namedFeeInText.test(evidence.text) || course)) {
+        // A bare amount is recruitment-related only when a specific selection
+        // notice immediately precedes it and its stated purpose is offer/seat
+        // confirmation. Do not inherit context from a generic event mention.
+        const purpose = clause.text.slice(match.index + match[0].length);
+        if (!followsSelectionNotice || course || !match.groups || !recruitmentPaymentPurpose.test(purpose)) continue;
+      }
       findings['payment demand'] ??= evidence;
     }
 
