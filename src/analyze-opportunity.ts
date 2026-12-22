@@ -18,8 +18,9 @@ const employer = String.raw`(?:we|the\s+${employerRole})`;
 const number = String.raw`\p{Nd}+(?:,\p{Nd}+)*(?:\.\p{Nd}+)?`;
 const money = String.raw`(?:(?:₹|\$|£|€|(?:INR|USD|Rs\.?)\s*)\s*${number}|${number}\s*(?:INR|USD|rupees|रुपये))`;
 const price = String.raw`(?:${money}|${number})`;
+const feeModifier = String.raw`(?:(?:non[ -]?)?refundable|nominal|one[ -]?time|small|initial|minimal)`;
 const namedFee = String.raw`(?:(?:registration|joining|onboarding|application|processing|placement|recruitment|interview|security|training|internship)[ -]+(?:fees?|charges?|deposits?)|(?:रजिस्ट्रेशन|पंजीकरण|जॉइनिंग|आवेदन)\s+(?:फीस|शुल्क))`;
-const fee = String.raw`(?:${namedFee}|fees?)`;
+const fee = String.raw`(?:(?:${feeModifier}\s+){0,2}${namedFee}|(?:${feeModifier}\s+){0,2}fees?)`;
 const feeAmount = String.raw`(?:\s*(?:of\s+|:\s*|–\s*|-\s*|\s+)${price})?`;
 const feeArticle = String.raw`(?:(?:a|an|the|any)\s+)?`;
 const feeRequirement = String.raw`(?:mandatory|required|compulsory)`;
@@ -76,11 +77,13 @@ const recruitmentContext = /\b(?:internships?|jobs?|hiring|recruitment|interview
 const deniedRole = /\b(?:not\s+(?:an?\s+)?|no\s+)(?:internships?|jobs?)\b/giu;
 const courseContext = /\b(?:courses?|workshops?|enrol(?:l)?(?:ment)?)\b/iu;
 const unrelatedFeePurpose = /^\s+for\s+(?:(?:a|an|the|this|that|our)\s+)?(?:sports?|chess)\s+(?:competitions?|tournaments?)\b/iu;
+const unrelatedEventContext = /\b(?:sports?|chess)\s+(?:competitions?|tournaments?)\b/iu;
 // Carry recruitment context into the next clause only after an explicit selection
 // notice tied to an employment opportunity. A generic mention of internships in
 // an event description is not enough to qualify a later payment request.
-const recruitmentSelectionContext = /\b(?:shortlisted|selected|chosen|accepted)\b[^.!?]{0,100}\b(?:for\s+(?:(?:the|a|an|our|this)\s+)?(?:internships?|jobs?|roles?|positions?)|as\s+(?:an?\s+)?(?:intern|trainee))\b|\b(?:internships?|jobs?|roles?|positions?)\b[^.!?]{0,100}\b(?:shortlisted|selected|chosen|accepted)\b/iu;
-const recruitmentPaymentPurpose = /^\s+to\s+(?:confirm\s+(?:your|the)\s+seat|receive\s+(?:an|your|the)\s+offer\s+letter)\s*$/iu;
+const recruitmentSelectionContext = /\b(?:shortlisted|selected|chosen|accepted)\b[^.!?]{0,100}\b(?:for\s+(?:(?:the|a|an|our|this)\s+)?(?:[\p{L}\p{N}/-]+\s+){0,4}(?:internships?|jobs?|roles?|positions?)|as\s+(?:an?\s+)?(?:[\p{L}\p{N}/-]+\s+){0,3}(?:intern|trainee))\b|\b(?:internships?|jobs?|roles?|positions?)\b[^.!?]{0,100}\b(?:shortlisted|selected|chosen|accepted)\b/iu;
+const recruitmentPaymentPurpose = /^\s+to\s+(?:confirm\s+(?:your|the)\s+(?:seat|position|slot|internship)|receive\s+(?:an|your|the)\s+offer\s+letter)\s*$/iu;
+const recruitmentLeadIn = /^(?:to\s+(?:apply|join|register|(?:confirm|secure|reserve|lock|complete|finalize)\s+(?:your|the|this)\s+(?:position|seat|slot|offer|internship|role|application|onboarding|joining|selection))|for\s+(?:this|the|our)\s+(?:internship|job|role|position|offer))\b.*[,:]$/iu;
 const amountRule = signal(money);
 
 interface Clause {
@@ -156,15 +159,10 @@ export function analyzeOpportunity(text: string): OpportunityAnalysis {
     for (const match of matchesIn(clause, demandRules)) {
       const evidence = spanOf(clause, match);
       if (excludedDemandSpans.some((excluded) => evidence.start < excluded.end && evidence.end > excluded.start)) continue;
-      if (unrelatedFeePurpose.test(clause.text.slice(match.index + match[0].length))) continue;
+      if (unrelatedFeePurpose.test(clause.text.slice(match.index + match[0].length)) || (!recruitment && unrelatedEventContext.test(clause.text))) continue;
       const prefix = clause.text.slice(0, match.index).trim();
       if (/\b(?:no|not|optional|waived)\s*$/iu.test(prefix)) continue;
-      if (match.groups && !match.groups.payer && !match.groups.polite && prefix) {
-        // A bare imperative may follow a recruitment lead-in, but a verb
-        // inside another party's payment statement is not an instruction.
-        const recruitmentLeadIn = /^(?:to\s+(?:apply|join|register)|for\s+(?:this|the|our)\s+(?:internship|job))\b.*[,:]$/iu;
-        if (!recruitmentLeadIn.test(prefix)) continue;
-      }
+      if (match.groups && !match.groups.payer && !match.groups.polite && prefix && !recruitmentLeadIn.test(prefix)) continue;
       if (!recruitment && (!namedFeeInText.test(evidence.text) || course)) {
         // A bare amount is recruitment-related only when a specific selection
         // notice immediately precedes it and its stated purpose is offer/seat

@@ -8,87 +8,168 @@
   <script defer src="popup.js"></script>
 </head>
 <body>
-  <main>
-    <header><img src="mark.svg" width="32" height="32" alt=""><p>InternProof / Developer preview</p></header>
-    <h1>Check the wording.</h1>
-    <p>Analyze a recruitment message locally. Text findings do not verify an employer.</p>
-    <button type="button" id="scan-selection">Scan selected text</button>
-    <details>
-      <summary>Use visible page text instead</summary>
-      <p>This reads eligible text in the top-level page, not just your selection. Forms, editable fields, hidden content and known credential patterns are excluded.</p>
-      <button type="button" class="secondary" id="scan-page">Allow and scan this page</button>
-    </details>
-    <p id="notice" role="status" aria-atomic="true"></p>
-    <details>
-      <summary>Saved findings and workspace</summary>
-      <p>Only findings you save are stored locally. Nothing syncs automatically.</p>
-      <ul id="findings" aria-label="Saved findings"></ul>
-      <details>
-        <summary>Delete saved findings</summary>
-        <p>This clears all findings saved by this extension. It does not affect the website.</p>
-        <button type="button" class="secondary" id="clear-findings">Confirm deletion</button>
-      </details>
-      <form id="workspace-form">
-        <label for="workspace-origin">Workspace site origin</label>
-        <input type="url" id="workspace-origin" required maxlength="2048" aria-describedby="origin-hint" disabled>
-        <p id="origin-hint">Use the website’s HTTPS origin or the local development address. Do not include a path.</p>
-        <button type="submit" class="secondary" id="save-origin" disabled>Save workspace address</button>
-      </form>
-    </details>
-    <details>
-      <summary>Optional private sync</summary>
-      <p>Connect only if you configured the API at <code>http://localhost:8787</code>. This popup sends nothing until you connect and approve an individual finding.</p>
-      <form id="sync-session">
-        <label for="sync-token">OIDC API access token</label>
-        <input id="sync-token" name="token" type="password" autocomplete="off" maxlength="8000" required>
-        <button type="submit" class="secondary" id="sync-connect">Connect until popup closes</button>
-      </form>
-      <div id="sync-controls" hidden>
-        <p id="sync-account"></p>
-        <button type="button" class="secondary" id="sync-disconnect">Disconnect</button>
-        <label for="sync-finding">Saved finding</label>
-        <select id="sync-finding"></select>
-        <pre id="sync-preview"></pre>
-        <label><input id="sync-consent" type="checkbox"> Send only the reviewed finding to my private account</label>
-        <button type="button" id="sync-upload">Sync reviewed copy</button>
-        <button type="button" class="secondary" id="sync-review">Review server copy</button>
-        <pre id="sync-remote" hidden></pre>
-        <button type="button" class="secondary" id="sync-rebase" hidden>Use reviewed version as upload base</button>
-      </div>
-      <p id="sync-status" role="status"></p>
-    </details>
-    <details id="report-tools">
-      <summary>Private community reporting</summary>
-      <p>Use the configured local API. Only the confirmed form is sent; no tab content, source URL, or saved evidence is attached automatically. This is not an official complaint.</p>
-      <form id="report-connect" hidden>
-        <label>OIDC API access token <input type="password" name="token" required maxlength="8000" autocomplete="off"></label>
-        <button type="submit" class="secondary">Connect until popup closes</button>
-      </form>
-      <div id="report-session" hidden>
-        <p id="report-account"></p>
-        <button id="report-disconnect" type="button" class="secondary">Disconnect</button>
-        <form id="report-draft">
-          <label>Identity type <select name="target"><option value="campaign">Campaign</option><option value="company">Company named in listing</option></select></label>
-          <label>Company or campaign name <input name="label" required maxlength="120"></label>
-          <label>Public opportunity URL (optional) <input name="url" type="url" maxlength="1500"></label>
-          <label>Report category <select name="category" id="report-category"></select></label>
-          <label>Description <textarea name="description" rows="4" required minlength="12" maxlength="1500"></textarea></label>
-          <label>Redacted evidence (optional) <textarea name="evidence" rows="3" maxlength="800"></textarea></label>
-          <button type="submit">Review before sending</button>
-        </form>
-        <div id="report-confirm" hidden>
-          <pre id="report-preview"></pre>
-          <label><input type="checkbox" id="report-consent"> I consent to sending these exact details to InternProof moderators.</label>
-          <button type="button" id="report-submit">Confirm submission</button>
-          <button type="button" id="report-edit" class="secondary">Back to edit</button>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <img src="mark.svg" width="28" height="28" alt="">
+        <div class="brand-copy">
+          <span class="brand-name">InternProof</span>
+          <span class="brand-tag">Local preview</span>
         </div>
-        <button type="button" id="report-history" class="secondary">Load private history</button>
-        <button type="button" id="report-more" class="secondary" hidden>Load more reports</button>
-        <ul id="report-list" aria-label="Private history and report statuses"></ul>
       </div>
-      <button type="button" id="report-check" class="secondary">Check reporting availability</button>
-      <p id="report-status" role="status" aria-atomic="true"></p>
-    </details>
-  </main>
+      <button type="button" class="saved-pill" id="saved-jump" aria-label="View saved findings">
+        <span class="saved-dot" aria-hidden="true"></span>
+        <span id="saved-count">0 saved</span>
+      </button>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Extension sections">
+      <button type="button" role="tab" id="tab-scan" aria-selected="true" aria-controls="panel-scan" tabindex="0">Scan</button>
+      <button type="button" role="tab" id="tab-saved" aria-selected="false" aria-controls="panel-saved" tabindex="-1">Saved</button>
+      <button type="button" role="tab" id="tab-tools" aria-selected="false" aria-controls="panel-tools" tabindex="-1">Tools</button>
+    </nav>
+
+    <main>
+      <p id="notice" class="notice" role="status" aria-atomic="true"></p>
+
+      <section id="panel-scan" class="panel" role="tabpanel" aria-labelledby="tab-scan">
+        <div class="hero">
+          <h1>Check recruitment wording locally</h1>
+          <p class="subtitle">Highlights payment demands, no-fee statements, stipends, and paid courses in the text you choose.</p>
+        </div>
+
+        <div class="card action-card">
+          <button type="button" class="btn-primary btn-full" id="scan-selection">
+            <span>Scan selected text</span>
+            <span class="btn-hint">Best for offers, emails, or chats</span>
+          </button>
+
+          <details class="disclosure">
+            <summary>Scan visible page text instead</summary>
+            <div class="disclosure-body">
+              <p class="muted">Reads visible top-level text on this tab. Forms, editable inputs, hidden elements, frames, and known credential patterns are excluded.</p>
+              <button type="button" class="secondary btn-full" id="scan-page">Allow and scan this page</button>
+            </div>
+          </details>
+        </div>
+
+        <div class="privacy-strip" aria-label="Privacy guarantee">
+          <span class="privacy-badge">On-demand</span>
+          <p>Runs locally only when you click. Never monitors browsing or sends page text automatically. Findings do not verify an employer.</p>
+        </div>
+      </section>
+
+      <section id="panel-saved" class="panel" role="tabpanel" aria-labelledby="tab-saved" hidden>
+        <div class="section-head">
+          <h2>Locally saved findings</h2>
+          <p class="muted">Stored only in this browser (up to 30). Nothing syncs automatically.</p>
+        </div>
+
+        <div id="saved-empty" class="empty-card" hidden>
+          <p class="empty-title">No saved findings yet</p>
+          <p class="muted">Run a scan on any webpage and choose “Save finding locally” to keep an excerpt here.</p>
+        </div>
+
+        <ul id="findings" class="finding-list" aria-label="Saved findings"></ul>
+
+        <details class="card disclosure">
+          <summary>Workspace address</summary>
+          <div class="disclosure-body">
+            <form id="workspace-form" class="form-stack">
+              <label for="workspace-origin">Workspace site origin</label>
+              <input type="url" id="workspace-origin" required maxlength="2048" aria-describedby="origin-hint" disabled>
+              <p id="origin-hint" class="muted">Enter only the website’s HTTPS origin or local development address without a path.</p>
+              <button type="submit" class="secondary" id="save-origin" disabled>Save workspace address</button>
+            </form>
+          </div>
+        </details>
+
+        <details class="card disclosure danger-disclosure">
+          <summary>Delete saved findings</summary>
+          <div class="disclosure-body">
+            <p class="muted">Clears all findings stored by this extension. Website and server records are unaffected.</p>
+            <button type="button" class="secondary danger-btn" id="clear-findings">Confirm deletion</button>
+          </div>
+        </details>
+      </section>
+
+      <section id="panel-tools" class="panel" role="tabpanel" aria-labelledby="tab-tools" hidden>
+        <div class="section-head">
+          <h2>Optional local API tools</h2>
+          <p class="muted">Connects only to <code>http://localhost:8787</code> when you supply a short-lived token and explicitly confirm.</p>
+        </div>
+
+        <details class="card disclosure">
+          <summary>Optional private sync</summary>
+          <div class="disclosure-body">
+            <p class="muted">Nothing uploads until you connect and approve an individual saved finding.</p>
+            <form id="sync-session" class="form-stack">
+              <label for="sync-token">OIDC API access token</label>
+              <input id="sync-token" name="token" type="password" autocomplete="off" maxlength="8000" required>
+              <button type="submit" class="secondary" id="sync-connect">Connect until popup closes</button>
+            </form>
+            <div id="sync-controls" class="form-stack" hidden>
+              <div class="inline-row">
+                <p id="sync-account" class="mono-note"></p>
+                <button type="button" class="secondary btn-sm" id="sync-disconnect">Disconnect</button>
+              </div>
+              <label for="sync-finding">Saved finding</label>
+              <select id="sync-finding"></select>
+              <pre id="sync-preview" class="code-box"></pre>
+              <label class="check-row"><input id="sync-consent" type="checkbox"><span>Send only the reviewed finding to my private account</span></label>
+              <div class="btn-row">
+                <button type="button" id="sync-upload">Sync reviewed copy</button>
+                <button type="button" class="secondary" id="sync-review">Review server copy</button>
+              </div>
+              <pre id="sync-remote" class="code-box" hidden></pre>
+              <button type="button" class="secondary" id="sync-rebase" hidden>Use reviewed version as upload base</button>
+            </div>
+            <p id="sync-status" class="status-line" role="status"></p>
+          </div>
+        </details>
+
+        <details id="report-tools" class="card disclosure">
+          <summary>Private community reporting</summary>
+          <div class="disclosure-body">
+            <p class="muted">Sends only the confirmed form below. No tab content, source URL, or saved evidence is attached automatically. Not an official complaint.</p>
+            <form id="report-connect" class="form-stack" hidden>
+              <label>OIDC API access token<input type="password" name="token" required maxlength="8000" autocomplete="off"></label>
+              <button type="submit" class="secondary">Connect until popup closes</button>
+            </form>
+            <div id="report-session" class="form-stack" hidden>
+              <div class="inline-row">
+                <p id="report-account" class="mono-note"></p>
+                <button id="report-disconnect" type="button" class="secondary btn-sm">Disconnect</button>
+              </div>
+              <form id="report-draft" class="form-stack">
+                <label>Identity type<select name="target"><option value="campaign">Campaign</option><option value="company">Company named in listing</option></select></label>
+                <label>Company or campaign name<input name="label" required maxlength="120"></label>
+                <label>Public opportunity URL (optional)<input name="url" type="url" maxlength="1500"></label>
+                <label>Report category<select name="category" id="report-category"></select></label>
+                <label>Description<textarea name="description" rows="4" required minlength="12" maxlength="1500"></textarea></label>
+                <label>Redacted evidence (optional)<textarea name="evidence" rows="3" maxlength="800"></textarea></label>
+                <button type="submit">Review before sending</button>
+              </form>
+              <div id="report-confirm" class="form-stack" hidden>
+                <pre id="report-preview" class="code-box"></pre>
+                <label class="check-row"><input type="checkbox" id="report-consent"><span>I consent to sending these exact details to InternProof moderators.</span></label>
+                <div class="btn-row">
+                  <button type="button" id="report-submit">Confirm submission</button>
+                  <button type="button" id="report-edit" class="secondary">Back to edit</button>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button type="button" id="report-history" class="secondary">Load private history</button>
+                <button type="button" id="report-more" class="secondary" hidden>Load more reports</button>
+              </div>
+              <ul id="report-list" class="report-list" aria-label="Private history and report statuses"></ul>
+            </div>
+            <button type="button" id="report-check" class="secondary">Check reporting availability</button>
+            <p id="report-status" class="status-line" role="status" aria-atomic="true"></p>
+          </div>
+        </details>
+      </section>
+    </main>
+  </div>
 </body>
 </html>

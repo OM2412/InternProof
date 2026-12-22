@@ -1,8 +1,80 @@
 import type { OpportunityAnalysis } from './analyzer-adapter.ts'
 
+export type FindingTone = 'caution' | 'positive' | 'stipend' | 'course' | 'neutral'
+
+export interface FindingMeta {
+  readonly label: string
+  readonly tone: FindingTone
+  readonly summary: string
+}
+
+export interface DisplayDetails {
+  readonly amount: string | null
+  readonly purpose: string | null
+  readonly method: string | null
+}
+
 export const findingLabels: Record<OpportunityAnalysis['kind'], string> = {
-  'payment demand': 'Payment demand', 'no-fee statement': 'No-fee statement', 'stipend offer': 'Stipend offer',
-  'paid course': 'Paid course', 'insufficient evidence': 'Insufficient evidence',
+  'payment demand': 'Payment demand',
+  'no-fee statement': 'No-fee statement',
+  'stipend offer': 'Stipend offer',
+  'paid course': 'Paid course',
+  'insufficient evidence': 'Insufficient evidence',
+}
+
+export const findingMeta: Record<OpportunityAnalysis['kind'], FindingMeta> = {
+  'payment demand': {
+    label: 'Payment demand',
+    tone: 'caution',
+    summary: 'Payment requested from applicant',
+  },
+  'no-fee statement': {
+    label: 'No-fee statement',
+    tone: 'positive',
+    summary: 'States no fee is required',
+  },
+  'stipend offer': {
+    label: 'Stipend offer',
+    tone: 'stipend',
+    summary: 'Compensation paid to intern',
+  },
+  'paid course': {
+    label: 'Paid course',
+    tone: 'course',
+    summary: 'Paid training or workshop',
+  },
+  'insufficient evidence': {
+    label: 'Insufficient evidence',
+    tone: 'neutral',
+    summary: 'No clear payment or fee rule matched',
+  },
+}
+
+const explicitMoney = /(?:(?:₹|\$|£|€|(?:INR|USD|Rs\.?)\s*)\s*\p{Nd}+(?:,\p{Nd}+)*(?:\.\p{Nd}+)?|\p{Nd}+(?:,\p{Nd}+)*(?:\.\p{Nd}+)?\s*(?:INR|USD|rupees|रुपये))/iu
+const explicitPurpose = /(?:(?:(?:non[ -]?)?refundable|nominal|one[ -]?time|small|initial|minimal)\s+){0,2}(?:(?:registration|joining|onboarding|application|processing|placement|recruitment|interview|security|training|internship)[ -]+(?:fees?|charges?|deposits?)|(?:रजिस्ट्रेशन|पंजीकरण|जॉइनिंग|आवेदन)\s+(?:फीस|शुल्क))|(?:monthly|weekly)?\s*stipend|(?:(?:optional|self-paced)\s+)?paid\s+(?:(?:online|training)\s+)?(?:courses?|workshops?)/iu
+const explicitMethods = /\b(?:UPI|Google Pay|GPay|PhonePe|Paytm|BHIM|NEFT|IMPS|RTGS|bank transfer|wire transfer|PayPal|cryptocurrency|crypto|USDT|Bitcoin|gift cards?|QR code|debit card|credit card)\b/giu
+
+/** Extract only values explicitly stated in the text; never invent missing fields. */
+export function extractDisplayDetails(source: string, analysis: OpportunityAnalysis): DisplayDetails {
+  const excerpt = analysis.evidence?.text ?? ''
+  const amount = analysis.kind === 'no-fee statement'
+    ? null
+    : (excerpt.match(explicitMoney)?.[0].trim() ?? null)
+
+  const purpose = excerpt.match(explicitPurpose)?.[0].trim() ?? null
+
+  let method: string | null = null
+  if (analysis.kind === 'payment demand' || analysis.kind === 'paid course' || analysis.kind === 'insufficient evidence') {
+    const unique = new Map<string, string>()
+    for (const match of source.matchAll(explicitMethods)) {
+      const value = match[0].trim()
+      const key = value.toLowerCase()
+      if (!unique.has(key)) unique.set(key, value)
+    }
+    if (unique.size > 0) method = Array.from(unique.values()).join(', ')
+  }
+
+  return { amount, purpose, method }
 }
 
 export function element<K extends keyof HTMLElementTagNameMap>(document: Document, tag: K, text?: string, className?: string): HTMLElementTagNameMap[K] {

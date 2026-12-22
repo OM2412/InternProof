@@ -7,7 +7,7 @@ import { extractRecruitmentText } from '../src/extraction.ts'
 import { maximumTextLength, redactRecruitmentText } from '../src/privacy.ts'
 import { parseContentRequest, parsePopupRequest, parseStartScan, senderRole, supportedPage, workspaceOrigin } from '../src/protocol.ts'
 import { createStorage, defaultWorkspaceOrigin } from '../src/storage.ts'
-import { readAnalysis, reportDraft } from '../src/view.ts'
+import { extractDisplayDetails, findingMeta, readAnalysis, reportDraft } from '../src/view.ts'
 
 const source = '🌙\r\nनमस्ते 👋🏽\nइंटर्नशिप के लिए ₹५०० रजिस्ट्रेशन फीस देनी होगी।'
 const seen = '₹५०० रजिस्ट्रेशन फीस देनी होगी'
@@ -215,4 +215,33 @@ test('source manifest keeps minimal MV3 permissions, no automatic injection, and
   assert.equal(manifest.action.default_popup, 'popup.html')
   for (const key of ['host_permissions', 'optional_host_permissions', 'optional_permissions', 'content_scripts', 'externally_connectable', 'web_accessible_resources']) assert.ok(!(key in manifest))
   assert.equal(manifest.content_security_policy.extension_pages.split('; ').find((entry) => entry.startsWith('connect-src')), 'connect-src http://localhost:8787')
+})
+
+test('display detail extraction surfaces only explicitly stated amount, purpose, and method', () => {
+  const sample =
+    'Congratulations! You have been selected for a Software Developer Internship. ' +
+    'To confirm your position, pay a refundable registration fee of ₹2,500. ' +
+    'Send the payment through UPI before the deadline.'
+  const analysis = analyzeExtractedText(sample)
+  assert.equal(analysis.kind, 'payment demand')
+  assert.deepEqual(extractDisplayDetails(sample, analysis), {
+    amount: '₹2,500',
+    purpose: 'refundable registration fee',
+    method: 'UPI',
+  })
+  assert.equal(findingMeta[analysis.kind].tone, 'caution')
+
+  const noFee = 'No registration fee is required.'
+  assert.deepEqual(extractDisplayDetails(noFee, analyzeExtractedText(noFee)), {
+    amount: null,
+    purpose: 'registration fee',
+    method: null,
+  })
+
+  const vague = 'Details to follow soon.'
+  assert.deepEqual(extractDisplayDetails(vague, analyzeExtractedText(vague)), {
+    amount: null,
+    purpose: null,
+    method: null,
+  })
 })
