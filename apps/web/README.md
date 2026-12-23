@@ -2,6 +2,10 @@
 
 A React, TypeScript, and Vite frontend with a public editorial landing page, a local-first student workspace, and an opt-in integration with the sibling API. Guest tools require no account, backend, or API keys. Use Node.js 24.x (the same major as the root project) and npm.
 
+## AI-Assisted Engineering
+
+Tirion, powered by GPT-6.2-Sol, was the primary coding agent; Omega, connected to Gemini 2.5 Flash, orchestrated agent workflows. The maintainer directed and reviewed the work. GitHub Copilot assisted with selected frontend and documentation updates where applicable.
+
 ## Product Demo
 
 [![Watch the InternProof demo](https://img.youtube.com/vi/KnOECHaa228/hqdefault.jpg)](https://youtu.be/KnOECHaa228)

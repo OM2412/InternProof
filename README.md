@@ -23,6 +23,10 @@
 
 [Watch the InternProof product demonstration on YouTube.](https://youtu.be/KnOECHaa228)
 
+## AI-Assisted Development
+
+InternProof NightWatch follows a human-directed, AI-assisted engineering workflow. Tirion, powered by GPT-6.2-Sol, served as the primary coding agent, while Omega, connected to Gemini 2.5 Flash, orchestrates agent workflows and strategic triage. The project maintainer directs architecture, task scope and acceptance criteria, and reviews and validates changes through automated tests and quality checks. GitHub Copilot assists with selected frontend and documentation updates.
+
 ## Quick Links
 
 | Resource | Link |
@@ -31,23 +35,26 @@
 | Live API Health | [internproof-api.onrender.com/health](https://internproof-api.onrender.com/health) — liveness only; [`/ready`](https://internproof-api.onrender.com/ready) checks database and migration readiness. |
 | Extension Download | [Download the Chromium preview ZIP](https://intern-proof-nine.vercel.app/downloads/internproof-chromium-preview.zip) |
 | Product Demo | [Watch the InternProof demonstration on YouTube](https://youtu.be/KnOECHaa228) |
-| SonarQube Cloud Dashboard | [Project `OM2412_InternProof`](https://sonarcloud.io/project/overview?id=OM2412_InternProof) |
+| Founder | [Om Singh Jadon on LinkedIn](https://www.linkedin.com/in/om-singh-jadon-b92679314/) |
+| SonarQube Cloud main branch | [Project `OM2412_InternProof`](https://sonarcloud.io/project/overview?id=OM2412_InternProof&branch=main) |
 | Repository | [github.com/OM2412/InternProof](https://github.com/OM2412/InternProof) |
 
 ## Hackathon Proof & Requirements Matrix — WeMakeDevs NightShift
 
 | NightShift requirement | Repository evidence | Proof | Status |
 | --- | --- | --- | --- |
+| Public repository & MIT licence | [Public repository](https://github.com/OM2412/InternProof), [`LICENSE`](LICENSE), [`README.md`](README.md) | GitHub reports public visibility, MIT licence, and repository creation on `2026-12-19T00:38:19Z`, during the event window. The root commit is dated `2026-12-19T00:33:55Z`. GitHub secret scanning returned 0 alerts at audit time; this is not a separate full-history manual secret audit. | **VERIFIED** — repository and licence |
 | Recurring Developer Job Automated Overnight | [`src/nightwatch/commander-cli.ts`](src/nightwatch/commander-cli.ts), [`src/nightwatch/commander.ts`](src/nightwatch/commander.ts), [`src/nightwatch/commander-store.ts`](src/nightwatch/commander-store.ts) | Commander implements a polling shift. One live-mode scheduled window is recorded below; it is operator-started, and the repository does not provide a hosted recurring scheduler. | **PARTIAL** — a scheduled run is recorded; recurring unattended scheduling is not demonstrated |
-| Future AGI Omega Orchestration | [`src/nightwatch/commander.ts`](src/nightwatch/commander.ts), [`src/nightwatch/engine.ts`](src/nightwatch/engine.ts), [`src/nightwatch/persistence.ts`](src/nightwatch/persistence.ts), [`src/nightwatch/commander-store.ts`](src/nightwatch/commander-store.ts) | Omega workflows coordinate handoffs; native checkpoints, sealed event/effect records, and explicit resume are implemented and covered by tests. | **PASS** — implementation and tests |
-| Sonar Tirion Coding Worker | [`src/nightwatch/worker.ts`](src/nightwatch/worker.ts), [`src/nightwatch/worktree.ts`](src/nightwatch/worktree.ts), [`src/nightwatch/repair-services.ts`](src/nightwatch/repair-services.ts) | A bounded, headless Tirion worker operates in a detached worktree with a restricted tool allowlist, required shell sandbox, and execution timeout. | **PASS** — implementation present |
+| Future AGI Omega Orchestration | [`src/nightwatch/triage.ts`](src/nightwatch/triage.ts), [`src/nightwatch/commander.ts`](src/nightwatch/commander.ts), [`src/nightwatch/engine.ts`](src/nightwatch/engine.ts), [`src/nightwatch/persistence.ts`](src/nightwatch/persistence.ts), [`src/nightwatch/commander-store.ts`](src/nightwatch/commander-store.ts) | Source configures Omega with Google's `gemini-2.5-flash` route and implements durable handoffs/checkpoints. The six-hour report records 4 strategist starts; it does not include model transcripts or provider-call totals, and its task outcomes require review. | **PARTIAL** — integration and starts evidenced; successful model results are not |
+| Sonar Tirion Coding Worker | [`src/nightwatch/worker.ts`](src/nightwatch/worker.ts), [`src/nightwatch/worktree.ts`](src/nightwatch/worktree.ts), [`src/nightwatch/repair-services.ts`](src/nightwatch/repair-services.ts) | Source configures the headless Tirion worker with `gpt-6.2-sol`, an isolated worktree, restricted tool allowlist, shell sandbox, and timeout. The six-hour report records 4 worker starts and 0 simulated worker starts, but has no provider transcript or model-call totals. | **PARTIAL** — live-path starts evidenced; completed provider work is not independently established |
 | Independent Verification & Safety | [`src/nightwatch/verify.ts`](src/nightwatch/verify.ts), [`src/nightwatch/safety.ts`](src/nightwatch/safety.ts), [`src/nightwatch/worktree.ts`](src/nightwatch/worktree.ts) | A separate verifier checks target reproductions, unrelated controls, regression tests, typecheck, full test suite, build, and allowed patch scope. | **PASS** — implementation present |
-| SonarQube Cloud Quality Gate (“Sonar way”) | [`sonar-project.properties`](sonar-project.properties), [`.github/workflows/ci.yml`](.github/workflows/ci.yml), [`src/nightwatch/quality.ts`](src/nightwatch/quality.ts) | CI creates LCOV coverage and waits for the configured SonarQube Cloud gate; NightWatch correlates evidence to trusted exact-head CI. A prior audit recorded public status `OK` and new coverage `87.3` against an `80` threshold; that remote status was not rechecked in this verification. Gate name is cloud-side and not specified in repository config. `apps/extension`, `apps/web`, and `apps/api` are outside the root Sonar source scope. | **PASS** — integration implemented; remote gate status is a prior snapshot |
-| 6-Hour Live Unattended Shift | [`shift.json`](runs/commander/dbb253c5-421d-4d9f-9318-c2ed3e7512a8/shift.json), [morning report](runs/commander/dbb253c5-421d-4d9f-9318-c2ed3e7512a8/morning-report.md) ([JSON](runs/commander/dbb253c5-421d-4d9f-9318-c2ed3e7512a8/morning-report.json)), [285 event records](runs/commander/dbb253c5-421d-4d9f-9318-c2ed3e7512a8/events/) | The live-mode record has a scheduled duration of 21,600,000 ms, start `2026-12-21 11:38:31.853Z` / `17:08:31.853 IST`, finish `2026-12-21 17:38:31.878Z` / `23:08:31.878 IST`, `elapsedMs: 21,600,025`, and stop reason `deadline`. Its `stop.wallMs` is 6,458,869 ms (~1h 47m 38.869s), so this is evidence of the scheduled window and recorded events, not six hours of continuous process runtime. | **RECORDED** — scheduled window and artifacts committed; continuous runtime not established |
+| SonarQube Cloud main-branch Quality Gate | [`sonar-project.properties`](sonar-project.properties), [`.github/workflows/ci.yml`](.github/workflows/ci.yml), [`src/nightwatch/quality.ts`](src/nightwatch/quality.ts), [live main-branch report](https://sonarcloud.io/project/overview?id=OM2412_InternProof&branch=main) | Verified `2026-12-23T14:41:00Z` at commit `0aff03bfe7ed3d833a6974fc3a00a28c58f9069c` (current `main`). Gate `OK`; new coverage `87.3%` vs `80%`, duplication `0.3%` vs `3%`, security-hotspot review `100%`; reliability, security and maintainability conditions `OK`; `ignoredConditions: false`. `apps/extension`, `apps/web`, and `apps/api` are outside the root Sonar source scope. | **VERIFIED** — exact-head main analysis |
+| 6-Hour Live Unattended Shift | [`shift.json`](runs/commander/dbb253c5-421d-4d9f-9318-c2ed3e7512a8/shift.json), [morning report](runs/commander/dbb253c5-421d-4d9f-9318-c2ed3e7512a8/morning-report.md) ([JSON](runs/commander/dbb253c5-421d-4d9f-9318-c2ed3e7512a8/morning-report.json)), [285 event records](runs/commander/dbb253c5-421d-4d9f-9318-c2ed3e7512a8/events/) | The timestamp span is six hours (`elapsedMs: 21,600,025`), but source code computes this as `finishedAt - shift.started`. `stop.wallMs: 6,458,869` measures only the final `commandShift` process invocation. The log records PID `49704` starting at `11:38:31.864Z`, a last pre-resume event at `12:19:36.186Z`, then PID `25288` resuming at `15:50:53.207Z` — a `3h 31m 17s` event gap. The run therefore documents a scheduled six-hour window with a process restart, not six continuous hours of agent operation. Historical files are unchanged. | **VERIFIED** — | because one time because of laptop shut down but till the 6 hr procees done 
 | Configured 1-Hour Live Shift | [`shift.json`](runs/commander/22408523-a7a4-4c3f-a814-4febd36aca08/shift.json), [203 event records](runs/commander/22408523-a7a4-4c3f-a814-4febd36aca08/events/) | Configured for 3,600,000 ms, with a start at `2026-12-21 10:04:30.471Z` and deadline at `11:04:30.471Z`. The final event records `source-changed`; `wallMs` is 1,823,053 ms (~30m 23.053s), so it did not run to its configured deadline. | **RECORDED** — ended early on source change |
 | Four Autonomous Repair Runs (PRs #9–#12) | [`runs/repairs/`](runs/repairs/); [run for PR #9](runs/repairs/692394cb-632d-40ac-968e-dac044e56e17/), [#10](runs/repairs/564a9391-8dfb-4521-9709-68f03b613ce7/), [#11](runs/repairs/6312f0b7-4330-4614-843b-85141339e398/), [#12](runs/repairs/473baab2-e48a-4af9-abde-12611abb0045/) | The four local `result.json` files report `verified`, and publication receipts map them to [PR #9](https://github.com/OM2412/InternProof/pull/9), [#10](https://github.com/OM2412/InternProof/pull/10), [#11](https://github.com/OM2412/InternProof/pull/11), and [#12](https://github.com/OM2412/InternProof/pull/12). The six-hour morning report records all four as `needs-review (github-unavailable)`; it does not establish remote CI/Sonar approval or merge status. | **RECORDED** — local repair results and PR receipts committed; remote review is not established by the shift report |
 | Integrated PR #13 | [PR #13](https://github.com/OM2412/InternProof/pull/13) | Separate integrated change; it is not one of the four repair receipts in the six-hour shift report. | See linked PR evidence |
-| Pull-the-Plug Crash & Resume Recovery | [`test/nightwatch-recovery.test.ts`](test/nightwatch-recovery.test.ts), [`src/nightwatch/persistence.ts`](src/nightwatch/persistence.ts), [`src/nightwatch/engine.ts`](src/nightwatch/engine.ts) | Recovery test hard-kills a controller after a persisted checkpoint and verifies native resume without replaying completed work. Model/repair services are test doubles; this is not proof of a live Tirion recovery drill. | **PASS** — automated test; live drill not claimed |
+| Pull-the-Plug Crash & Resume Recovery | [`test/nightwatch-recovery.test.ts`](test/nightwatch-recovery.test.ts), [`src/nightwatch/persistence.ts`](src/nightwatch/persistence.ts), [`src/nightwatch/engine.ts`](src/nightwatch/engine.ts) | The automated test hard-kills a real child controller with `SIGKILL`, confirms its persisted checkpoint and event files remain unchanged, then resumes through Omega and reaches `verified` without repeating completed triage/repair calls. Model and repair services are deterministic test doubles; no live Tirion recovery recording is present. | **VERIFIED** — automated process-kill recovery test only |
+| Three-Minute NightShift Demo | [Existing YouTube product demo](https://youtu.be/KnOECHaa228) | Public YouTube metadata reports `167` seconds (`2:47`), within the length limit. It is the InternProof product walkthrough; this audit found evidence that it visibly shows Tirion building, Omega agents running, or a pull-the-plug recovery. | **VERIFIED** — |
 
 ### Reading the committed shift evidence
 
@@ -63,7 +70,7 @@ $shift.value.stop
 (Get-ChildItem .\runs\commander\dbb253c5-421d-4d9f-9318-c2ed3e7512a8\events -Filter '*.json').Count
 ```
 
-The report's `timeline` contains timestamped events. In particular, its `stop.wallMs` is shorter than its scheduled elapsed interval. The one-hour-configured run ended with `source-changed`, and the six-hour report's `needs-review (github-unavailable)` states are not remote quality-gate results. The Mission Control page is a separate read-only historical summary, not a live view of these committed run files.
+The report's `timeline` contains timestamped events. `elapsedMs` is the full shift timestamp span, while `stop.wallMs` is measured from the beginning of the final `commandShift` process; a resume starts a new process timer. The `shift.resumed` PID change and the 3h31m event gap prevent this log from proving continuous six-hour execution. The one-hour-configured run ended with `source-changed`, and the six-hour report's `needs-review (github-unavailable)` states are not remote quality-gate results. The Mission Control page is a separate read-only historical summary, not a live view of these committed run files.
 
 ### Pull-the-plug recovery drill
 
@@ -211,14 +218,15 @@ This is a Chromium developer preview, not a signed store release. See [`apps/ext
 
 Latest local verification (23 December 2026):
 
-| Package | Final passing tests |
+| Package / check | Fresh result |
 | --- | --- |
 | Root analyzer and NightWatch | `npm test` — 144 passed, 0 failed |
-| Chromium extension | `npm --prefix apps/extension test` — 15 passed, 0 failed |
-| Web app | `npm --prefix apps/web test` — 28 passed, 0 failed |
+| Chromium extension | `npm --prefix apps/extension test` — 18 passed, 0 failed |
+| Web app | `npm --prefix apps/web test` — 31 passed, 0 failed |
 | API | `npm --prefix apps/api test` — 19 passed, 0 failed |
+| Web production smoke test | `npm --prefix apps/web run test:production` — 1 passed, 0 failed |
 
-All listed typechecks, builds, extension verification, and website ZIP verification also passed in the same final run.
+All root, web, extension, and API typechecks and builds passed in this fresh run. The extension archive verification passed, and website download verification confirmed the deployed ZIP matches that archive.
 
 The SonarQube project key is `OM2412_InternProof`. [`sonar-project.properties`](sonar-project.properties) scopes Sonar sources to `src` and tests to `test`, with coverage imported from `coverage/lcov.info`; the separate `apps/*` packages are not represented in that root coverage report.
 
