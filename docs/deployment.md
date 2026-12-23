@@ -87,6 +87,8 @@ npm --prefix apps/web run build
 
 This is a public build-time URL, not a password or client secret. Verify that the built origin is the intended API before publishing. The API must separately allow that exact origin in `CORS_ORIGINS`.
 
+For Vercel, configure `apps/web` as the project root, use `npm run build`, and publish `dist`. The adjacent `apps/web/vercel.json` sends client-side routes to `/index.html` while excluding the app’s public assets, extension download, manifest, and service worker from the SPA rewrite.
+
 Configure the static host to:
 
 - serve real files before applying SPA fallback to `/index.html`;

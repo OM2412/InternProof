@@ -49,9 +49,6 @@ function createSignalChart(document: Document, signals: ReturnType<typeof calcul
   svg.setAttribute('role', 'img')
   svg.setAttribute('aria-label', 'Text-based signals, not probabilities or an employer verification')
   svg.setAttribute('class', 'signal-chart')
-  const title = svgElement(document, 'title')
-  title.textContent = 'Opportunity wording signals'
-  svg.append(title)
 
   signals.forEach((signal, index) => {
     const y = 12 + index * 38
@@ -175,9 +172,23 @@ export function createOverlay(document: Document, dismiss: () => void) {
   root.adoptedStyleSheets = [sheet]
 
   const backdrop = element(document, 'div', undefined, 'scan-backdrop')
-  backdrop.setAttribute('aria-hidden', 'true')
   backdrop.hidden = true
   backdrop.append(element(document, 'div', undefined, 'scan-beam'))
+
+  const targetFrame = element(document, 'div', undefined, 'scan-target-frame')
+  targetFrame.setAttribute('aria-hidden', 'true')
+  targetFrame.hidden = true
+
+  const scanHud = element(document, 'section', undefined, 'scan-hud')
+  scanHud.setAttribute('aria-label', 'Local scan progress')
+  scanHud.hidden = true
+  const scanStatus = element(document, 'p', 'Locating active job listing...', 'scan-status')
+  scanStatus.setAttribute('role', 'status')
+  scanStatus.setAttribute('aria-live', 'polite')
+  const scanProgressTrack = element(document, 'div', undefined, 'scan-progress-track')
+  scanProgressTrack.setAttribute('aria-hidden', 'true')
+  scanProgressTrack.append(element(document, 'div', undefined, 'scan-progress-fill'))
+  scanHud.append(scanStatus, scanProgressTrack)
 
   const panel = element(document, 'aside', undefined, 'scan-panel')
   panel.setAttribute('aria-labelledby', 'internproof-title')
@@ -202,6 +213,96 @@ export function createOverlay(document: Document, dismiss: () => void) {
   const close = button('Dismiss', dismiss, 'secondary btn-close')
   close.setAttribute('aria-label', 'Dismiss panel')
   header.append(brandGroup, close)
+
+  function finishScanAnimation() {
+    if (window) for (const timer of scanTimers) window.clearTimeout(timer)
+    scanTimers = []
+    detachTargetListeners()
+    backdrop.classList.remove('is-scanning')
+    backdrop.hidden = true
+    scanHud.hidden = true
+    targetFrame.hidden = true
+    const fill = scanProgressTrack.firstElementChild as HTMLElement | null
+    if (fill) fill.style.width = '100%'
+    const resume = scanResolve
+    scanResolve = null
+    resume?.()
+  }
+
+  const window = document.defaultView
+  let scanTimers: number[] = []
+  let scanResolve: (() => void) | null = null
+  let scanTarget: Element | null = null
+  let targetListenersAttached = false
+
+  function attachTargetListeners() {
+    if (!window || !scanTarget || targetListenersAttached) return
+    window.addEventListener('resize', updateTargetFrame)
+    window.addEventListener('scroll', updateTargetFrame, { passive: true, capture: true })
+    targetListenersAttached = true
+  }
+
+  function detachTargetListeners() {
+    if (!window || !targetListenersAttached) return
+    window.removeEventListener('resize', updateTargetFrame)
+    window.removeEventListener('scroll', updateTargetFrame, true)
+    targetListenersAttached = false
+  }
+
+  function updateTargetFrame() {
+    if (!window || backdrop.hidden || !scanTarget?.isConnected) {
+      targetFrame.hidden = true
+      return
+    }
+    const rect = scanTarget.getBoundingClientRect()
+    const left = Math.max(0, rect.left)
+    const top = Math.max(0, rect.top)
+    const right = Math.min(window.innerWidth, rect.right)
+    const bottom = Math.min(window.innerHeight, rect.bottom)
+    if (right <= left || bottom <= top) {
+      targetFrame.hidden = true
+      return
+    }
+    targetFrame.style.left = `${left}px`
+    targetFrame.style.top = `${top}px`
+    targetFrame.style.width = `${right - left}px`
+    targetFrame.style.height = `${bottom - top}px`
+    targetFrame.hidden = false
+  }
+
+  function setScanTarget(target: Element | null) {
+    scanTarget = target
+    if (target && !backdrop.hidden) attachTargetListeners()
+    else detachTargetListeners()
+    updateTargetFrame()
+  }
+
+  function startScanAnimation(): Promise<void> {
+    const testMode = (globalThis as typeof globalThis & { __internProofTestMode?: boolean }).__internProofTestMode === true
+    const view = window
+    if (testMode || !view || view.matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve()
+    finishScanAnimation()
+    const fill = scanProgressTrack.firstElementChild as HTMLElement | null
+    if (fill) fill.style.width = ''
+    backdrop.hidden = false
+    backdrop.classList.add('is-scanning')
+    scanHud.hidden = false
+    scanStatus.textContent = 'Locating active job listing...'
+    updateTargetFrame()
+    attachTargetListeners()
+    const statuses: ReadonlyArray<readonly [number, string]> = [
+      [1300, 'Filtering sidebars, ads & promos...'],
+      [2600, 'Analyzing payment & wording signals locally...'],
+      [3900, 'Verifying UTF-16 evidence spans...'],
+    ]
+    return new Promise((resolve) => {
+      scanResolve = resolve
+      for (const [delay, status] of statuses) scanTimers.push(view.setTimeout(() => { scanStatus.textContent = status }, delay))
+      scanTimers.push(view.setTimeout(finishScanAnimation, 5000))
+    })
+  }
+
+  scanHud.append(button('Skip', finishScanAnimation, 'secondary scan-skip'))
 
   const scroll = element(document, 'div', undefined, 'panel-scroll')
   const timeline = element(document, 'ol', undefined, 'stages')
@@ -265,7 +366,7 @@ export function createOverlay(document: Document, dismiss: () => void) {
 
   scroll.append(timeline, notice, tabList, ...tabPanels.map(({ panel }) => panel))
   panel.append(header, scroll)
-  root.append(backdrop, panel)
+  root.append(backdrop, targetFrame, scanHud, panel)
   root.addEventListener('keydown', (event) => {
     if ((event as KeyboardEvent).key === 'Escape') {
       event.stopPropagation()
@@ -277,7 +378,6 @@ export function createOverlay(document: Document, dismiss: () => void) {
   function progress(stage: Stage, text: string) {
     const current = steps.findIndex(({ id }) => id === stage)
     timeline.dataset.complete = String(stage === 'completion')
-    backdrop.hidden = stage !== 'extraction' && stage !== 'analysis'
     steps.forEach(({ step }, index) => {
       step.classList.toggle('done', index < current || stage === 'completion')
       if (index === current) step.setAttribute('aria-current', 'step')
@@ -287,7 +387,7 @@ export function createOverlay(document: Document, dismiss: () => void) {
   }
 
   function message(heading: string, text: string) {
-    backdrop.hidden = true
+    finishScanAnimation()
     timeline.dataset.complete = 'true'
     tabList.hidden = true
     selectTab(0)
@@ -304,8 +404,8 @@ export function createOverlay(document: Document, dismiss: () => void) {
     save: () => Promise<void>
     openWorkspace: () => Promise<void>
     openReports: () => Promise<void>
-  }) {
-    backdrop.hidden = true
+  }, scopeLabel?: string) {
+    finishScanAnimation()
     tabList.hidden = false
     selectTab(0)
     const overview = tabPanels[0]!.panel
@@ -319,11 +419,9 @@ export function createOverlay(document: Document, dismiss: () => void) {
     verdictCard.dataset.tone = meta.tone
     const top = element(document, 'div', undefined, 'verdict-top')
     top.append(element(document, 'span', meta.label, 'pill'))
-    verdictCard.append(
-      top,
-      element(document, 'h3', meta.summary),
-      element(document, 'p', analysis.explanation, 'explanation'),
-    )
+    verdictCard.append(top)
+    if (scopeLabel) verdictCard.append(element(document, 'p', scopeLabel, 'scope-label'))
+    verdictCard.append(element(document, 'h3', meta.summary), element(document, 'p', analysis.explanation, 'explanation'))
 
     const insightCard = element(document, 'section', undefined, 'card')
     insightCard.append(
@@ -564,13 +662,16 @@ export function createOverlay(document: Document, dismiss: () => void) {
 
   return {
     progress,
+    startScanAnimation,
+    setScanTarget,
+    finishScanAnimation,
     announce: (text: string) => { notice.textContent = text },
     message,
     renderResult,
     cancelControl,
     focus: () => close.focus({ preventScroll: true }),
     remove: () => {
-      backdrop.hidden = true
+      finishScanAnimation()
       const focused = document.activeElement === host
       host.remove()
       if (focused && previous?.isConnected) previous.focus({ preventScroll: true })

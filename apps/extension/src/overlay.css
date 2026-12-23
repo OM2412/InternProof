@@ -24,9 +24,9 @@
   inset: 0;
   z-index: 0;
   overflow: hidden;
-  background: rgba(8, 18, 28, 0.45);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
+  background: rgba(8, 18, 28, 0.54);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
   pointer-events: auto;
 }
 
@@ -36,23 +36,91 @@
   top: 0;
   height: 2px;
   background: linear-gradient(90deg, transparent, #46e4b0 18%, #b4ffe7 50%, #46e4b0 82%, transparent);
-  box-shadow: 0 0 10px 2px rgba(70, 228, 176, 0.62), 0 0 32px 5px rgba(70, 228, 176, 0.3);
+  box-shadow: 0 0 10px 2px rgba(70, 228, 176, 0.72), 0 0 32px 5px rgba(70, 228, 176, 0.38), 0 0 72px 12px rgba(70, 228, 176, 0.16);
   opacity: 0;
-  animation: scan-sweep 2.8s ease-in-out infinite;
+}
+
+.scan-backdrop.is-scanning .scan-beam {
+  animation: scan-sweep 5s linear 1 forwards;
 }
 
 @keyframes scan-sweep {
-  0% { transform: translateY(0); opacity: 0; }
-  12% { opacity: 0.95; }
-  88% { opacity: 0.85; }
-  100% { transform: translateY(100dvh); opacity: 0; }
+  0% { transform: translateY(0); opacity: 0.95; }
+  40% { transform: translateY(100dvh); opacity: 0.9; }
+  70% { transform: translateY(0); opacity: 0.9; }
+  100% { transform: translateY(100dvh); opacity: 0.95; }
+}
+
+.scan-target-frame {
+  position: fixed;
+  z-index: 1;
+  border: 2px solid #46e4b0;
+  border-radius: 9px;
+  box-shadow: 0 0 0 1px rgba(8, 18, 28, 0.85), 0 0 22px rgba(70, 228, 176, 0.48), inset 0 0 18px rgba(70, 228, 176, 0.12);
+  pointer-events: none;
+}
+
+.scan-hud {
+  position: fixed;
+  z-index: 3;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(390px, calc(100vw - 28px));
+  padding: 15px 16px;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(70, 228, 176, 0.32);
+  border-radius: 12px;
+  background: rgba(8, 18, 28, 0.94);
+  box-shadow: 0 18px 56px rgba(0, 0, 0, 0.48), 0 0 26px rgba(70, 228, 176, 0.12);
+  color: var(--text);
+  pointer-events: auto;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.scan-status {
+  color: var(--text);
+  font: 600 13px/1.35 var(--font-body);
+}
+
+.scan-progress-track {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(148, 166, 178, 0.2);
+}
+
+.scan-progress-fill {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #1dbe8b, #b4ffe7);
+  box-shadow: 0 0 12px rgba(70, 228, 176, 0.65);
+}
+
+.scan-backdrop.is-scanning ~ .scan-hud .scan-progress-fill {
+  animation: scan-progress 5s linear 1 forwards;
+}
+
+@keyframes scan-progress {
+  to { width: 100%; }
+}
+
+button.scan-skip {
+  align-self: flex-end;
+  min-height: 30px;
+  padding: 4px 11px;
+  font-size: 11px;
 }
 
 aside.scan-panel {
   position: fixed;
   inset-block: 0;
   inset-inline-end: 0;
-  z-index: 1;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   width: min(448px, 100vw);
@@ -357,6 +425,18 @@ button.result-tab[aria-selected="true"] {
   padding-inline: 2px;
 }
 
+.scope-label {
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px 8px;
+  border: 1px solid rgba(70, 228, 176, 0.24);
+  border-radius: 7px;
+  background: rgba(70, 228, 176, 0.07);
+  color: var(--muted);
+  font: 500 10.5px/1.35 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
 .muted {
   color: var(--muted);
   font-size: 12.5px;
@@ -369,6 +449,8 @@ button.result-tab[aria-selected="true"] {
   height: auto;
   overflow: visible;
 }
+
+.signal-chart { pointer-events: none; }
 
 .chart-label {
   fill: var(--text);
@@ -574,6 +656,8 @@ details.card[open] summary::after { content: '−'; color: var(--emerald); }
     top: 50%;
     opacity: 0.75;
   }
+
+  .scan-progress-fill { animation: none !important; }
 }
 
 @media (forced-colors: active) {

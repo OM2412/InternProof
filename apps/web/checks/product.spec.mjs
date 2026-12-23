@@ -82,6 +82,31 @@ test('all published paths match actual routes; homepage links, unavailable state
   assert.match(await render(routes.complaints.path), /Complaint assistance/u)
 })
 
+test('Vercel fallback serves client routes without catching published static assets', () => {
+  const config = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'))
+  assert.equal(config.rewrites.length, 1)
+  assert.equal(config.rewrites[0].destination, '/index.html')
+  const fallback = new RegExp(`^${config.rewrites[0].source}$`)
+  for (const path of ['/workspace/reviews', '/workspace/reports', '/mission-control', '/terms', '/privacy', '/details']) {
+    assert.ok(fallback.test(path), path)
+  }
+  for (const asset of [
+    '/assets/app.js',
+    '/downloads/internproof-chromium-preview.zip',
+    '/images/hero.webp',
+    '/icons/icon-48.png',
+    '/sw.js',
+    '/index.html',
+    '/manifest.webmanifest',
+    '/app.webmanifest',
+    '/app-192.png',
+    '/app-512.png',
+    '/mark.svg',
+    '/favicon.ico',
+    '/robots.txt',
+  ]) assert.equal(fallback.test(asset), false, asset)
+})
+
 test('terms render the required limitations and the compact footer works in public and workspace layouts', async () => {
   const terms = await render(routes.terms.path)
   assert.match(terms, /Terms &amp; Conditions/u)
@@ -89,12 +114,31 @@ test('terms render the required limitations and the compact footer works in publ
   assert.match(terms, /does not file official complaints or FIRs for you/u)
   assert.match(terms, /short-lived OIDC bearer tokens/u)
   assert.match(terms, /MIT License/u)
+  for (const clause of [
+    'Scope &amp; Independent Project',
+    'Local-First Processing &amp; Browser Storage',
+    'No Employer Certification or Official Filing',
+    'Community Reports &amp; Public Intelligence',
+    'Optional API Tokens &amp; Third-Party Services',
+    'Acceptable Use &amp; Limitation of Liability',
+    'Updates &amp; Contact',
+  ]) assert.ok(terms.includes(clause), clause)
+  for (const id of ['terms-01', 'terms-02', 'terms-03', 'terms-04', 'terms-05', 'terms-06', 'terms-07']) {
+    assert.ok(terms.includes(`href="#${id}"`), id)
+    assert.ok(terms.includes(`id="${id}"`), id)
+  }
+  for (const summary of ['What stays on your device', 'What InternProof does NOT do', 'Your responsibility before filing']) assert.ok(terms.includes(summary), summary)
+  assert.ok(terms.includes(`href="${routes.reviews.path}"`))
+  assert.ok(terms.includes(`href="${routes.home.path}"`))
   for (const [label, href] of [['Privacy &amp; Limitations', routes.privacy.path], ['Terms &amp; Conditions', routes.terms.path]]) {
     assert.ok(terms.includes(`>${label}</a>`), label)
     assert.ok(terms.includes(`href="${href}"`), href)
   }
   assert.match(terms, /href="https:\/\/github\.com\/OM2412\/InternProof" target="_blank" rel="noopener noreferrer"/u)
   assert.match(terms, /Runs locally by default\. Findings describe supplied text and do not verify employers\./u)
+  const termsStyles = readFileSync(new URL('../src/features/complaints/terms.css', import.meta.url), 'utf8')
+  assert.match(termsStyles, /grid-template-columns: 240px minmax\(0, 72ch\)/u)
+  assert.match(termsStyles, /@media \(max-width: 900px\)[\s\S]*?\.terms-toc__desktop \{ display: none; \}[\s\S]*?\.terms-toc__mobile \{ display: block/u)
 
   const workspace = await render(routes.reviews.path)
   assert.match(workspace, /Local-first · No login required/u)
@@ -122,6 +166,27 @@ test('homepage has four complete destinations, a judge walkthrough, and an hones
   assert.match(home, /Save or draft report/u)
   assert.match(home, /href="\/mission-control"/u)
   assert.match(home, /Historical schedule summary, not proof of uninterrupted six-hour execution/u)
+  for (const resource of [
+    'Verification &amp; Evidence Guide',
+    'Chrome Extension Download',
+    'Founder Story &amp; Mission',
+    'Availability &amp; FAQ',
+    'Terms &amp; Conditions',
+    'Privacy &amp; Limitations',
+  ]) assert.ok(home.includes(resource), resource)
+  for (const href of ['#details-verification', '/extension', '#founder', '#details-availability', '/terms', '/workspace/privacy']) {
+    assert.ok(home.includes(`href="${href.startsWith('#') ? `/${href}` : href}"`), href)
+  }
+  const verificationStart = home.indexOf('id="methodology"')
+  const nightWatchStart = home.indexOf('04 / Engineering proof', verificationStart)
+  assert.ok(verificationStart >= 0 && nightWatchStart > verificationStart)
+  assert.doesNotMatch(home.slice(verificationStart, nightWatchStart), /<details\b/u)
+  assert.ok((home.match(/Reporting is unavailable/gu) ?? []).length <= 1)
+  const overviewStyles = readFileSync(new URL('../src/features/overview/overview.css', import.meta.url), 'utf8')
+  assert.match(overviewStyles, /\.editorial-verification \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/u)
+  assert.match(overviewStyles, /\.watch-slide__case h3 \{[^}]*overflow-wrap: normal; word-break: normal; hyphens: none;/u)
+  assert.match(overviewStyles, /\.editorial-resource-grid \{ display: grid; grid-template-columns: repeat\(auto-fit, minmax/u)
+  assert.match(overviewStyles, /\.extension-availability__title \{[^}]*font-size: clamp\(1\.75rem, 3vw, 2\.5rem\)/u)
   assert.match(await render(routes.missionControl.path), /Historical playback/u)
 })
 

@@ -3,9 +3,10 @@ import { OfflineSetup } from '../../app/offline-install'
 import { overviewSections as sections, routes } from '../../app/routes'
 import { ButtonLink } from '../../shared/ui/controls'
 import { Icon } from '../../shared/ui/icon'
+import type { IconName } from '../../shared/ui/icon'
 import { ExtensionPreview, ScanPreview } from './overview-previews'
 import { LiveWatch, LiveReporting } from './overview-community'
-import { useIntelligence } from '../community/live-intelligence'
+import { feedLabels, useIntelligence } from '../community/live-intelligence'
 import { ApplicationPreview, ComplaintPreview, ExtensionAvailability, Faq, Founder, Methodology, NightWatchProof } from './overview-stories'
 import './overview.css'
 
@@ -14,6 +15,16 @@ const index = [
   { id: sections.tracker.id, label: 'Save' },
   { id: sections.method.id, label: 'Verify' },
   { id: sections.nightwatch.id, label: 'NightWatch' },
+  { id: 'details-resources', label: 'Details & resources' },
+]
+
+const resources: { icon: IconName; tag: string; title: string; summary: string; to: string }[] = [
+  { icon: 'file', tag: 'Guide', title: 'Verification & Evidence Guide', summary: 'Check offer details and prepare a factual record.', to: '#details-verification' },
+  { icon: 'shield', tag: 'Browser tool', title: 'Chrome Extension Download', summary: 'Preview ZIP, install steps, and browser support.', to: routes.extension.path },
+  { icon: 'info', tag: 'Our mission', title: 'Founder Story & Mission', summary: 'Why Om Singh Jadon built InternProof.', to: '#founder' },
+  { icon: 'grid', tag: 'Help', title: 'Availability & FAQ', summary: 'What works offline, what is live, and answers.', to: '#details-availability' },
+  { icon: 'file', tag: 'Legal', title: 'Terms & Conditions', summary: 'Plain-English terms, limitations, and responsibilities.', to: routes.terms.path },
+  { icon: 'info', tag: 'Privacy', title: 'Privacy & Limitations', summary: 'Local data, optional services, and privacy controls.', to: routes.privacy.path },
 ]
 
 function Story({ section, number, title, children, intro, tone = 'dark' }: {
@@ -31,6 +42,66 @@ function Story({ section, number, title, children, intro, tone = 'dark' }: {
       </div>
     </section>
   )
+}
+
+function BackToOverview() {
+  return <a className="editorial-back-link" href={`${routes.home.path}#overview-title`}><Icon name="arrow" size={16} /> Back to overview</a>
+}
+
+function ResourceCard({ icon, tag, title, summary, to }: typeof resources[number]) {
+  return <ButtonLink to={to} variant="quiet" className="editorial-resource-card">
+    <span className="editorial-resource-card__icon"><Icon name={icon} size={20} /><span>{tag}</span><Icon name="diagonal" size={15} /></span>
+    <strong>{title}</strong>
+    <span className="editorial-resource-card__summary">{summary}</span>
+  </ButtonLink>
+}
+
+function ResourceDetail({ id, number, title, intro, children }: {
+  id: string; number: string; title: string; intro: string; children: ReactNode
+}) {
+  return <section className="editorial-section editorial-resource-detail" aria-labelledby={id}>
+    <div className="container">
+      <header className="editorial-intro">
+        <p className="eyebrow">{number} / Resource guide</p>
+        <h2 id={id} tabIndex={-1}>{title}</h2>
+        <p>{intro}</p>
+      </header>
+      {children}
+      <BackToOverview />
+    </div>
+  </section>
+}
+
+function DetailsHub() {
+  return <div className="editorial-resource-hub" id="details-resources" tabIndex={-1}>
+    <section className="editorial-section editorial-resource-index" aria-labelledby="details-title">
+      <div className="container">
+        <header className="editorial-intro">
+          <p className="eyebrow">05 / Details &amp; resources</p>
+          <h2 id="details-title">Explore the details.</h2>
+          <p>Practical guides, availability, privacy, and project terms.</p>
+        </header>
+        <nav className="editorial-resource-grid" aria-label="Project details and resources">
+          {resources.map((resource) => <ResourceCard key={resource.title} {...resource} />)}
+        </nav>
+      </div>
+    </section>
+    <ResourceDetail id="details-verification" number="01" title="Verification & Evidence Guide" intro="Keep original wording, independent checks, and unresolved questions distinct.">
+      <div className="editorial-guide-grid">
+        <section className="editorial-guide-panel" aria-labelledby="verification-steps-title">
+          <h3 id="verification-steps-title">Verify an offer</h3>
+          <Methodology />
+        </section>
+        <section className="editorial-guide-panel" aria-labelledby="evidence-steps-title">
+          <h3 id="evidence-steps-title">Prepare an evidence record</h3>
+          <ComplaintPreview />
+        </section>
+      </div>
+    </ResourceDetail>
+    <Founder />
+    <ExtensionAvailability />
+    <Faq />
+  </div>
 }
 
 export function HomePage() {
@@ -80,22 +151,23 @@ export function HomePage() {
         <ApplicationPreview />
         <ButtonLink to={routes.workspace.path} variant="secondary">Open student workspace <Icon name="diagonal" size={16} /></ButtonLink>
       </Story>
-      <Story section={sections.method} number="03" title="Verify the evidence." intro="Compare original wording with independent sources; signals aren't verdicts.">
+      <section className="editorial-section editorial-verify" aria-labelledby={sections.method.id}>
+        <div className="container">
+          <header className="editorial-intro">
+            <p className="eyebrow">03 / {sections.method.label}</p>
+            <h2 id={sections.method.id} tabIndex={-1}>Verify the evidence.</h2>
+            <p>Compare original wording with independent sources; signals aren't verdicts.</p>
+          </header>
+          <p className="editorial-feed-status" role="status">{feedLabels[feed.state]}</p>
         <div className="editorial-verification">
-          <div id={sections.watch.id} tabIndex={-1}><LiveWatch feed={feed} /></div>
-          <div id={sections.reports.id} tabIndex={-1}><LiveReporting feed={feed} /></div>
+            <div className="editorial-verification__card" id={sections.watch.id} tabIndex={-1}><LiveWatch feed={feed} /></div>
+            <div className="editorial-verification__card" id={sections.reports.id} tabIndex={-1}><LiveReporting feed={feed} /></div>
+          </div>
+          <p className="editorial-support-links">Find <ButtonLink to={routes.research.path} variant="quiet">public evidence profiles</ButtonLink> or <ButtonLink to={routes.complaints.path} variant="quiet">draft a complaint</ButtonLink>. Official filing is always manual.</p>
         </div>
-        <p className="editorial-support-links">Find <ButtonLink to={routes.research.path} variant="quiet">public evidence profiles</ButtonLink> or <ButtonLink to={routes.complaints.path} variant="quiet">draft a complaint</ButtonLink>. Official filing is always manual.</p>
-        <details className="editorial-more">
-          <summary>How to verify and prepare evidence</summary>
-          <div className="editorial-more__content"><Methodology /><ComplaintPreview /></div>
-        </details>
-        <details className="editorial-more">
-          <summary>More project details, availability and FAQ</summary>
-          <div className="editorial-more__content"><Founder /><ExtensionAvailability /><Faq /></div>
-        </details>
-      </Story>
+      </section>
       <NightWatchProof />
+      <DetailsHub />
     </div>
   )
 }

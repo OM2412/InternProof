@@ -11,6 +11,7 @@ import { parseContentRequest, parsePopupRequest, parseStartScan, senderRole, sup
 import { analyzeResumeMatch, extractPdfText, readResumeFile } from '../src/resume-match.ts'
 import { createStorage, defaultWorkspaceOrigin, maximumResumeLength } from '../src/storage.ts'
 import { evidenceSnippet, extractDisplayDetails, findingMeta, readAnalysis, reportDraft } from '../src/view.ts'
+import { routes } from '../../web/src/app/routes.ts'
 
 const source = '🌙\r\nनमस्ते 👋🏽\nइंटर्नशिप के लिए ₹५०० रजिस्ट्रेशन फीस देनी होगी।'
 const seen = '₹५०० रजिस्ट्रेशन फीस देनी होगी'
@@ -19,42 +20,159 @@ const popupUrl = `chrome-extension://${id}/popup.html`
 const popupSender = { id, url: popupUrl }
 const contentSender = { id, tab: { id: 5 }, frameId: 0, documentId: 'document', url: 'https://example.com/role' }
 
-function text(data) { return { nodeType: 3, data } }
+function text(data) {
+  return {
+    nodeType: 3,
+    data,
+    cloneNode: () => text(data),
+    get textContent() { return this.data },
+    get parentElement() { return this.parent ?? null },
+  }
+}
+
+function selectorMatches(node, selector) {
+  const value = selector.trim()
+  if (node.attrs?.has(value)) return true
+  if (value === node.localName || value === '*') return true
+  if (value.startsWith('.') && !value.includes(' ')) return node.classes?.has(value.slice(1)) ?? false
+  if (value.startsWith('#')) return node.id === value.slice(1)
+  const attribute = /^\[([\w-]+)(?:\*?=["']([^"']+)["']\s*(i)?|)\]$/iu.exec(value)
+  if (attribute) {
+    const [, name, expected, insensitive] = attribute
+    if (!node.attributes?.has(name)) return false
+    if (expected === undefined) return true
+    const actual = node.attributes.get(name)
+    const left = insensitive ? actual.toLowerCase() : actual
+    const right = insensitive ? expected.toLowerCase() : expected
+    return value.includes('*=') ? left.includes(right) : left === right
+  }
+  return false
+}
+
 function element(localName, children = [], { style = {}, attrs = [] } = {}) {
   const node = {
     nodeType: 1, localName, style: { display: 'block', visibility: 'visible', whiteSpace: 'normal', ...style },
-    matches: (query) => query.split(',').some((selector) => {
-      const trimmed = selector.trim()
-      return trimmed === localName || attrs.includes(trimmed)
-    }),
+    attrs: new Set(attrs),
+    classes: new Set(),
+    attributes: new Map(),
+    children: [],
+    matches(query) { return query.split(',').some((selector) => selectorMatches(this, selector)) },
+    cloneNode(deep = false) {
+      const copy = element(this.localName, [], { style: { ...this.style }, attrs: [...this.attrs] })
+      copy.classes = new Set(this.classes)
+      copy.attributes = new Map(this.attributes)
+      copy.id = this.id
+      copy.className = this.className
+      if (deep) copy.append(...this.children.map((child) => child.cloneNode(true)))
+      return copy
+    },
+    append(...nodes) {
+      this.children.push(...nodes)
+      linkChildren(this)
+    },
+    appendChild(child) { this.append(child); return child },
+    remove() {
+      const parent = this.parentElement
+      if (!parent) return
+      parent.children = parent.children.filter((child) => child !== this)
+      linkChildren(parent)
+    },
+    querySelectorAll(query) { return descendants(this).filter((child) => child.nodeType === 1 && child.matches(query)) },
+    querySelector(query) { return this.querySelectorAll(query)[0] ?? null },
+    get textContent() { return this.children.map((child) => child.textContent ?? '').join('') },
+    set textContent(value) { this.children = [text(value)]; linkChildren(this) },
+    get parentElement() { return this.parent ?? null },
   }
-  node.firstChild = children[0]
-  children.forEach((child, index) => { child.nextSibling = children[index + 1] })
+  node.children = children
+  linkChildren(node)
   return node
 }
-function document(children, range = null) {
+
+function linkChildren(parent) {
+  parent.firstChild = parent.children[0]
+  parent.children.forEach((child, index) => {
+    child.parent = parent
+    child.nextSibling = parent.children[index + 1]
+  })
+}
+
+function descendants(root) {
+  const found = []
+  const stack = [...root.children].reverse()
+  while (stack.length) {
+    const node = stack.pop()
+    found.push(node)
+    if (node.nodeType === 1) stack.push(...node.children.slice().reverse())
+  }
+  return found
+}
+
+function document(children, range = null, hostname = 'example.com') {
   const body = element('body', children)
+  const documentElement = element('html', [body])
   function querySelector(selector) {
-    const stack = []
-    if (body.firstChild) stack.push(body.firstChild)
-    while (stack.length) {
-      const node = stack.pop()
-      if (node.nextSibling) stack.push(node.nextSibling)
-      if (node.nodeType === 1 && node.matches(selector)) return node
-      if (node.firstChild) stack.push(node.firstChild)
-    }
-    return null
+    return querySelectorAll(selector)[0] ?? null
+  }
+  function querySelectorAll(selector) {
+    return [documentElement, ...descendants(documentElement)].filter((node) => node.nodeType === 1 && node.matches(selector))
+  }
+  function createElement(localName) {
+    return element(localName)
+  }
+  function createTextNode(value) {
+    return text(value)
   }
   return {
-    body, documentElement: element('html', [body]), contentType: 'text/html',
-    querySelector,
-    defaultView: { getComputedStyle: (node) => node.style },
+    body, documentElement, contentType: 'text/html', location: { hostname },
+    querySelector, querySelectorAll, createElement, createTextNode,
+    defaultView: { getComputedStyle: (node) => node.style, matchMedia: () => ({ matches: false }) },
     createRange: () => {
       let node
       return { selectNodeContents: (value) => { node = value }, getClientRects: () => node.layout ?? [{ width: 10, height: 12 }] }
     },
     getSelection: () => range && { rangeCount: 1, isCollapsed: false, getRangeAt: () => ({ cloneRange: () => range }) },
   }
+}
+
+function parseHtmlFixture(markup, hostname) {
+  const root = element('fixture-root')
+  const stack = [root]
+  const voidElements = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr'])
+  const tokens = markup.matchAll(/<!--[\s\S]*?-->|<\/?[a-z][^>]*>|[^<]+/giu)
+  for (const [token] of tokens) {
+    if (token.startsWith('<!--')) continue
+    if (token.startsWith('</')) {
+      const closing = /^<\/([a-z][\w-]*)/iu.exec(token)?.[1]?.toLowerCase()
+      while (stack.length > 1 && stack.at(-1).localName !== closing) stack.pop()
+      if (stack.length > 1) stack.pop()
+      continue
+    }
+    if (token.startsWith('<')) {
+      const tag = /^<([a-z][\w-]*)/iu.exec(token)?.[1]?.toLowerCase()
+      if (!tag) continue
+      const attrs = new Map()
+      const attributeText = token.slice(tag.length + 1, -1)
+      for (const match of attributeText.matchAll(/([\w-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/gu)) {
+        const name = match[1].toLowerCase()
+        attrs.set(name, match[2] ?? match[3] ?? match[4] ?? '')
+      }
+      const classes = new Set((attrs.get('class') ?? '').split(/\s+/u).filter(Boolean))
+      const selectors = [...classes].map((name) => `.${name}`)
+      if (attrs.has('id')) selectors.push(`#${attrs.get('id')}`)
+      for (const [name, value] of attrs) selectors.push(value ? `[${name}]` : `[${name}]`)
+      const node = element(tag, [], { attrs: selectors })
+      node.classes = classes
+      node.attributes = attrs
+      node.id = attrs.get('id') ?? ''
+      node.className = attrs.get('class') ?? ''
+      stack.at(-1).append(node)
+      if (!voidElements.has(tag) && !token.endsWith('/>')) stack.push(node)
+      continue
+    }
+    const decoded = token.replace(/&amp;/gu, '&').replace(/&lt;/gu, '<').replace(/&gt;/gu, '>')
+    stack.at(-1).append(text(decoded))
+  }
+  return document(root.children, null, hostname)
 }
 function memoryStorage() {
   const values = new Map()
@@ -110,6 +228,23 @@ test('page extraction prefers a job description container and excludes navigatio
     element('main', [text('Primary main listing.')]),
   ]), 'page', new AbortController().signal)
   assert.equal(genericMain.text, 'Primary main listing.')
+})
+
+test('LinkedIn extraction isolates the active job and removes sponsored and Premium content', async () => {
+  const markup = await readFile(new URL('./fixtures/linkedin-two-pane.html', import.meta.url), 'utf8')
+  const dom = parseHtmlFixture(markup, 'www.linkedin.com')
+  const result = await extractRecruitmentText(dom, 'page', new AbortController().signal)
+  assert.equal(result.scopeLabel, 'Active LinkedIn job listing (sidebars & promotions filtered)')
+  assert.ok(result.filteredCount > 0, JSON.stringify({ text: result.text, filteredCount: result.filteredCount }))
+  assert.ok(result.targetElement)
+  assert.match(result.text, /HCLTech Walk-In Fresher/u)
+  assert.match(result.text, /Walk in directly/u)
+  assert.doesNotMatch(result.text, /Unrelated office coordinator|Sponsored opportunity|registration fee|₹5000|Premium|₹0|free trial/u)
+
+  const analysis = analyzeExtractedText(result.text)
+  assert.equal(analysis.kind, 'insufficient evidence')
+  assert.equal(analysis.evidence, null)
+  assert.equal(calculateInsights(result.text, analysis.kind, 'www.linkedin.com')[3].score, 100)
 })
 
 test('selection is sliced at UTF-16 boundaries, does not fall back to the whole page, and omits credential fragments', async () => {
@@ -250,10 +385,16 @@ test('worker injects only on explicit popup start, refuses unredacted payloads, 
     assert.deepEqual(await send({ type: 'analyze', text: source }, contentSender), { ok: true, analysis: analyzeOpportunity(source) })
     assert.deepEqual(await createStorage(area).list(), [])
     assert.deepEqual(await send({ type: 'open-workspace', text: source }, contentSender), { ok: true })
-    assert.deepEqual(calls.at(-1), ['open', { url: `${defaultWorkspaceOrigin}/workspace/reviews` }])
+    assert.deepEqual(calls.at(-1), ['open', { url: `${defaultWorkspaceOrigin}${routes.reviews.path}` }])
     assert.deepEqual(await send({ type: 'open-reports', text: source }, contentSender), { ok: true })
-    assert.deepEqual(calls.at(-1), ['open', { url: `${defaultWorkspaceOrigin}/workspace/reports` }])
+    assert.deepEqual(calls.at(-1), ['open', { url: `${defaultWorkspaceOrigin}${routes.reports.path}` }])
   } finally { delete globalThis.chrome }
+})
+
+test('extension website handoffs point to the canonical scanner and reports routes', () => {
+  const openedPaths = [routes.reviews.path, routes.reports.path]
+  assert.deepEqual(openedPaths, ['/workspace/reviews', '/workspace/reports'])
+  for (const path of openedPaths) assert.ok(Object.values(routes).some((route) => route.path === path), path)
 })
 
 test('source manifest keeps minimal MV3 permissions, no automatic injection, and only local opt-in sync', async () => {
@@ -340,6 +481,17 @@ test('insights report wording signals and recognized domains without implying en
   assert.equal(pressure[3].score, 15)
   assert.equal(calculateInsights('Urgent listing deadline today.', 'insufficient evidence', 'example.com')[3].score, 65)
   assert.equal(calculateInsights('Pay a joining fee via UPI.', 'payment demand', 'example.com')[3].score, 35)
+})
+
+test('zero-cost Premium trials do not count as compensation or payment-risk wording', () => {
+  const promotion = 'Restart Premium for ₹0 · 1-month free trial.'
+  const signals = calculateInsights(promotion, 'insufficient evidence', 'www.linkedin.com')
+  assert.equal(signals[0].score, 50)
+  assert.equal(signals[2].score, 0)
+  assert.equal(signals[3].score, 100)
+
+  const actualFee = 'Pay a refundable registration fee of ₹5000. Restart Premium for ₹0 · 1-month free trial.'
+  assert.equal(calculateInsights(actualFee, 'payment demand', 'www.linkedin.com')[0].score, 0)
 })
 
 test('resume match compares listing keywords locally and returns category gaps and tailored suggestions', () => {

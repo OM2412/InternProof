@@ -27,6 +27,9 @@ const compensationPattern = /\b(?:salary|stipend|compensation|paid|per month|per
 const urgencyPattern = /\b(?:urgent(?:ly)?|immediately|today|asap|within\s+\d+\s+(?:hours?|days?)|last chance)\b/iu
 const offPlatformPattern = /\b(?:upi|whats?app|telegram|personal account|off[ -]platform|direct transfer)\b/iu
 const paymentPattern = /\b(?:pay|payment|deposit|registration fee|joining fee|processing fee|application fee)\b|(?:₹|\$|£|€)\s*\p{Nd}/iu
+const zeroAmountPattern = /(?:₹|\$|£|€|Rs\.?)\s*0+(?:\.0+)?/giu
+const platformTrialPattern = /\b(?:premium|free trial|trial ends)\b/iu
+const applicantFeePattern = /\b(?:registration|application|joining|onboarding|processing|placement|recruitment)\s+fees?\b|\b(?:applicant|candidate)\s+(?:must|should|needs? to)\s+pay\b/iu
 
 function platformFor(hostname: string): string | null {
   const host = hostname.toLowerCase().replace(/\.$/u, '')
@@ -38,18 +41,26 @@ function platformFor(hostname: string): string | null {
   return null
 }
 
+function signalText(source: string): string {
+  return source.replace(zeroAmountPattern, (amount, offset: number) => {
+    const context = source.slice(Math.max(0, offset - 100), Math.min(source.length, offset + amount.length + 100))
+    return platformTrialPattern.test(context) && !applicantFeePattern.test(context) ? ' ' : amount
+  })
+}
+
 export function calculateInsights(source: string, kind: OpportunityAnalysis['kind'], hostname: string): SignalInsight[] {
   const platform = platformFor(hostname)
+  const wording = signalText(source)
   const clarityChecks = [
-    rolePattern.test(source),
-    skillsPattern.test(source),
-    locationPattern.test(source),
-    compensationPattern.test(source),
+    rolePattern.test(wording),
+    skillsPattern.test(wording),
+    locationPattern.test(wording),
+    compensationPattern.test(wording),
   ]
   const clarityCount = clarityChecks.filter(Boolean).length
-  const urgency = urgencyPattern.test(source)
-  const offPlatform = offPlatformPattern.test(source)
-  const payment = paymentPattern.test(source) || kind === 'payment demand'
+  const urgency = urgencyPattern.test(wording)
+  const offPlatform = offPlatformPattern.test(wording)
+  const payment = paymentPattern.test(wording) || kind === 'payment demand'
   const pressureScore = urgency && payment && offPlatform ? 15
     : (urgency && (payment || offPlatform)) || (payment && offPlatform) ? 35
       : urgency || offPlatform ? 65 : 100

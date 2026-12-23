@@ -67,6 +67,7 @@ export function Founder() {
           <h3>Make it easier to ask for proof.</h3>
           <p>A fee, an urgent deadline, or an unexpected request for ID can leave a student deciding without enough information. Om Singh Jadon built InternProof to make the next check clearer: highlight the exact wording, keep it alongside the source, and explain what to verify independently.</p>
           <p>InternProof is an independent project. It helps students assess recruitment evidence; it doesn’t certify employers or file complaints.</p>
+          <a className="editorial-back-link" href={`${routes.home.path}#overview-title`}><Icon name="arrow" size={16} /> Back to overview</a>
         </div>
       </div>
     </section>
@@ -114,12 +115,13 @@ const questions = [
 
 export function Faq() {
   return (
-    <section className="editorial-section" aria-labelledby={sections.faq.id}>
-      <div className="container editorial-split">
-        <header className="editorial-intro"><p className="eyebrow">More / FAQ</p><h2 id={sections.faq.id} tabIndex={-1}>What’s available now?</h2><p>What you can try here, and what remains a preview.</p></header>
+    <section className="editorial-section editorial-faq" aria-labelledby={sections.faq.id}>
+      <div className="container">
+        <header className="editorial-intro"><p className="eyebrow">Help / FAQ</p><h2 id={sections.faq.id} tabIndex={-1}>What’s available now?</h2><p>What you can try here, and what remains a preview.</p></header>
         <div className="faq-list">
           {questions.map(({ question, answer }) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}
         </div>
+        <a className="editorial-back-link" href={`${routes.home.path}#overview-title`}><Icon name="arrow" size={16} /> Back to overview</a>
       </div>
     </section>
   )
@@ -139,29 +141,34 @@ export function ExtensionAvailability({ standalone = false }: { standalone?: boo
   const online = useOnline()
   const Heading = standalone ? 'h1' : 'h2'
   return (
-    <section className="editorial-section editorial-section--muted" aria-labelledby={sections.download.id}>
-      <div className="container editorial-split">
-        <header className="editorial-intro">
+    <section className={`editorial-section editorial-section--muted extension-availability${standalone ? ' extension-availability--standalone' : ''}`} aria-labelledby={sections.download.id} id={standalone ? undefined : 'details-availability'} tabIndex={standalone ? undefined : -1}>
+      <div className="container">
+        <header className="editorial-intro extension-availability__header">
           <p className="eyebrow">Tools / Extension availability</p>
-          <Heading id={sections.download.id} tabIndex={-1}>Extension download</Heading>
+          <Heading className="extension-availability__title" id={sections.download.id} tabIndex={-1}>Extension download</Heading>
           <p>Load the unpacked developer preview on desktop Chrome or Edge. This is a local review tool, not a store release or a guarantee that a listing is safe.</p>
           {online ? <a className="button button--primary" href={previewDownload} download>Download Chromium preview (.zip) <Icon name="arrow" size={17} /></a> : <p role="status">Reconnect to download the extension ZIP.</p>}
           <p>Windows, Linux and macOS · Chromium 109+ target. Manual browser verification is still pending.</p>
         </header>
-        <div className="editorial-body extension-install">
+        <div className="extension-install">
           <ul className="availability-list" aria-label="Availability by browser">
             {browsers.map(([browser, status]) => <li key={browser}><strong>{browser}</strong><span>{status}</span></li>)}
           </ul>
-          <h3>Install in developer mode</h3>
-          <ol>
-            <li>Extract the ZIP. On Windows, use <strong>Extract All</strong>; on macOS, double-click it in Finder; on Linux, use an archive manager or <code>unzip internproof-chromium-preview.zip</code>.</li>
-            <li>In Chrome, enter <code>chrome://extensions</code> in the address bar. In Edge, enter <code>edge://extensions</code>. Turn on <strong>Developer mode</strong>.</li>
-            <li>Choose <strong>Load unpacked</strong> and select the extracted folder containing <code>manifest.json</code>. Use the browser’s Extensions menu to pin InternProof.</li>
-            <li>On a recruitment page, select an excerpt, open InternProof, and select <strong>Scan selected text</strong>. Page-wide extraction requires choosing <strong>Allow and scan this page</strong>.</li>
-          </ol>
-          <h3>Move text to the workspace yourself</h3>
-          <p>Set the workspace site origin in the popup if you aren’t using the local default. In the scan panel, open <strong>Manual workspace handoff</strong>, review the redacted text, and copy only what you explicitly choose to share. Open the student scanner and paste it yourself. No data is transferred or synced when the site opens.</p>
-          <ButtonLink variant="secondary" to={routes.reviews.path}>Open student scanner</ButtonLink>
+          <div className="extension-install__steps">
+            <h3>Install in developer mode</h3>
+            <ol>
+              <li>Extract the ZIP. On Windows, use <strong>Extract All</strong>; on macOS, double-click it in Finder; on Linux, use an archive manager or <code>unzip internproof-chromium-preview.zip</code>.</li>
+              <li>In Chrome, enter <code>chrome://extensions</code> in the address bar. In Edge, enter <code>edge://extensions</code>. Turn on <strong>Developer mode</strong>.</li>
+              <li>Choose <strong>Load unpacked</strong> and select the extracted folder containing <code>manifest.json</code>. Use the browser’s Extensions menu to pin InternProof.</li>
+              <li>On a recruitment page, select an excerpt, open InternProof, and select <strong>Scan selected text</strong>. Page-wide extraction requires choosing <strong>Allow and scan this page</strong>.</li>
+            </ol>
+          </div>
+          <div className="extension-install__handoff">
+            <h3>Move text to the workspace yourself</h3>
+            <p>Set the workspace site origin in the popup if you aren’t using the local default. In the scan panel, open <strong>Manual workspace handoff</strong>, review the redacted text, and copy only what you explicitly choose to share. Open the student scanner and paste it yourself. No data is transferred or synced when the site opens.</p>
+            <ButtonLink variant="secondary" to={routes.reviews.path}>Open student scanner</ButtonLink>
+            <a className="editorial-back-link" href={`${routes.home.path}#overview-title`}><Icon name="arrow" size={16} /> Back to overview</a>
+          </div>
         </div>
       </div>
     </section>
