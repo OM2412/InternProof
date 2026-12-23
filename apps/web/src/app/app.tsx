@@ -63,6 +63,7 @@ export const appRoutes = createRoutesFromElements(
       <Route path={routes.terms.path} element={<TermsPage />} />
       <Route path={routes.extension.path} element={<ExtensionPage />} />
       <Route path={routes.mission.path} element={<MissionPage />} />
+      <Route path={routes.missionControl.path} element={<MissionPage />} />
       <Route path={routes.intelligence.path} element={<IntelligencePage />} />
       <Route path={routes.research.path} element={<ResearchPage />} />
       <Route path={routes.design.path} element={<DesignSystemPage />} />

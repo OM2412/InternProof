@@ -4,7 +4,7 @@ import { createApiClient, SyncError } from '../../../../contracts/v1/client.ts'
 import { createSyncSession } from '../../../../contracts/v1/sync.ts'
 import type { Copy, Receipt, Resource } from '../../../../contracts/v1/contracts.ts'
 import { apiOrigin } from '../../app/api-service'
-import { useOnline } from '../../app/connection'
+import { optionalApiProblem, optionalApiWakeMessage, useOnline } from '../../app/connection'
 import { Button, Field } from '../../shared/ui/controls'
 import { Alert, Card } from '../../shared/ui/feedback'
 import { syncSelections } from './sync-selection'
@@ -14,7 +14,7 @@ import { OptionalAuthNote, WorkspaceData, WorkspaceIntro } from './workspace-ui'
 
 type Session = ReturnType<typeof createSyncSession>
 const selectionKey = (item: Selection) => `${item.resource}:${item.local}`
-const problem = (error: unknown) => error instanceof SyncError ? error.message : 'Could not complete the request. Check local storage and try again.'
+const problem = (error: unknown) => optionalApiProblem(error, error instanceof SyncError ? error.message : 'Could not complete the request. Check local storage and try again.')
 
 function RecordSync({ options, session, onExpired }: { options: Selection[]; session: Session; onExpired: () => void }) {
   const [selected, setSelected] = useState('')
@@ -88,7 +88,7 @@ function RecordSync({ options, session, onExpired }: { options: Selection[]; ses
           await session.push(item.resource, item.local, null); setReview(undefined); setDeleteCloud(false); setMessage('Server copy deleted. Your local record remains.')
         })}>Delete server copy</Button></>}
     </div>}
-    <p className="muted" role="status">{message}</p>
+    <p className="muted" role="status">{busy ? optionalApiWakeMessage : message}</p>
     <Button variant="quiet" disabled={busy} onClick={() => void run(async () => {
       const [applications, scans] = await Promise.all([session.list('applications'), session.list('scans')])
       setRemote([...applications.items, ...scans.items])
@@ -116,12 +116,18 @@ export function SyncPage() {
   }
 
   return <div className="workspace-page">
-    <WorkspaceIntro label="Optional sync" title="Review what you share">Guest tools work without an account. Nothing is synchronized until you open a session and approve an individual copy.</WorkspaceIntro>
-    <OptionalAuthNote>Core scanning and tracking work without sign-up. Sync uses a short-lived OIDC API access token only after you choose to connect and approve a copy.</OptionalAuthNote>
+    <WorkspaceIntro label="Optional sync" title="Review what you share">Connect only when needed; approve each copy before syncing.</WorkspaceIntro>
+    <OptionalAuthNote>Optional OIDC access; scanning and tracking need no account.</OptionalAuthNote>
+    <details className="workspace-disclosure">
+      <summary>How sync works</summary>
+      <p className="workspace-disclosure__body">A configured API is required. Sync sends only the reviewed fields you approve; disconnecting clears the page session and keeps local records unchanged.</p>
+    </details>
+    {busy && <p className="muted" role="status">{optionalApiWakeMessage}</p>}
     {notice && <Alert tone="warning" title="Sync status" announce="polite">{notice}</Alert>}
-    {!apiOrigin || !online ? <Alert title="Sync unavailable">{!online ? 'Reconnect to use optional sync. Local records remain on this device.' : 'No private sync service is configured for this preview.'}</Alert>
+    {!apiOrigin || !online ? <Alert title="Sync unavailable">{!online ? 'Reconnect to sync. Local records stay on this device.' : 'No sync service is configured for this preview.'}</Alert>
       : !session ? <Card><form onSubmit={(event) => void connect(event)} className="workspace-stack">
-      <p>Connect to <strong>{apiOrigin}</strong> with a short-lived API access token from your configured identity provider. Do not enter passwords, OTPs, or ID tokens.</p>
+      <p>Use a short-lived API token, not a password, OTP, or ID token.</p>
+      <details className="workspace-disclosure"><summary>Token privacy</summary><p className="workspace-disclosure__body">The token stays in this page’s memory only. It is not saved with local records.</p></details>
       <Field label="OIDC API access token" name="token" type="password" autoComplete="off" maxLength={8000} required />
       <Button type="submit" disabled={busy}>{busy ? 'Checking access…' : 'Connect for this page only'}</Button>
     </form></Card> : <>

@@ -3,6 +3,7 @@ export const routes = {
   terms: { path: '/terms', label: 'Terms & Conditions', title: 'Terms & Conditions' },
   design: { path: '/design-system', label: 'Design system', title: 'Design system' },
   mission: { path: '/nightwatch', label: 'Mission Control', title: 'NightWatch Mission Control' },
+  missionControl: { path: '/mission-control', label: 'NightWatch evidence', title: 'NightWatch Mission Control' },
   extension: { path: '/extension', label: 'Extension download', title: 'Chromium extension download' },
   workspace: { path: '/workspace', label: 'Workspace', title: 'Student workspace' },
   intelligence: { path: '/intelligence', label: 'Recruitment intelligence', title: 'Recruitment intelligence' },

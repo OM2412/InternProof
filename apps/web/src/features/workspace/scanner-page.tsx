@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { ClipboardEvent, FormEvent } from 'react'
+import { useNavigate } from 'react-router'
 import { routes } from '../../app/routes'
 import { Button, ButtonLink } from '../../shared/ui/controls'
 import { Alert, Card } from '../../shared/ui/feedback'
@@ -7,6 +8,7 @@ import { analyzePastedOpportunity } from './analyzer-adapter'
 import type { OpportunityAnalysis } from './analyzer-adapter'
 import { applyEditorChange, editorDisplay, replaceEditorRange } from './editor-text'
 import { ScanResult } from './scan-result'
+import { scannerSamples } from './scanner-samples'
 import { useWorkspace } from './workspace-context'
 import { WorkspaceIntro } from './workspace-ui'
 
@@ -15,6 +17,8 @@ const scanLimit = 50_000
 type Result = { source: string; analysis: OpportunityAnalysis; id?: number }
 
 export function ReviewPage() {
+  const navigate = useNavigate()
+  const textarea = useRef<HTMLTextAreaElement>(null)
   const [source, setSource] = useState('')
   const [result, setResult] = useState<Result>()
   const [inputError, setInputError] = useState('')
@@ -43,7 +47,7 @@ export function ReviewPage() {
       setResult({ ...snapshot, id: scan.id })
       setNotice('Scan saved to local history.')
     } catch {
-      setStorageError('The analysis is available below, but this scan could not be stored. Check local site storage and try again.')
+      setStorageError('Scan is ready, but local storage failed. Check browser storage and retry.')
     } finally { setPending(false) }
   }
 
@@ -62,32 +66,72 @@ export function ReviewPage() {
     }
   }
 
+  function loadSample(sample: string) {
+    setSource(sample)
+    setResult(undefined)
+    setInputError('')
+    setStorageError('')
+    setNotice('')
+  }
+
   async function saveOpportunity() {
-    if (!recorded) return
+    if (!recorded) return false
+    if (recorded.saved) return true
     setPending(true)
     setStorageError('')
     try {
-      await write((repository) => repository.saveOpportunity(recorded.id, !recorded.saved))
-      setNotice(recorded.saved ? 'Removed from saved opportunities. The scan is still in history.' : 'Added to saved opportunities.')
+      await write((repository) => repository.saveOpportunity(recorded.id, true))
+      setNotice('Saved locally.')
+      return true
     } catch {
-      setStorageError('Could not update saved opportunities. Try again or open scan history.')
+      setStorageError('Could not save locally. Check browser storage and try again.')
+      return false
     } finally { setPending(false) }
+  }
+
+  async function draftComplaint() {
+    if (!recorded) return
+    if (await saveOpportunity()) void navigate(`${routes.complaints.path}?scanId=${recorded.id}`)
+  }
+
+  function startAnotherScan() {
+    setSource('')
+    setResult(undefined)
+    setInputError('')
+    setStorageError('')
+    setNotice('')
+    textarea.current?.focus()
   }
 
   return (
     <div className="workspace-page">
-      <WorkspaceIntro label="Scanner" title="Scan an opportunity">Paste an internship listing, email, or recruitment message to check what it actually says about payment. The scanner can work offline after the app has been loaded and prepared offline.</WorkspaceIntro>
+      <WorkspaceIntro label="Scanner" title="Scan an opportunity">Paste an offer to check fee and stipend wording.</WorkspaceIntro>
       <Card>
         <form className="workspace-stack" onSubmit={scan}>
+          <div className="scanner-samples" role="group" aria-label="Fictional sample offers">
+            <span className="field__hint">Fictional samples · load one, then scan.</span>
+            <div className="workspace-actions">
+              <Button className="scanner-sample" type="button" variant="secondary" onClick={() => loadSample(scannerSamples.refundableFeeTrap)}>Try fee trap</Button>
+              <Button className="scanner-sample" type="button" variant="secondary" onClick={() => loadSample(scannerSamples.legitStipendOffer)}>Try stipend offer</Button>
+            </div>
+          </div>
           <div className="field">
             <label htmlFor="scan-source">Recruitment text</label>
-            <textarea id="scan-source" rows={9} dir="auto" required value={editorDisplay(source)} onPaste={paste}
+            <textarea ref={textarea} id="scan-source" rows={6} dir="auto" required value={editorDisplay(source)} onPaste={paste}
               onChange={(event) => { setSource(applyEditorChange(source, event.target.value)); setInputError('') }}
               aria-invalid={!!inputError} aria-describedby={inputError ? 'scan-help scan-error' : 'scan-help'} />
-            <p className="field__hint" id="scan-help">Analysis runs in this browser. Completed scans, including the pasted text, are kept in local history when storage is available. Remove personal details before scanning if you don’t want them stored.</p>
+            <p className="field__hint" id="scan-help">Scans run locally. Remove personal details before scanning.</p>
             {inputError && <p className="field__error" role="alert" id="scan-error">{inputError}</p>}
           </div>
-          <div className="workspace-actions"><Button type="submit" disabled={pending}>Analyze text</Button><ButtonLink variant="secondary" to={routes.history.path}>Scan history</ButtonLink><ButtonLink variant="quiet" to={routes.extension.path}>Using the extension?</ButtonLink></div>
+          <div className="workspace-actions"><Button type="submit" disabled={pending}>Scan wording</Button></div>
+          <nav className="scanner-links" aria-label="More scanner options">
+            <ButtonLink variant="quiet" to={routes.history.path}>Scan history</ButtonLink>
+            <ButtonLink variant="quiet" to={routes.extension.path}>Use the extension</ButtonLink>
+          </nav>
+          <details className="workspace-disclosure">
+            <summary>How scans are stored</summary>
+            <p className="workspace-disclosure__body">Analysis runs in this browser. When storage is available, scans—including pasted text—are saved to local history. Manage or delete them in Scan history.</p>
+          </details>
         </form>
       </Card>
       <p className="workspace-notice muted" role="status">{notice}</p>
@@ -95,12 +139,25 @@ export function ReviewPage() {
       {result && <Card className="workspace-stack">
         <h2>Latest scan result</h2>
         <ScanResult source={result.source} analysis={result.analysis} />
-        <p className="muted">This finding describes the pasted text. It does not verify a recruiter or company.</p>
-        <div className="workspace-actions">
-          {recorded && <Button variant="secondary" disabled={pending} onClick={() => void saveOpportunity()}>{recorded.saved ? 'Remove from saved opportunities' : 'Save opportunity'}</Button>}
-          {!result.id && storageError && <Button variant="secondary" disabled={pending} onClick={() => void storeScan(result)}>Retry saving scan</Button>}
-          {pending && <span className="muted">Updating local storage…</span>}
-        </div>
+        <p className="muted">Findings describe this text only; employers are not verified.</p>
+        <aside className="scan-next-step workspace-stack" aria-labelledby="scan-next-step">
+          <h3 id="scan-next-step">Suggested Next Step</h3>
+          {result.analysis.kind === 'payment demand' ? <>
+            <p>Review this redacted excerpt in a private draft; nothing is sent or filed.</p>
+            <div className="workspace-actions">
+              <Button disabled={pending || !recorded} onClick={() => void draftComplaint()}>Save &amp; draft complaint</Button>
+              <Button variant="secondary" disabled={pending || !recorded || recorded.saved} onClick={() => void saveOpportunity()}>{recorded?.saved ? 'Saved locally' : 'Save locally'}</Button>
+            </div>
+          </> : <>
+            <p>Add role details to your tracker, or scan another listing.</p>
+            <div className="workspace-actions">
+              <ButtonLink to={`${routes.applications.path}?new=1`}>Save to tracker</ButtonLink>
+              <Button variant="secondary" onClick={startAnotherScan}>Scan another listing</Button>
+            </div>
+          </>}
+          {pending && <p className="muted" role="status">Saving locally…</p>}
+        </aside>
+        {!result.id && storageError && <Button variant="secondary" disabled={pending} onClick={() => void storeScan(result)}>Retry saving scan</Button>}
       </Card>}
     </div>
   )

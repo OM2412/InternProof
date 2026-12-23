@@ -70,7 +70,7 @@ export function WorkspaceLayout() {
       <div className="container workspace-layout">
         <div className="workspace-local-status">
           <span className="workspace-local-status__badge">Local-first · No login required</span>
-          <p>Core features work in this browser without sign-up; optional cloud sync and community reporting use OIDC bearer authorization.</p>
+          <p>Scanning and tracking work without sign-up; sync and reporting are optional.</p>
         </div>
         <aside className="workspace-sidebar"><p className="workspace-sidebar__label">Workspace</p><Navigation key={pathname} label="Workspace" items={workspaceItems} variant="workspace" /></aside>
         <main id="main-content" tabIndex={-1} className="workspace-main"><WorkspaceProvider><RouteContent /></WorkspaceProvider></main>

@@ -2,8 +2,21 @@
 .complaints textarea { width: 100%; resize: vertical; }
 .complaints pre { margin: 0; max-width: 100%; }
 .complaints h3, .complaints h4 { overflow-wrap: anywhere; }
-.complaint-steps { padding-inline-start: var(--s3); display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); color: var(--muted); }
+.complaint-steps { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); margin: 0; padding: 0; color: var(--muted); list-style: none; counter-reset: complaint-step; }
+.complaint-steps li { display: inline-flex; align-items: center; gap: 6px; counter-increment: complaint-step; }
+.complaint-steps li::before { content: counter(complaint-step); display: grid; width: 24px; height: 24px; flex: none; place-items: center; border: 1px solid currentColor; border-radius: 50%; font: .7rem/1 var(--font-mono); }
 .complaint-steps [aria-current] { font-weight: 750; color: var(--emerald); }
+.complaint-steps [aria-current]::before { background: var(--emerald); color: var(--ink); }
 .complaint-evidence, .complaint-authority { min-width: 0; padding: var(--s2); border: 1px solid var(--border); border-radius: var(--radius); }
 .complaint-evidence legend { padding-inline: var(--s1); }
 .complaints summary { cursor: pointer; }
+@media (max-width: 768px) {
+  .complaint-steps { gap: 8px var(--s2); }
+  .complaint-evidence, .complaint-authority { padding: 14px; }
+}
+@media (max-width: 480px) {
+  .complaint-steps { flex-wrap: nowrap; overflow-x: auto; gap: 8px var(--s2); padding: 0 0 8px; white-space: nowrap; scroll-snap-type: x proximity; scrollbar-width: thin; }
+  .complaint-steps li { flex: none; scroll-snap-align: start; }
+  .complaints textarea, .complaints select { width: 100%; font-size: 16px; }
+  .complaint-evidence, .complaint-authority { padding: 12px; }
+}

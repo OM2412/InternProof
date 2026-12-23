@@ -7,7 +7,7 @@ import { Button, Field } from '../../shared/ui/controls'
 import { Alert, Card } from '../../shared/ui/feedback'
 import { OptionalAuthNote, WorkspaceIntro } from '../workspace/workspace-ui'
 import { apiOrigin } from '../../app/api-service'
-import { useOnline } from '../../app/connection'
+import { optionalApiProblem, optionalApiWakeMessage, useOnline } from '../../app/connection'
 import { ReportForm } from './report-form'
 import { ReportHistory } from './report-history'
 import { ResearchFeedback } from './research-feedback'
@@ -42,7 +42,7 @@ export function ReportsPage() {
         const campaigns = await api.catalog()
         if (!controller.signal.aborted) { setCatalog(campaigns); setAvailable(true) }
       } catch (error) {
-        if (!controller.signal.aborted) { setAvailable(false); setFailure(reportProblem(error)) }
+        if (!controller.signal.aborted) { setAvailable(false); setFailure(optionalApiProblem(error, reportProblem(error))) }
       }
     })()
     return () => controller.abort()
@@ -53,16 +53,21 @@ export function ReportsPage() {
     try { return await work() }
     catch (error) {
       if (error instanceof ReportRequestError && error.status === 401) setSession(undefined)
-      setFailure(reportProblem(error)); throw error
+      setFailure(optionalApiProblem(error, reportProblem(error))); throw error
     } finally { setBusy(false) }
   }
 
   return <div className="workspace-page">
-    <WorkspaceIntro label="Community reporting" title="Report a recruitment concern privately">An allegation is not a company finding. Only approved, aggregate campaign activity can appear publicly. No government or official submission takes place here.</WorkspaceIntro>
-    <OptionalAuthNote>Local scanning and tracking need no account. Private community reporting is optional and uses a short-lived OIDC API access token when the service is configured.</OptionalAuthNote>
+    <WorkspaceIntro label="Community reporting" title="Report a recruitment concern privately">Reports don't verify employers or file official complaints.</WorkspaceIntro>
+    <OptionalAuthNote>Optional OIDC access; local tools work without sign-up.</OptionalAuthNote>
+    <details className="workspace-disclosure">
+      <summary>How reporting works</summary>
+      <p className="workspace-disclosure__body">A configured identity provider and reporting service are required. Reports stay private unless reviewed and approved for aggregate campaign counts.</p>
+    </details>
     {failure && <Alert title="Reporting status" tone="warning" announce="assertive">{failure}</Alert>}
-    {apiOrigin && online && available === undefined && <p role="status">Checking intake availability…</p>}
-    {(!apiOrigin || !online || available === false) && <Card className="community-stack"><h2>Reporting is unavailable</h2><p>{!online ? 'Reconnect to open private community reporting.' : 'Intake requires a configured identity provider, migrated database, and enabled reporting service. Guest tools still work.'}</p>
+    {apiOrigin && online && available === undefined && <p role="status">{optionalApiWakeMessage}</p>}
+    {busy && <p role="status">{optionalApiWakeMessage}</p>}
+    {(!apiOrigin || !online || available === false) && <Card className="community-stack"><h2>Reporting is unavailable</h2><p>{!online ? 'Reconnect to open private reporting.' : 'Reporting needs configured identity, database, and service. Guest tools still work.'}</p>
       {apiOrigin && online && <Button variant="secondary" onClick={() => retry((value) => value + 1)}>Retry connection</Button>}</Card>}
     {apiOrigin && online && available && (!session ? <Card><form className="community-stack" onSubmit={(event) => {
       event.preventDefault()
@@ -72,7 +77,8 @@ export function ReportsPage() {
       const token = String(new FormData(form).get('token') ?? '').trim()
       form.reset()
       void run(async () => { const api = createReportClient(origin, token); const account = await api.account(); setSession({ api, account: account.id }) }).catch(() => {})
-    }}><h2>Open a private reporting session</h2><p>Use a short-lived API access token, not an ID token, password, or OTP. The token is held in memory for this page only.</p>
+    }}><h2>Open a private reporting session</h2><p>Use a short-lived API token, not a password, OTP, or ID token.</p>
+      <details className="workspace-disclosure"><summary>Token privacy</summary><p className="workspace-disclosure__body">The token stays in memory for this page only and is cleared when you disconnect or leave.</p></details>
       <Field type="password" label="OIDC API access token" name="token" maxLength={8000} autoComplete="off" required /><Button type="submit" disabled={busy}>Connect</Button>
     </form></Card> : <>
       <div className="community-actions" role="group" aria-label="Report tools">

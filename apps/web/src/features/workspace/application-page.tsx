@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { Button } from '../../shared/ui/controls'
 import { Dialog } from '../../shared/ui/dialog'
 import { Alert, EmptyState } from '../../shared/ui/feedback'
@@ -15,10 +16,11 @@ type View = 'list' | 'board'
 type Editor = { application?: ApplicationRecord }
 
 function Tracker({ applications }: { applications: ApplicationRecord[] }) {
+  const [searchParams, setSearchParams] = useSearchParams()
   const { write } = useWorkspace()
   const [view, setView] = useState<View>('list')
   const [showArchived, setShowArchived] = useState(false)
-  const [editor, setEditor] = useState<Editor | null>(null)
+  const [editor, setEditor] = useState<Editor | null>(() => searchParams.get('new') === '1' ? {} : null)
   const [deleting, setDeleting] = useState<ApplicationRecord | null>(null)
   const [pending, setPending] = useState(false)
   const [notice, setNotice] = useState('')
@@ -31,6 +33,14 @@ function Tracker({ applications }: { applications: ApplicationRecord[] }) {
   useEffect(() => {
     if (focusRequest) resultHeading.current?.focus()
   }, [focusRequest])
+  useEffect(() => {
+    if (searchParams.get('new') !== '1') return
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current)
+      next.delete('new')
+      return next
+    }, { replace: true })
+  }, [searchParams,setSearchParams])
 
   async function run(action: (repo: WorkspaceRepository) => Promise<void>, success: string, after?: () => void) {
     setError('')
@@ -71,7 +81,7 @@ function Tracker({ applications }: { applications: ApplicationRecord[] }) {
 
   const errorAlert = error && <Alert title="Could not save changes" tone="danger" announce="assertive">{error}</Alert>
   return <>
-    <div className="workspace-actions"><Button disabled={pending} onClick={() => openEditor()}>Add application</Button></div>
+    {(visible.length > 0 || showArchived) && <div className="workspace-actions"><Button disabled={pending} onClick={() => openEditor()}>Add application</Button></div>}
     <div className="workspace-toolbar">
       <div className="workspace-actions" role="group" aria-label="Application scope">
         <Button variant="secondary" aria-pressed={!showArchived} onClick={() => setShowArchived(false)}>Active ({active.length})</Button>
@@ -86,10 +96,11 @@ function Tracker({ applications }: { applications: ApplicationRecord[] }) {
     {!editor && !deleting && errorAlert}
     <section className="workspace-stack" aria-labelledby="tracker-results">
       <h2 id="tracker-results" ref={resultHeading} tabIndex={-1}>{showArchived ? 'Archived applications' : 'Active applications'}</h2>
-      {!visible.length ? <EmptyState title={showArchived ? 'Nothing archived' : 'No active applications'} description={showArchived ? 'Archived applications stay here until you restore or delete them.' : 'Add an application to track its deadline, stage changes, and private notes.'} />
+      {!visible.length ? <EmptyState title={showArchived ? 'Nothing archived' : 'No active applications'} description={showArchived ? 'Restore archived applications or delete them permanently.' : 'Track each application’s stage and deadline.'}
+        action={!showArchived && <Button disabled={pending} onClick={() => openEditor()}>Add an application</Button>} />
         : view === 'list' ? <ul className="workspace-application-list">{visible.map((item) => card(item, 'h3'))}</ul>
         : <>
-          {!showArchived && <p className="muted">To move a card, choose a new stage in its Move to menu, then select Move.</p>}
+          {!showArchived && <p className="muted">Choose a stage, then select Move.</p>}
           <div className="workspace-kanban">{applicationStatuses.map((status) => {
             const lane = visible.filter((item) => item.status === status)
             return <section key={status} className="workspace-lane" aria-labelledby={`lane-${status}`}>
@@ -114,7 +125,7 @@ function Tracker({ applications }: { applications: ApplicationRecord[] }) {
 
 export function ApplicationPage() {
   return <div className="workspace-page">
-    <WorkspaceIntro label="Tracker" title="Application tracker">Track opportunities from saved to submitted and beyond. Archive applications you want to retain without keeping them in your active view.</WorkspaceIntro>
+    <WorkspaceIntro label="Tracker" title="Application tracker">Track application stages and deadlines in your browser.</WorkspaceIntro>
     <WorkspaceData>{({ applications }) => <Tracker applications={applications} />}</WorkspaceData>
   </div>
 }

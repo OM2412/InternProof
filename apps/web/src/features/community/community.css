@@ -22,3 +22,13 @@
 .research-table table { width: 100%; border-collapse: collapse; text-align: start; }
 .research-table caption { text-align: start; padding-block: var(--s1); color: var(--muted); }
 .research-table :is(th,td) { padding: var(--s1); border-block-end: 1px solid var(--border); text-align: start; }
+@media (max-width: 768px) {
+  .community-actions { flex-wrap: nowrap; overflow-x: auto; align-items: center; padding-block-end: 6px; overscroll-behavior-inline: contain; }
+  .community-actions > * { flex: none; }
+  .community-stack, .community-live-card { padding: 14px; }
+}
+@media (max-width: 480px) {
+  .community-stack, .community-live-card { padding: 12px; }
+  .community-chart-grid { grid-template-columns: minmax(0, 1fr); }
+  .community-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -5,9 +5,9 @@ import { Icon } from '../../shared/ui/icon'
 import { Tabs } from '../../shared/ui/tabs'
 
 const campaigns = [
-  { title: 'The paid onboarding offer', channel: 'Email offer', signal: 'Upfront payment', quote: 'Pay the refundable training deposit today to confirm your seat.', reason: 'Payment is tied to accepting the offer. Ask for written terms and verify the request through a contact listed on the employer’s official site.' },
-  { title: 'The lookalike recruiter', channel: 'Direct message', signal: 'Unverified sender', quote: 'Continue your application at our new careers address.', reason: 'The sample address does not match the employer’s published domain. Start from the official careers page rather than following the message link.' },
-  { title: 'The instant shortlist', channel: 'Campus group post', signal: 'Early ID request', quote: 'Share your government ID in this chat to move straight to the final round.', reason: 'An informal channel requests sensitive information before the process is verified. Check who is collecting it and why before sharing anything.' },
+  { title: 'The paid onboarding offer', channel: 'Email offer', signal: 'Upfront payment', quote: 'Pay the refundable training deposit today to confirm your seat.', reason: 'Verify the request through a contact listed on the employer’s official site.' },
+  { title: 'The lookalike recruiter', channel: 'Direct message', signal: 'Unverified sender', quote: 'Continue your application at our new careers address.', reason: 'Compare this address with the employer’s published domain.' },
+  { title: 'The instant shortlist', channel: 'Campus group post', signal: 'Early ID request', quote: 'Share your government ID in this chat to move straight to the final round.', reason: 'Check who collects your ID and why before sharing.' },
 ] as const
 
 export function RecruitmentWatch() {
@@ -41,9 +41,9 @@ export function RecruitmentWatch() {
 
 type ReportState = 'Reviewed' | 'Pending' | 'Reported'
 const reportGroups = [
-  { state: 'Reviewed', tone: 'success', description: 'Evidence has been assessed. This is not a safety verdict.' },
-  { state: 'Pending', tone: 'warning', description: 'Awaiting review. No conclusion has been reached.' },
-  { state: 'Reported', tone: 'danger', description: 'A concern has been logged in the example dashboard; it is not a verified allegation or official complaint.' },
+  { state: 'Reviewed', tone: 'success', description: 'Reviewed evidence is not a safety verdict.' },
+  { state: 'Pending', tone: 'warning', description: 'Awaiting review; no conclusion yet.' },
+  { state: 'Reported', tone: 'danger', description: 'Example concern only; not a verified allegation or official complaint.' },
 ] as const
 const reports: readonly { title: string; note: string; state: ReportState }[] = [
   { title: 'Training deposit message', note: 'The payment request was highlighted for follow-up.', state: 'Reviewed' },
@@ -104,9 +104,9 @@ export function ExtensionPreview() {
 }
 
 const signals = [
-  { id: 'payment', label: 'Payment', quote: 'Pay a refundable training deposit', title: 'Payment before onboarding', detail: 'This asks for money before joining. “Refundable” is a claim, not a guarantee. Verify the employer and ask why payment is required before paying.' },
-  { id: 'urgency', label: 'Urgency', quote: 'before 6 p.m. today', title: 'A same-day deadline', detail: 'A short deadline leaves little time to check the request. Urgency alone is not proof of wrongdoing, but it should not replace independent verification.' },
-  { id: 'channel', label: 'Contact', quote: 'send the receipt in this chat', title: 'A receipt requested in chat', detail: 'A chat thread does not establish who is collecting the receipt. Find an official contact independently and check whether this is their process.' },
+  { id: 'payment', label: 'Payment', quote: 'Pay a refundable training deposit', title: 'Payment before onboarding', detail: 'Refundable is a claim, not a guarantee. Verify the request before paying.' },
+  { id: 'urgency', label: 'Urgency', quote: 'before 6 p.m. today', title: 'A same-day deadline', detail: 'Urgency is a reason to pause, not proof of wrongdoing.' },
+  { id: 'channel', label: 'Contact', quote: 'send the receipt in this chat', title: 'A receipt requested in chat', detail: 'Verify who requested the receipt before sharing it.' },
 ] as const
 
 export function ScanPreview() {
@@ -130,7 +130,7 @@ export function ScanPreview() {
       </div>
       <div className="preview-command">
         <Button aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>{open ? 'Hide sample findings' : 'Run sample scan'} <Icon name="arrow" size={17} /></Button>
-        <p role="status">{open ? 'Three example signals highlighted. Explore the reasoning below.' : 'Fixed example only · No uploads or analysis service'}</p>
+        <p role="status">{open ? 'Three example signals highlighted.' : 'Fictional sample · No uploads or analysis service'}</p>
       </div>
       <div id={id} hidden={!open}>
         <Tabs label="Highlighted evidence" items={[signalTab(signals[0]), signalTab(signals[1]), signalTab(signals[2])]} />

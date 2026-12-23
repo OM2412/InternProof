@@ -55,7 +55,7 @@ export function Founder() {
     <section className="editorial-section editorial-section--paper founder-story" aria-labelledby={sections.founder.id}>
       <div className="container founder-story__layout">
         <header className="founder-story__name">
-          <p className="eyebrow">08 / Founder story</p>
+          <p className="eyebrow">About / Founder story</p>
           <h2 id={sections.founder.id} tabIndex={-1}>Om Singh Jadon</h2>
           <p>Founder, InternProof</p>
         </header>
@@ -85,14 +85,21 @@ export function NightWatchProof() {
     <section className="editorial-section nightwatch-story" aria-labelledby={sections.nightwatch.id}>
       <div className="container">
         <header className="editorial-intro">
-          <p className="eyebrow">09 / Engineering proof</p>
+          <p className="eyebrow">04 / Engineering proof</p>
           <h2 id={sections.nightwatch.id} tabIndex={-1}>NightWatch</h2>
-          <p>NightWatch is the separate engineering workflow behind analyzer repairs. Its documented checkpoint recovery can resume eligible work from a saved state without repeating completed repair steps.</p>
+          <p>Durable checkpoints help NightWatch resume eligible repairs after a crash.</p>
         </header>
         <dl className="proof-strip" aria-label="Project-reported NightWatch engineering results">
           {proof.map(({ value, name }) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}
         </dl>
-        <div className="proof-notes"><p>Historical shift evidence, not a live feed. Successful checks do not count as merges.</p><ButtonLink to={routes.mission.path} variant="secondary">Open Mission Control <Icon name="arrow" size={16} /></ButtonLink></div>
+        <div className="proof-notes">
+          <p>Scheduled-window snapshot; not a live feed.</p>
+          <details className="editorial-more">
+            <summary>What the record shows</summary>
+            <p className="editorial-more__content">Historical schedule summary, not proof of uninterrupted six-hour execution. Successful checks do not count as merges.</p>
+          </details>
+          <ButtonLink to={routes.missionControl.path} variant="secondary">Open Mission Control <Icon name="arrow" size={16} /></ButtonLink>
+        </div>
       </div>
     </section>
   )
@@ -109,7 +116,7 @@ export function Faq() {
   return (
     <section className="editorial-section" aria-labelledby={sections.faq.id}>
       <div className="container editorial-split">
-        <header className="editorial-intro"><p className="eyebrow">11 / FAQ</p><h2 id={sections.faq.id} tabIndex={-1}>What’s available now?</h2><p>What you can try here, and what remains a preview.</p></header>
+        <header className="editorial-intro"><p className="eyebrow">More / FAQ</p><h2 id={sections.faq.id} tabIndex={-1}>What’s available now?</h2><p>What you can try here, and what remains a preview.</p></header>
         <div className="faq-list">
           {questions.map(({ question, answer }) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}
         </div>
@@ -135,7 +142,7 @@ export function ExtensionAvailability({ standalone = false }: { standalone?: boo
     <section className="editorial-section editorial-section--muted" aria-labelledby={sections.download.id}>
       <div className="container editorial-split">
         <header className="editorial-intro">
-          <p className="eyebrow">{standalone ? 'Tools / Extension availability' : '10 / Extension availability'}</p>
+          <p className="eyebrow">Tools / Extension availability</p>
           <Heading id={sections.download.id} tabIndex={-1}>Extension download</Heading>
           <p>Load the unpacked developer preview on desktop Chrome or Edge. This is a local review tool, not a store release or a guarantee that a listing is safe.</p>
           {online ? <a className="button button--primary" href={previewDownload} download>Download Chromium preview (.zip) <Icon name="arrow" size={17} /></a> : <p role="status">Reconnect to download the extension ZIP.</p>}

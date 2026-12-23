@@ -31,6 +31,7 @@
 .workspace-local-status p { color: var(--muted); font-size: .8125rem; }
 .workspace-sidebar__label { margin-block-end: var(--s2); padding-inline-start: var(--s2); color: var(--muted); font: .72rem/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: .12em; }
 .nav--workspace .nav__list { flex-direction: column; gap: var(--s1); }
+.nav--workspace { position: relative; }
 .workspace-main { min-width: 0; padding: var(--s6) 0 var(--s8) var(--s4); }
 .plain-page { display: grid; justify-items: start; gap: var(--s2); padding-block: var(--s8); }
 .plain-page h1 { font-size: clamp(2.5rem, 6vw, 4rem); letter-spacing: -.055em; }
@@ -39,16 +40,14 @@
 #main-content:focus:not(:focus-visible) { outline: none; }
 
 
-@media (max-width: 850px) {
-  .workspace-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+@media (max-width: 900px) {
+  .workspace-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; }
   .workspace-sidebar { position: relative; display: flex; justify-content: space-between; align-items: center; gap: var(--s2); padding: var(--s1) 0; border-right: 0; border-bottom: 1px solid var(--border); }
   .workspace-sidebar__label { margin: 0; padding: 0; }
   .nav--workspace .nav__toggle { display: inline-flex; }
   .nav--workspace .nav__list { display: none; }
-  .nav--workspace .nav__list--open { display: flex; z-index: 1; }
+  .nav--workspace .nav__list--open { display: flex; }
   .workspace-main { padding: var(--s4) 0 var(--s6); }
-}
-@media (max-width: 900px) {
   .site--workspace { --topbar-height: 73px; }
   .site-header__inner { min-height: 72px; }
   .nav--public .nav__toggle { display: inline-flex; }
@@ -63,7 +62,22 @@
 @media (min-width: 901px) {
   .nav--public .nav__list--open { position: static; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 }
-@media (min-width: 851px) {
+@media (max-width: 900px) {
+  .nav--workspace .nav__list--open {
+    inset: calc(100% + var(--s1)) 0 auto auto;
+    z-index: 40;
+    width: min(20rem, calc(100vw - 2 * var(--gutter)));
+    max-height: min(65dvh, 30rem);
+    overflow-y: auto;
+  }
+}
+@media (max-width: 480px) {
+  .site--workspace { --topbar-height: 65px; }
+  .site--workspace .site-header__inner { min-height: calc(var(--topbar-height) - 1px); }
+  .workspace-local-status { align-items: flex-start; gap: 6px 10px; padding-block: 10px; }
+  .workspace-local-status p { font-size: .75rem; }
+}
+@media (min-width: 901px) {
   .workspace-sidebar {
     position: sticky;
     top: var(--topbar-height);

@@ -6,8 +6,11 @@ import ts from 'typescript'
 import { createElement } from 'react'
 import { renderToReadableStream } from 'react-dom/server'
 import { matchRoutes, MemoryRouter } from 'react-router'
+import { optionalApiProblem, optionalApiWakeMessage } from '../src/app/connection.ts'
 import { routes } from '../src/app/routes.ts'
 import { historicalShift, nightwatchLinks, workflow } from '../src/features/nightwatch/evidence.ts'
+import { scannerSamples } from '../src/features/workspace/scanner-samples.ts'
+import { analyzePastedOpportunity } from '../src/features/workspace/analyzer-adapter.ts'
 
 // Use the existing compiler for SSR checks without Vite, browser permissions or API configuration.
 const sourceRoot = new URL('../src/', import.meta.url).href
@@ -99,4 +102,64 @@ test('terms render the required limitations and the compact footer works in publ
   assert.match(workspace, /Terms &amp; Conditions/u)
   assert.match(await render(routes.sync.path), /Optional OIDC Auth/u)
   assert.match(await render(routes.reports.path), /Optional OIDC Auth/u)
+})
+
+test('homepage has four complete destinations, a judge walkthrough, and an honest NightWatch link', async () => {
+  const home = await render(routes.home.path)
+  for (const anchor of ['scan-demo', 'application-tracker', 'methodology', 'nightwatch']) {
+    assert.ok(home.includes(`href="#${anchor}"`), anchor)
+  }
+  assert.ok(home.includes(`href="${routes.reviews.path}"`))
+  assert.match(home, /Scan an offer now/u)
+  assert.match(home, /NightWatch 6-hour record/u)
+  const indexStart = home.indexOf('aria-label="On this page"')
+  assert.notEqual(indexStart, -1)
+  const hero = home.slice(0, indexStart)
+  assert.equal([...hero.matchAll(/<a\b[^>]*class="[^"]*button--primary[^"]*"[^>]*>/gu)].length, 1)
+  assert.match(home, /3-Step Judge Walkthrough/u)
+  assert.match(home, /Paste offer/u)
+  assert.match(home, /Check fee signals/u)
+  assert.match(home, /Save or draft report/u)
+  assert.match(home, /href="\/mission-control"/u)
+  assert.match(home, /Historical schedule summary, not proof of uninterrupted six-hour execution/u)
+  assert.match(await render(routes.missionControl.path), /Historical playback/u)
+})
+
+test('scanner sample buttons fill fictional examples with expected analyzer classifications', async () => {
+  const scanner = await render(routes.reviews.path)
+  assert.match(scanner, /Fictional samples/u)
+  assert.match(scanner, /Try fee trap/u)
+  assert.match(scanner, /Try stipend offer/u)
+  assert.match(scanner, /Scan wording/u)
+  assert.equal(analyzePastedOpportunity(scannerSamples.refundableFeeTrap).kind, 'payment demand')
+  assert.equal(analyzePastedOpportunity(scannerSamples.legitStipendOffer).kind, 'no-fee statement')
+})
+
+test('mobile workspace navigation stays collapsed and the layout avoids page-wide horizontal overflow', async () => {
+  const scanner = await render(routes.reviews.path)
+  assert.match(scanner, /aria-label="Workspace menu"/u)
+  const layout = readFileSync(new URL('../src/styles/layout.css', import.meta.url), 'utf8')
+  const base = readFileSync(new URL('../src/styles/base.css', import.meta.url), 'utf8')
+  const workspace = readFileSync(new URL('../src/features/workspace/workspace.css', import.meta.url), 'utf8')
+  assert.match(layout, /@media \(max-width: 900px\)[\s\S]*?\.nav--workspace \.nav__list \{ display: none; \}/u)
+  assert.match(layout, /max-height: min\(65dvh, 30rem\)/u)
+  assert.match(base, /overflow-x: clip/u)
+  assert.match(workspace, /@media \(max-width: 480px\)[\s\S]*?\.workspace-main \.card \{ padding: 12px; \}/u)
+})
+
+test('optional API wake messages replace only network-timeout failures', () => {
+  assert.equal(optionalApiProblem({ code: 'offline' }, 'generic failure'), optionalApiWakeMessage)
+  assert.equal(optionalApiProblem({ status: 0 }, 'generic failure'), optionalApiWakeMessage)
+  assert.equal(optionalApiProblem({ status: 401 }, 'expired token'), 'expired token')
+  assert.equal(optionalApiProblem({ status: 503 }, 'reporting prerequisites are unavailable'), 'reporting prerequisites are unavailable')
+  assert.match(optionalApiWakeMessage, /free tier cold start can take ~30s/u)
+  assert.match(optionalApiWakeMessage, /Local scanning and tracking continue working offline/u)
+})
+
+test('Mission Control uses balanced stat and workflow grids at desktop, tablet and mobile widths', () => {
+  const styles = readFileSync(new URL('../src/features/nightwatch/mission.css', import.meta.url), 'utf8')
+  assert.match(styles, /\.mission-metrics, \.mission-workflow \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\); \}/u)
+  assert.match(styles, /@media \(max-width: 900px\) \{\s*\.mission-metrics, \.mission-workflow \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}\s*\}/u)
+  assert.match(styles, /@media \(max-width: 620px\) \{\s*\.mission-metrics, \.mission-workflow \{ grid-template-columns: minmax\(0, 1fr\); \}\s*\}/u)
+  assert.match(styles, /@media \(max-width: 768px\)[\s\S]*?\.mission-metrics, \.mission-workflow, \.mission-outcomes \{ grid-template-columns: minmax\(0, 1fr\); \}/u)
 })

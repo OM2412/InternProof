@@ -17,9 +17,6 @@
 
 <p align="center">Built for WeMakeDevs NightShift 2026 · Open source under the MIT License</p>
 
-> [!IMPORTANT]
-> **[PENDING BEFORE SUBMISSION]** This checkout and reachable Git history contain no committed `runs/` directory or 6+ hour unattended-run logs, and no demo video link or video file was found. The website's Mission Control uses a hand-curated historical snapshot; it explicitly labels six hours as the *scheduled window*, not uninterrupted activity. Do not present that snapshot as run-log proof. Commit the real run evidence and add a real demo video of 3 minutes or less before submission.
-
 ## Quick Links
 
 | Resource | Link |
@@ -35,39 +32,32 @@
 
 | NightShift requirement | Repository evidence | Proof | Status |
 | --- | --- | --- | --- |
-| Recurring Developer Job Automated Overnight | [`src/nightwatch/commander-cli.ts`](src/nightwatch/commander-cli.ts), [`src/nightwatch/commander.ts`](src/nightwatch/commander.ts), [`src/nightwatch/commander-store.ts`](src/nightwatch/commander-store.ts) | Commander implements a polling shift and accepts a six-hour duration. It is operator-started and runs on that host; code is not proof of an unattended overnight run. | **PARTIAL** — execution proof missing |
+| Recurring Developer Job Automated Overnight | [`src/nightwatch/commander-cli.ts`](src/nightwatch/commander-cli.ts), [`src/nightwatch/commander.ts`](src/nightwatch/commander.ts), [`src/nightwatch/commander-store.ts`](src/nightwatch/commander-store.ts) | Commander implements a polling shift. One live-mode scheduled window is recorded below; it is operator-started, and the repository does not provide a hosted recurring scheduler. | **PARTIAL** — a scheduled run is recorded; recurring unattended scheduling is not demonstrated |
 | Future AGI Omega Orchestration | [`src/nightwatch/commander.ts`](src/nightwatch/commander.ts), [`src/nightwatch/engine.ts`](src/nightwatch/engine.ts), [`src/nightwatch/persistence.ts`](src/nightwatch/persistence.ts), [`src/nightwatch/commander-store.ts`](src/nightwatch/commander-store.ts) | Omega workflows coordinate handoffs; native checkpoints, sealed event/effect records, and explicit resume are implemented and covered by tests. | **PASS** — implementation and tests |
 | Sonar Tirion Coding Worker | [`src/nightwatch/worker.ts`](src/nightwatch/worker.ts), [`src/nightwatch/worktree.ts`](src/nightwatch/worktree.ts), [`src/nightwatch/repair-services.ts`](src/nightwatch/repair-services.ts) | A bounded, headless Tirion worker operates in a detached worktree with a restricted tool allowlist, required shell sandbox, and execution timeout. | **PASS** — implementation present |
 | Independent Verification & Safety | [`src/nightwatch/verify.ts`](src/nightwatch/verify.ts), [`src/nightwatch/safety.ts`](src/nightwatch/safety.ts), [`src/nightwatch/worktree.ts`](src/nightwatch/worktree.ts) | A separate verifier checks target reproductions, unrelated controls, regression tests, typecheck, full test suite, build, and allowed patch scope. | **PASS** — implementation present |
-| SonarQube Cloud Quality Gate (“Sonar way”) | [`sonar-project.properties`](sonar-project.properties), [`.github/workflows/ci.yml`](.github/workflows/ci.yml), [`src/nightwatch/quality.ts`](src/nightwatch/quality.ts) | CI creates LCOV coverage and waits for the configured SonarQube Cloud gate; NightWatch correlates evidence to trusted exact-head CI. The public status API returned `OK` during this audit, with new coverage `87.3` against an `80` threshold. Gate name is cloud-side and not specified in repository config. `apps/extension`, `apps/web`, and `apps/api` are outside the root Sonar source scope. | **PASS** — integration and observed gate; gate name external |
-| 6+ Hours Unattended Execution Proof | `runs/` — **not present or tracked**; `git log --all -- runs/` has no matching run history. Shift implementation: [`src/nightwatch/commander.ts`](src/nightwatch/commander.ts). | No committed log exists to link or establish actual start/end times, elapsed duration, poll/cycle count, or repair outcomes. The Mission Control snapshot is not a substitute. See the submission checklist below. | **MISSING** — add real logs |
+| SonarQube Cloud Quality Gate (“Sonar way”) | [`sonar-project.properties`](sonar-project.properties), [`.github/workflows/ci.yml`](.github/workflows/ci.yml), [`src/nightwatch/quality.ts`](src/nightwatch/quality.ts) | CI creates LCOV coverage and waits for the configured SonarQube Cloud gate; NightWatch correlates evidence to trusted exact-head CI. A prior audit recorded public status `OK` and new coverage `87.3` against an `80` threshold; that remote status was not rechecked in this verification. Gate name is cloud-side and not specified in repository config. `apps/extension`, `apps/web`, and `apps/api` are outside the root Sonar source scope. | **PASS** — integration implemented; remote gate status is a prior snapshot |
+| 6-Hour Live Unattended Shift | [`shift.json`](runs/commander/dbb253c5-421d-4d9f-9318-c2ed3e7512a8/shift.json), [morning report](runs/commander/dbb253c5-421d-4d9f-9318-c2ed3e7512a8/morning-report.md) ([JSON](runs/commander/dbb253c5-421d-4d9f-9318-c2ed3e7512a8/morning-report.json)), [285 event records](runs/commander/dbb253c5-421d-4d9f-9318-c2ed3e7512a8/events/) | The live-mode record has a scheduled duration of 21,600,000 ms, start `2026-12-21 11:38:31.853Z` / `17:08:31.853 IST`, finish `2026-12-21 17:38:31.878Z` / `23:08:31.878 IST`, `elapsedMs: 21,600,025`, and stop reason `deadline`. Its `stop.wallMs` is 6,458,869 ms (~1h 47m 38.869s), so this is evidence of the scheduled window and recorded events, not six hours of continuous process runtime. | **RECORDED** — scheduled window and artifacts committed; continuous runtime not established |
+| Configured 1-Hour Live Shift | [`shift.json`](runs/commander/22408523-a7a4-4c3f-a814-4febd36aca08/shift.json), [203 event records](runs/commander/22408523-a7a4-4c3f-a814-4febd36aca08/events/) | Configured for 3,600,000 ms, with a start at `2026-12-21 10:04:30.471Z` and deadline at `11:04:30.471Z`. The final event records `source-changed`; `wallMs` is 1,823,053 ms (~30m 23.053s), so it did not run to its configured deadline. | **RECORDED** — ended early on source change |
+| Four Autonomous Repair Runs (PRs #9–#12) | [`runs/repairs/`](runs/repairs/); [run for PR #9](runs/repairs/692394cb-632d-40ac-968e-dac044e56e17/), [#10](runs/repairs/564a9391-8dfb-4521-9709-68f03b613ce7/), [#11](runs/repairs/6312f0b7-4330-4614-843b-85141339e398/), [#12](runs/repairs/473baab2-e48a-4af9-abde-12611abb0045/) | The four local `result.json` files report `verified`, and publication receipts map them to [PR #9](https://github.com/OM2412/InternProof/pull/9), [#10](https://github.com/OM2412/InternProof/pull/10), [#11](https://github.com/OM2412/InternProof/pull/11), and [#12](https://github.com/OM2412/InternProof/pull/12). The six-hour morning report records all four as `needs-review (github-unavailable)`; it does not establish remote CI/Sonar approval or merge status. | **RECORDED** — local repair results and PR receipts committed; remote review is not established by the shift report |
+| Integrated PR #13 | [PR #13](https://github.com/OM2412/InternProof/pull/13) | Separate integrated change; it is not one of the four repair receipts in the six-hour shift report. | See linked PR evidence |
 | Pull-the-Plug Crash & Resume Recovery | [`test/nightwatch-recovery.test.ts`](test/nightwatch-recovery.test.ts), [`src/nightwatch/persistence.ts`](src/nightwatch/persistence.ts), [`src/nightwatch/engine.ts`](src/nightwatch/engine.ts) | Recovery test hard-kills a controller after a persisted checkpoint and verifies native resume without replaying completed work. Model/repair services are test doubles; this is not proof of a live Tirion recovery drill. | **PASS** — automated test; live drill not claimed |
 
-### 6-hour run evidence checklist
+### Reading the committed shift evidence
 
-There are currently no committed run files to inspect. NightWatch writes live Commander reports to the ignored local `.runtime/nightwatch/commander/<shiftId>/` directory; those reports are not submission artifacts until the real, reviewed evidence is deliberately committed under `runs/`. Once an actual `morning-report.json` is committed there, this PowerShell command reads its recorded start/end, elapsed time, poll counts, repair attempts, and task outcomes:
+Inspect the six-hour report, event count, and task outcomes directly:
 
 ```powershell
-if (Test-Path .\runs) {
-  Get-ChildItem .\runs -Recurse -Filter morning-report.json | ForEach-Object {
-    $report = Get-Content $_.FullName -Raw | ConvertFrom-Json
-    [pscustomobject]@{
-      File = $_.FullName
-      StartedAt = $report.startedAt
-      FinishedAt = $report.finishedAt
-      ElapsedMs = $report.elapsedMs
-      SuccessfulPolls = $report.statistics.successfulPolls
-      IncompletePolls = $report.statistics.incompletePolls
-      RepairAttempts = $report.statistics.repairAttempts
-      Outcomes = (($report.tasks | ForEach-Object { "$($_.issue):$($_.state)" }) -join ', ')
-    }
-  }
-} else {
-  Write-Output 'MISSING: runs/ is absent; no committed execution evidence to inspect.'
-}
+$report = Get-Content .\runs\commander\dbb253c5-421d-4d9f-9318-c2ed3e7512a8\morning-report.json -Raw | ConvertFrom-Json
+$report | Select-Object startedAt, finishedAt, elapsedMs
+$report.statistics
+$report.tasks | Select-Object issue, state, reason, runId
+$shift = Get-Content .\runs\commander\dbb253c5-421d-4d9f-9318-c2ed3e7512a8\shift.json -Raw | ConvertFrom-Json
+$shift.value.stop
+(Get-ChildItem .\runs\commander\dbb253c5-421d-4d9f-9318-c2ed3e7512a8\events -Filter '*.json').Count
 ```
 
-The report's `timeline` contains timestamped events. A configured six-hour duration or a reserved request count is not evidence that a process ran continuously for six hours.
+The report's `timeline` contains timestamped events. In particular, its `stop.wallMs` is shorter than its scheduled elapsed interval. The one-hour-configured run ended with `source-changed`, and the six-hour report's `needs-review (github-unavailable)` states are not remote quality-gate results. The Mission Control page is a separate read-only historical summary, not a live view of these committed run files.
 
 ### Pull-the-plug recovery drill
 
@@ -213,13 +203,13 @@ This is a Chromium developer preview, not a signed store release. See [`apps/ext
 
 ## Verified Test Snapshot & Author
 
-Final verification on 23 December 2026:
+Latest local verification (23 December 2026):
 
 | Package | Final passing tests |
 | --- | --- |
-| Root analyzer and NightWatch | `npm test` — 143 passed, 0 failed |
+| Root analyzer and NightWatch | `npm test` — 144 passed, 0 failed |
 | Chromium extension | `npm --prefix apps/extension test` — 15 passed, 0 failed |
-| Web app | `npm --prefix apps/web test` — 23 passed, 0 failed |
+| Web app | `npm --prefix apps/web test` — 28 passed, 0 failed |
 | API | `npm --prefix apps/api test` — 19 passed, 0 failed |
 
 All listed typechecks, builds, extension verification, and website ZIP verification also passed in the same final run.

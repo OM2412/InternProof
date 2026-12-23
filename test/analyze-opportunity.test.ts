@@ -58,3 +58,24 @@ test('false-positive protections hold for denials, employer-paid fees, stipends,
   assert.equal(courseResult.kind, 'paid course');
   assertEvidence(paidCourse, courseResult, 'a paid training course costing ₹4,999');
 });
+
+test('analysis is deterministic and never sends supplied listing text over the network', () => {
+  const listing = 'Private listing note 🌱: You must pay a refundable registration fee of ₹2,500.'
+  const originalFetch = globalThis.fetch;
+  let fetchCalls = 0;
+  globalThis.fetch = async () => {
+    fetchCalls += 1;
+    throw new Error('analyzer must not make network requests');
+  };
+
+  try {
+    const first = analyzeOpportunity(listing);
+    const second = analyzeOpportunity(listing);
+    assert.deepEqual(second, first);
+    assert.equal(first.kind, 'payment demand');
+    assertEvidence(listing, first, 'You must pay a refundable registration fee of ₹2,500');
+    assert.equal(fetchCalls, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
