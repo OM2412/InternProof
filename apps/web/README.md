@@ -4,7 +4,7 @@ A React, TypeScript, and Vite frontend with a public editorial landing page, a l
 
 ## AI-Assisted Engineering
 
-Tirion, powered by GPT-6.2-Sol, was the primary coding agent; Omega, connected to Gemini 2.5 Flash, orchestrated agent workflows. The maintainer directed and reviewed the work. GitHub Copilot assisted with selected frontend and documentation updates where applicable.
+Development was human-directed and AI-assisted: Tirion (GPT-6.2-Sol) handled primary coding, Omega (Gemini 2.5 Flash) orchestrated agent workflows, and the maintainer set the scope and reviewed changes. GitHub Copilot assisted with selected frontend and documentation updates.
 
 ## Product Demo
 
