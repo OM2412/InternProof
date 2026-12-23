@@ -150,7 +150,7 @@ test('terms render the required limitations and the compact footer works in publ
 
 test('homepage has four complete destinations, a judge walkthrough, and an honest NightWatch link', async () => {
   const home = await render(routes.home.path)
-  for (const anchor of ['scan-demo', 'application-tracker', 'methodology', 'nightwatch']) {
+  for (const anchor of ['product-demo', 'scan-demo', 'application-tracker', 'methodology', 'nightwatch']) {
     assert.ok(home.includes(`href="#${anchor}"`), anchor)
   }
   assert.ok(home.includes(`href="${routes.reviews.path}"`))
@@ -188,6 +188,39 @@ test('homepage has four complete destinations, a judge walkthrough, and an hones
   assert.match(overviewStyles, /\.editorial-resource-grid \{ display: grid; grid-template-columns: repeat\(auto-fit, minmax/u)
   assert.match(overviewStyles, /\.extension-availability__title \{[^}]*font-size: clamp\(1\.75rem, 3vw, 2\.5rem\)/u)
   assert.match(await render(routes.missionControl.path), /Historical playback/u)
+})
+
+test('homepage product demo and founder links are accessible, responsive, and safe', async () => {
+  const home = await render(routes.home.path)
+  const walkthroughStart = home.indexOf('3-Step Judge Walkthrough')
+  const demoStart = home.indexOf('id="product-demo"')
+  const scanStart = home.indexOf('aria-labelledby="scan-demo"')
+  assert.ok(walkthroughStart >= 0 && demoStart > walkthroughStart && scanStart > demoStart)
+
+  const demo = home.slice(demoStart, scanStart)
+  assert.match(demo, /See InternProof in action\./u)
+  assert.match(demo, /<iframe\b[^>]*src="https:\/\/www\.youtube-nocookie\.com\/embed\/KnOECHaa228"/u)
+  assert.match(demo, /title="InternProof product demonstration"/u)
+  assert.match(demo, /loading="lazy"/u)
+  assert.match(demo, /referrerPolicy="strict-origin-when-cross-origin"/u)
+  assert.match(demo, /allowFullScreen=""/u)
+  assert.doesNotMatch(demo, /youtube-nocookie\.com\/embed\/KnOECHaa228\?[^"]*autoplay=/u)
+  assert.match(demo, /href="https:\/\/youtu\.be\/KnOECHaa228" target="_blank" rel="noopener noreferrer"/u)
+
+  const linkedin = 'https://www.linkedin.com/in/om-singh-jadon-b92679314/'
+  assert.match(home, new RegExp(`<a class="button button--secondary" href="${linkedin.replaceAll('/', '\\/')}".*?>\\s*Connect on LinkedIn`, 'u'))
+  assert.ok(home.includes(`href="${linkedin}" target="_blank" rel="noopener noreferrer" aria-label="Om Singh Jadon on LinkedIn"`))
+  const styles = readFileSync(new URL('../src/features/overview/overview.css', import.meta.url), 'utf8')
+  assert.match(styles, /\.editorial-demo__frame \{[^}]*aspect-ratio: 16 \/ 9/u)
+  assert.match(styles, /@media \(max-width: 950px\)[\s\S]*?\.editorial-demo__layout \{ grid-template-columns: minmax\(0, 1fr\); \}/u)
+
+  const rootReadme = readFileSync(new URL('../../../README.md', import.meta.url), 'utf8')
+  assert.match(rootReadme, /\[!\[Watch the InternProof demo\]\(https:\/\/img\.youtube\.com\/vi\/KnOECHaa228\/hqdefault\.jpg\)\]\(https:\/\/youtu\.be\/KnOECHaa228\)/u)
+  assert.match(rootReadme, /\[Watch the InternProof product demonstration on YouTube\.\]\(https:\/\/youtu\.be\/KnOECHaa228\)/u)
+  const webReadme = readFileSync(new URL('../README.md', import.meta.url), 'utf8')
+  assert.match(webReadme, /https:\/\/youtu\.be\/KnOECHaa228/u)
+  assert.match(webReadme, /https:\/\/intern-proof-nine\.vercel\.app\//u)
+  assert.match(webReadme, /https:\/\/github\.com\/OM2412\/InternProof/u)
 })
 
 test('scanner sample buttons fill fictional examples with expected analyzer classifications', async () => {

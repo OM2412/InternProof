@@ -67,6 +67,9 @@ export function Founder() {
           <h3>Make it easier to ask for proof.</h3>
           <p>A fee, an urgent deadline, or an unexpected request for ID can leave a student deciding without enough information. Om Singh Jadon built InternProof to make the next check clearer: highlight the exact wording, keep it alongside the source, and explain what to verify independently.</p>
           <p>InternProof is an independent project. It helps students assess recruitment evidence; it doesn’t certify employers or file complaints.</p>
+          <a className="button button--secondary" href="https://www.linkedin.com/in/om-singh-jadon-b92679314/" target="_blank" rel="noopener noreferrer">
+            Connect on LinkedIn <Icon name="diagonal" size={16} />
+          </a>
           <a className="editorial-back-link" href={`${routes.home.path}#overview-title`}><Icon name="arrow" size={16} /> Back to overview</a>
         </div>
       </div>

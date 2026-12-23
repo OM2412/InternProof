@@ -11,6 +11,7 @@ import { ApplicationPreview, ComplaintPreview, ExtensionAvailability, Faq, Found
 import './overview.css'
 
 const index = [
+  { id: 'product-demo', label: 'Demo' },
   { id: sections.scan.id, label: 'Scan' },
   { id: sections.tracker.id, label: 'Save' },
   { id: sections.method.id, label: 'Verify' },
@@ -139,6 +140,28 @@ export function HomePage() {
           <summary>Use the scanner offline</summary>
           <div className="editorial-more__content"><OfflineSetup /></div>
         </details>
+      </section>
+      <section className="editorial-section editorial-demo" id="product-demo" aria-labelledby="product-demo-title">
+        <div className="container editorial-demo__layout">
+          <header className="editorial-intro editorial-demo__intro">
+            <p className="eyebrow">Product Demo</p>
+            <h2 id="product-demo-title">See InternProof in action.</h2>
+            <p>Explore how InternProof helps students review recruitment evidence, understand payment-related signals, and organize their next steps.</p>
+            <a className="button button--secondary" href="https://youtu.be/KnOECHaa228" target="_blank" rel="noopener noreferrer">
+              Watch on YouTube <Icon name="diagonal" size={16} />
+            </a>
+          </header>
+          <div className="editorial-demo__frame">
+            <iframe
+              src="https://www.youtube-nocookie.com/embed/KnOECHaa228"
+              title="InternProof product demonstration"
+              loading="lazy"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+            />
+          </div>
+        </div>
       </section>
       <Story section={sections.scan} number="01" title="Scan a listing." intro="Paste an offer; check exact fee and stipend wording.">
         <ScanPreview />

@@ -17,6 +17,12 @@
 
 <p align="center">Built for WeMakeDevs NightShift 2026 · Open source under the MIT License</p>
 
+## Product Demo
+
+[![Watch the InternProof demo](https://img.youtube.com/vi/KnOECHaa228/hqdefault.jpg)](https://youtu.be/KnOECHaa228)
+
+[Watch the InternProof product demonstration on YouTube.](https://youtu.be/KnOECHaa228)
+
 ## Quick Links
 
 | Resource | Link |
@@ -24,7 +30,7 @@
 | Live Web App | [intern-proof-nine.vercel.app](https://intern-proof-nine.vercel.app/) |
 | Live API Health | [internproof-api.onrender.com/health](https://internproof-api.onrender.com/health) — liveness only; [`/ready`](https://internproof-api.onrender.com/ready) checks database and migration readiness. |
 | Extension Download | [Download the Chromium preview ZIP](https://intern-proof-nine.vercel.app/downloads/internproof-chromium-preview.zip) |
-| Demo Video (3 minutes or less) | **[PENDING BEFORE SUBMISSION — add the published video URL]** |
+| Product Demo | [Watch the InternProof demonstration on YouTube](https://youtu.be/KnOECHaa228) |
 | SonarQube Cloud Dashboard | [Project `OM2412_InternProof`](https://sonarcloud.io/project/overview?id=OM2412_InternProof) |
 | Repository | [github.com/OM2412/InternProof](https://github.com/OM2412/InternProof) |
 

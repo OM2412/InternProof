@@ -2,6 +2,12 @@
 
 A React, TypeScript, and Vite frontend with a public editorial landing page, a local-first student workspace, and an opt-in integration with the sibling API. Guest tools require no account, backend, or API keys. Use Node.js 24.x (the same major as the root project) and npm.
 
+## Product Demo
+
+[![Watch the InternProof demo](https://img.youtube.com/vi/KnOECHaa228/hqdefault.jpg)](https://youtu.be/KnOECHaa228)
+
+[Watch the product demonstration on YouTube](https://youtu.be/KnOECHaa228) · [Live website](https://intern-proof-nine.vercel.app/) · [GitHub project](https://github.com/OM2412/InternProof)
+
 ## Run locally
 
 From the repository root:

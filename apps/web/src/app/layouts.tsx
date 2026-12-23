@@ -47,6 +47,7 @@ function Footer() {
           <ul className="site-footer__links">
             <li><Link to={routes.privacy.path}>Privacy &amp; Limitations</Link></li>
             <li><Link to={routes.terms.path}>Terms &amp; Conditions</Link></li>
+            <li><a href="https://www.linkedin.com/in/om-singh-jadon-b92679314/" target="_blank" rel="noopener noreferrer" aria-label="Om Singh Jadon on LinkedIn">LinkedIn</a></li>
             <li><a href="https://github.com/OM2412/InternProof" target="_blank" rel="noopener noreferrer">GitHub</a></li>
           </ul>
         </nav>
