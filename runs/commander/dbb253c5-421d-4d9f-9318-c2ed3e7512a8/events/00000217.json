@@ -1,0 +1,11 @@
+{
+  "value": {
+    "at": 1797868286081,
+    "role": "quality-guardian",
+    "kind": "quality.monitoring-failed",
+    "detail": {
+      "code": "timeout"
+    }
+  },
+  "digest": "696fe655eeb73c287d67a60c42815d1f084c7fbd5c03161cc33d69aee0b7837c"
+}

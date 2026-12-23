@@ -1,0 +1,44 @@
+diff --git a/src/analyze-opportunity.ts b/src/analyze-opportunity.ts
+index 3fac2df..55ad745 100644
+--- a/src/analyze-opportunity.ts
++++ b/src/analyze-opportunity.ts
+@@ -32,7 +32,8 @@ function signal(body: string): RegExp {
+ 
+ const noFeeRules = [
+   signal(String.raw`(?:${employer}\s+)?(?:never|do(?:es)?\s+not|don['’]t|doesn['’]t|will\s+not|won['’]t)\s+charge\s+(?:${applicant}\s+)?${pricedFee}`),
+-  signal(String.raw`(?:there\s+(?:is|are)\s+)?no\s+(?:${fee}|payment)${feeAmount}(?:\s+(?:(?:is|are)\s+)?(?:charged|required|due))?`),
++  // In “no registration fee refund”, “no” modifies the refund, not the fee.
++  signal(String.raw`(?:there\s+(?:is|are)\s+)?no\s+(?:${fee}|payment)(?![\s-]+refunds?${rightEdge})${feeAmount}(?:\s+(?:(?:is|are)\s+)?(?:charged|required|due))?`),
+   signal(String.raw`(?:${applicant}\s+)?(?:(?:do\s+not|don['’]t)\s+(?:have|need)|(?:are|is)\s+not\s+required)\s+to\s+pay\s+${pricedFee}`),
+   signal(String.raw`${pricedFee}\s+(?:is|are)\s+(?:not\s+(?:charged|required|due)|waived)`),
+ ];
+diff --git a/test/nightwatch-issue-4.test.ts b/test/nightwatch-issue-4.test.ts
+index 07581f7..595e219 100644
+--- a/test/nightwatch-issue-4.test.ts
++++ b/test/nightwatch-issue-4.test.ts
+@@ -8,3 +8,25 @@ test('issue #4: a real fee waiver is distinct from a refund policy', () => {
+   assert.equal(kind, 'no-fee statement');
+   assert.deepEqual(evidence, { start: 0, end: text.length, text });
+ });
++
++test('issue #4: denying a registration fee refund neither waives nor requires the fee', () => {
++  const { kind, evidence } = analyzeOpportunity('No registration fee refund is available.');
++  assert.equal(kind, 'insufficient evidence');
++  assert.equal(evidence, null);
++});
++
++test('issue #4: an affirmative registration fee demand retains its exact evidence', () => {
++  const text = 'You must pay a registration fee of ₹500';
++  const { kind, evidence } = analyzeOpportunity(`${text}.`);
++  assert.equal(kind, 'payment demand');
++  assert.deepEqual(evidence, { start: 0, end: text.length, text });
++});
++
++test('issue #4: a refund denial does not hide a separate waiver in the same clause', () => {
++  const text = 'no application fee is required';
++  const input = `🌙 No registration fee refunds are available, and ${text}.`;
++  const { kind, evidence } = analyzeOpportunity(input);
++  const start = input.indexOf(text);
++  assert.equal(kind, 'no-fee statement');
++  assert.deepEqual(evidence, { start, end: start + text.length, text });
++});

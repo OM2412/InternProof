@@ -1,0 +1,18 @@
+{
+  "value": {
+    "at": 1797854275773,
+    "role": "quality-guardian",
+    "kind": "repair.result",
+    "detail": {
+      "status": "verified"
+    },
+    "task": {
+      "issue": 4,
+      "attempt": 1,
+      "state": "locally-verified",
+      "runId": "6312f0b7-4330-4614-843b-85141339e398",
+      "patchSha256": "08dc95e0aad5282be5c57157e233fe992ed8ff598a91ad1721fecb3c78a8bca2"
+    }
+  },
+  "digest": "dedb877f1f7b8c55d3eb2c491e3ac592fddd796875e63edc35a68f6cc8d8af83"
+}

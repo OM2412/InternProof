@@ -1,0 +1,4183 @@
+{
+  "shiftId": "dbb253c5-421d-4d9f-9318-c2ed3e7512a8",
+  "sourceRevision": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+  "mode": "live",
+  "startedAt": "2026-12-21T11:38:31.853Z",
+  "deadline": "2026-12-21T17:38:31.853Z",
+  "finishedAt": "2026-12-21T17:38:31.878Z",
+  "elapsedMs": 21600025,
+  "simulatedElapsedMs": null,
+  "stop": {
+    "stop": "deadline",
+    "wallMs": 6458869
+  },
+  "configuration": {
+    "offline": false,
+    "durationMs": 21600000,
+    "pollMs": 300000,
+    "maxRepairs": 4,
+    "maxTasks": 5,
+    "publish": true,
+    "baseBranch": "main"
+  },
+  "taskCounts": {
+    "needs-review": 4,
+    "queued": 1
+  },
+  "statistics": {
+    "successfulPolls": 9,
+    "incompletePolls": 2,
+    "authenticatedPolls": 9,
+    "anonymousPolls": 0,
+    "monitoringRequestsReserved": 135,
+    "repairClaims": 4,
+    "repairAttempts": 4,
+    "repairBudgetExhausted": true,
+    "strategistCallStarts": 4,
+    "codingWorkerStarts": 4,
+    "simulatedWorkerStarts": 0,
+    "modelCalls": "unavailable",
+    "cost": "unavailable",
+    "recoveryAttempts": 0,
+    "duplicatesAvoided": 0,
+    "completedReceiptsRecovered": 0
+  },
+  "tasks": [
+    {
+      "issue": 3,
+      "attempt": 1,
+      "state": "needs-review",
+      "runId": "692394cb-632d-40ac-968e-dac044e56e17",
+      "patchSha256": "3b4d65cfab17bc57e4e364cac6ea34c4f45dd6e19331277841eb80ac95b29e76",
+      "reason": "github-unavailable",
+      "publicationChecks": 1,
+      "publication": {
+        "branch": "nightwatch/candidate/issue-3/692394cb-632d-40ac-968e-dac044e56e17",
+        "sha": "77aff5695a32c86cc5ed81606e6f1e3f17bb2abf",
+        "pr": 9,
+        "url": "https://github.com/OM2412/InternProof/pull/9"
+      },
+      "evidence": {
+        "checkedAt": "2026-12-21T15:51:26.063Z",
+        "githubAuthentication": "unavailable",
+        "readError": {
+          "source": "github",
+          "stage": "head",
+          "code": "timeout"
+        },
+        "findings": []
+      }
+    },
+    {
+      "issue": 6,
+      "attempt": 1,
+      "state": "needs-review",
+      "runId": "564a9391-8dfb-4521-9709-68f03b613ce7",
+      "patchSha256": "0ed27e2c4ae954010a56ca1d6699afd2003602537d146b71b3cef0242892fb29",
+      "reason": "github-unavailable",
+      "publicationChecks": 1,
+      "publication": {
+        "branch": "nightwatch/candidate/issue-6/564a9391-8dfb-4521-9709-68f03b613ce7",
+        "sha": "3622a53c80d2b19aacb13fb813b8c12c92b342c6",
+        "pr": 10,
+        "url": "https://github.com/OM2412/InternProof/pull/10"
+      },
+      "evidence": {
+        "checkedAt": "2026-12-21T15:51:26.098Z",
+        "githubAuthentication": "unavailable",
+        "readError": {
+          "source": "github",
+          "stage": "head",
+          "code": "timeout"
+        },
+        "findings": []
+      }
+    },
+    {
+      "issue": 4,
+      "attempt": 1,
+      "state": "needs-review",
+      "runId": "6312f0b7-4330-4614-843b-85141339e398",
+      "patchSha256": "08dc95e0aad5282be5c57157e233fe992ed8ff598a91ad1721fecb3c78a8bca2",
+      "reason": "github-unavailable",
+      "publicationChecks": 1,
+      "publication": {
+        "branch": "nightwatch/candidate/issue-4/6312f0b7-4330-4614-843b-85141339e398",
+        "sha": "faba22c0d8ce56f14af3b5df9af0fbb985149bae",
+        "pr": 11,
+        "url": "https://github.com/OM2412/InternProof/pull/11"
+      },
+      "evidence": {
+        "checkedAt": "2026-12-21T15:51:26.133Z",
+        "githubAuthentication": "unavailable",
+        "readError": {
+          "source": "github",
+          "stage": "head",
+          "code": "timeout"
+        },
+        "findings": []
+      }
+    },
+    {
+      "issue": 5,
+      "attempt": 1,
+      "state": "needs-review",
+      "runId": "473baab2-e48a-4af9-abde-12611abb0045",
+      "patchSha256": "b876fe8775eaa9eb8333d4e7c54ff0a9d2e1136377140c4c4f5075eed7e078dd",
+      "reason": "github-unavailable",
+      "publicationChecks": 1,
+      "publication": {
+        "branch": "nightwatch/candidate/issue-5/473baab2-e48a-4af9-abde-12611abb0045",
+        "sha": "1ec2c215e520bbd7781e35d222d9b58072586271",
+        "pr": 12,
+        "url": "https://github.com/OM2412/InternProof/pull/12"
+      },
+      "evidence": {
+        "checkedAt": "2026-12-21T15:51:26.195Z",
+        "githubAuthentication": "unavailable",
+        "readError": {
+          "source": "github",
+          "stage": "head",
+          "code": "timeout"
+        },
+        "findings": []
+      }
+    },
+    {
+      "issue": 2,
+      "attempt": 1,
+      "state": "queued"
+    }
+  ],
+  "timeline": [
+    {
+      "role": "commander",
+      "kind": "shift.started",
+      "detail": {
+        "pid": 49704
+      },
+      "at": "2026-12-21T11:38:31.864Z"
+    },
+    {
+      "role": "scout",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T11:38:32.088Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:38:32.098Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:38:33.211Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:38:34.688Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:38:35.868Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:38:37.312Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:38:38.468Z"
+    },
+    {
+      "role": "scout",
+      "kind": "poll.succeeded",
+      "detail": {
+        "status": "complete",
+        "mode": "online",
+        "observedAt": "2026-12-21T11:38:41.357Z",
+        "errors": [],
+        "githubAuthentication": "authenticated",
+        "githubRateLimit": {
+          "limit": 5000,
+          "remaining": 4850,
+          "resetAt": 1797854340000
+        },
+        "rateLimited": false,
+        "findings": [],
+        "trusted": true
+      },
+      "at": "2026-12-21T11:38:41.358Z"
+    },
+    {
+      "role": "commander",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T11:38:41.378Z"
+    },
+    {
+      "role": "scout",
+      "kind": "task.discovered",
+      "detail": {
+        "priority": 50
+      },
+      "task": {
+        "issue": 3,
+        "attempt": 1,
+        "state": "discovered"
+      },
+      "at": "2026-12-21T11:38:41.386Z"
+    },
+    {
+      "role": "commander",
+      "kind": "task.queued",
+      "task": {
+        "issue": 3,
+        "attempt": 1,
+        "state": "queued"
+      },
+      "at": "2026-12-21T11:38:41.395Z"
+    },
+    {
+      "role": "scout",
+      "kind": "task.discovered",
+      "detail": {
+        "priority": 49
+      },
+      "task": {
+        "issue": 6,
+        "attempt": 1,
+        "state": "discovered"
+      },
+      "at": "2026-12-21T11:38:41.402Z"
+    },
+    {
+      "role": "commander",
+      "kind": "task.queued",
+      "task": {
+        "issue": 6,
+        "attempt": 1,
+        "state": "queued"
+      },
+      "at": "2026-12-21T11:38:41.412Z"
+    },
+    {
+      "role": "scout",
+      "kind": "task.discovered",
+      "detail": {
+        "priority": 40
+      },
+      "task": {
+        "issue": 4,
+        "attempt": 1,
+        "state": "discovered"
+      },
+      "at": "2026-12-21T11:38:41.422Z"
+    },
+    {
+      "role": "commander",
+      "kind": "task.queued",
+      "task": {
+        "issue": 4,
+        "attempt": 1,
+        "state": "queued"
+      },
+      "at": "2026-12-21T11:38:41.429Z"
+    },
+    {
+      "role": "scout",
+      "kind": "task.discovered",
+      "detail": {
+        "priority": 39
+      },
+      "task": {
+        "issue": 5,
+        "attempt": 1,
+        "state": "discovered"
+      },
+      "at": "2026-12-21T11:38:41.437Z"
+    },
+    {
+      "role": "commander",
+      "kind": "task.queued",
+      "task": {
+        "issue": 5,
+        "attempt": 1,
+        "state": "queued"
+      },
+      "at": "2026-12-21T11:38:41.444Z"
+    },
+    {
+      "role": "scout",
+      "kind": "task.discovered",
+      "detail": {
+        "priority": 30
+      },
+      "task": {
+        "issue": 2,
+        "attempt": 1,
+        "state": "discovered"
+      },
+      "at": "2026-12-21T11:38:41.451Z"
+    },
+    {
+      "role": "commander",
+      "kind": "task.queued",
+      "task": {
+        "issue": 2,
+        "attempt": 1,
+        "state": "queued"
+      },
+      "at": "2026-12-21T11:38:41.458Z"
+    },
+    {
+      "role": "repair-handoff",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T11:38:41.466Z"
+    },
+    {
+      "role": "commander",
+      "kind": "repair.claimed",
+      "task": {
+        "issue": 3,
+        "attempt": 1,
+        "state": "running",
+        "runId": "692394cb-632d-40ac-968e-dac044e56e17"
+      },
+      "at": "2026-12-21T11:38:41.734Z"
+    },
+    {
+      "role": "commander",
+      "kind": "repair.dispatched",
+      "detail": {
+        "issue": 3,
+        "runId": "692394cb-632d-40ac-968e-dac044e56e17"
+      },
+      "at": "2026-12-21T11:38:41.764Z"
+    },
+    {
+      "role": "strategist",
+      "kind": "strategist.call-started",
+      "detail": {
+        "issue": 3,
+        "runId": "692394cb-632d-40ac-968e-dac044e56e17"
+      },
+      "at": "2026-12-21T11:38:42.554Z"
+    },
+    {
+      "role": "commander",
+      "kind": "worktrees.prepare-started",
+      "detail": {
+        "issue": 3,
+        "runId": "692394cb-632d-40ac-968e-dac044e56e17"
+      },
+      "at": "2026-12-21T11:38:45.309Z"
+    },
+    {
+      "role": "repair-engineer",
+      "kind": "worker.call-started",
+      "detail": {
+        "issue": 3,
+        "runId": "692394cb-632d-40ac-968e-dac044e56e17"
+      },
+      "at": "2026-12-21T11:38:47.545Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "verification.started",
+      "detail": {
+        "issue": 3,
+        "runId": "692394cb-632d-40ac-968e-dac044e56e17"
+      },
+      "at": "2026-12-21T11:40:41.267Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "repair.result",
+      "detail": {
+        "status": "verified"
+      },
+      "task": {
+        "issue": 3,
+        "attempt": 1,
+        "state": "locally-verified",
+        "runId": "692394cb-632d-40ac-968e-dac044e56e17",
+        "patchSha256": "3b4d65cfab17bc57e4e364cac6ea34c4f45dd6e19331277841eb80ac95b29e76"
+      },
+      "at": "2026-12-21T11:41:31.460Z"
+    },
+    {
+      "role": "publisher",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T11:41:31.473Z"
+    },
+    {
+      "role": "publisher",
+      "kind": "publication.check",
+      "task": {
+        "issue": 3,
+        "attempt": 1,
+        "state": "locally-verified",
+        "runId": "692394cb-632d-40ac-968e-dac044e56e17",
+        "patchSha256": "3b4d65cfab17bc57e4e364cac6ea34c4f45dd6e19331277841eb80ac95b29e76",
+        "publicationChecks": 1
+      },
+      "at": "2026-12-21T11:41:31.699Z"
+    },
+    {
+      "role": "publisher",
+      "kind": "publication.published",
+      "task": {
+        "issue": 3,
+        "attempt": 1,
+        "state": "awaiting-gate",
+        "runId": "692394cb-632d-40ac-968e-dac044e56e17",
+        "patchSha256": "3b4d65cfab17bc57e4e364cac6ea34c4f45dd6e19331277841eb80ac95b29e76",
+        "publicationChecks": 1,
+        "publication": {
+          "branch": "nightwatch/candidate/issue-3/692394cb-632d-40ac-968e-dac044e56e17",
+          "sha": "77aff5695a32c86cc5ed81606e6f1e3f17bb2abf",
+          "pr": 9,
+          "url": "https://github.com/OM2412/InternProof/pull/9"
+        }
+      },
+      "at": "2026-12-21T11:42:06.182Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T11:42:06.197Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:42:06.212Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:42:07.483Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "quality.observed",
+      "task": {
+        "issue": 3,
+        "attempt": 1,
+        "state": "awaiting-gate",
+        "runId": "692394cb-632d-40ac-968e-dac044e56e17",
+        "patchSha256": "3b4d65cfab17bc57e4e364cac6ea34c4f45dd6e19331277841eb80ac95b29e76",
+        "reason": "ci-in-progress",
+        "publicationChecks": 1,
+        "publication": {
+          "branch": "nightwatch/candidate/issue-3/692394cb-632d-40ac-968e-dac044e56e17",
+          "sha": "77aff5695a32c86cc5ed81606e6f1e3f17bb2abf",
+          "pr": 9,
+          "url": "https://github.com/OM2412/InternProof/pull/9"
+        },
+        "evidence": {
+          "checkedAt": "2026-12-21T11:42:06.212Z",
+          "githubAuthentication": "authenticated",
+          "head": {
+            "pr": 9,
+            "url": "https://github.com/OM2412/InternProof/pull/9",
+            "branch": "nightwatch/candidate/issue-3/692394cb-632d-40ac-968e-dac044e56e17",
+            "sha": "77aff5695a32c86cc5ed81606e6f1e3f17bb2abf",
+            "base": "main",
+            "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+            "repository": "OM2412/InternProof",
+            "observedAt": "2026-12-21T11:42:07.482Z"
+          },
+          "ci": {
+            "run": {
+              "id": 50792887265,
+              "attempt": 1,
+              "url": "https://github.com/OM2412/InternProof/actions/runs/50792887265/attempts/1",
+              "workflow": ".github/workflows/ci.yml",
+              "event": "pull_request",
+              "headSha": "77aff5695a32c86cc5ed81606e6f1e3f17bb2abf",
+              "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+              "status": "queued",
+              "conclusion": null,
+              "createdAt": "2026-12-21T11:42:05.000Z",
+              "updatedAt": "2026-12-21T11:42:05.000Z"
+            }
+          },
+          "githubRateLimit": {
+            "limit": 5000,
+            "remaining": 4838,
+            "resetAt": 1797854340000
+          },
+          "findings": []
+        }
+      },
+      "at": "2026-12-21T11:42:08.633Z"
+    },
+    {
+      "role": "commander",
+      "kind": "commander.wait",
+      "detail": {
+        "until": 1797853628643,
+        "failures": 0,
+        "reason": "idle"
+      },
+      "at": "2026-12-21T11:42:08.643Z"
+    },
+    {
+      "role": "scout",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T11:47:08.646Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:47:08.681Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:47:10.155Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:47:11.367Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:47:12.578Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:47:13.763Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:47:14.977Z"
+    },
+    {
+      "role": "scout",
+      "kind": "poll.succeeded",
+      "detail": {
+        "status": "complete",
+        "mode": "online",
+        "observedAt": "2026-12-21T11:47:17.382Z",
+        "errors": [],
+        "githubAuthentication": "authenticated",
+        "githubRateLimit": {
+          "limit": 5000,
+          "remaining": 4832,
+          "resetAt": 1797854340000
+        },
+        "rateLimited": false,
+        "findings": [],
+        "trusted": true
+      },
+      "at": "2026-12-21T11:47:17.382Z"
+    },
+    {
+      "role": "commander",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T11:47:17.402Z"
+    },
+    {
+      "role": "repair-handoff",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T11:47:17.413Z"
+    },
+    {
+      "role": "commander",
+      "kind": "repair.claimed",
+      "task": {
+        "issue": 6,
+        "attempt": 1,
+        "state": "running",
+        "runId": "564a9391-8dfb-4521-9709-68f03b613ce7"
+      },
+      "at": "2026-12-21T11:47:17.714Z"
+    },
+    {
+      "role": "commander",
+      "kind": "repair.dispatched",
+      "detail": {
+        "issue": 6,
+        "runId": "564a9391-8dfb-4521-9709-68f03b613ce7"
+      },
+      "at": "2026-12-21T11:47:17.752Z"
+    },
+    {
+      "role": "strategist",
+      "kind": "strategist.call-started",
+      "detail": {
+        "issue": 6,
+        "runId": "564a9391-8dfb-4521-9709-68f03b613ce7"
+      },
+      "at": "2026-12-21T11:47:18.612Z"
+    },
+    {
+      "role": "commander",
+      "kind": "worktrees.prepare-started",
+      "detail": {
+        "issue": 6,
+        "runId": "564a9391-8dfb-4521-9709-68f03b613ce7"
+      },
+      "at": "2026-12-21T11:47:22.607Z"
+    },
+    {
+      "role": "repair-engineer",
+      "kind": "worker.call-started",
+      "detail": {
+        "issue": 6,
+        "runId": "564a9391-8dfb-4521-9709-68f03b613ce7"
+      },
+      "at": "2026-12-21T11:47:24.906Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "verification.started",
+      "detail": {
+        "issue": 6,
+        "runId": "564a9391-8dfb-4521-9709-68f03b613ce7"
+      },
+      "at": "2026-12-21T11:48:41.791Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "repair.result",
+      "detail": {
+        "status": "verified"
+      },
+      "task": {
+        "issue": 6,
+        "attempt": 1,
+        "state": "locally-verified",
+        "runId": "564a9391-8dfb-4521-9709-68f03b613ce7",
+        "patchSha256": "0ed27e2c4ae954010a56ca1d6699afd2003602537d146b71b3cef0242892fb29"
+      },
+      "at": "2026-12-21T11:49:36.176Z"
+    },
+    {
+      "role": "publisher",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T11:49:36.185Z"
+    },
+    {
+      "role": "publisher",
+      "kind": "publication.check",
+      "task": {
+        "issue": 6,
+        "attempt": 1,
+        "state": "locally-verified",
+        "runId": "564a9391-8dfb-4521-9709-68f03b613ce7",
+        "patchSha256": "0ed27e2c4ae954010a56ca1d6699afd2003602537d146b71b3cef0242892fb29",
+        "publicationChecks": 1
+      },
+      "at": "2026-12-21T11:49:36.468Z"
+    },
+    {
+      "role": "publisher",
+      "kind": "publication.published",
+      "task": {
+        "issue": 6,
+        "attempt": 1,
+        "state": "awaiting-gate",
+        "runId": "564a9391-8dfb-4521-9709-68f03b613ce7",
+        "patchSha256": "0ed27e2c4ae954010a56ca1d6699afd2003602537d146b71b3cef0242892fb29",
+        "publicationChecks": 1,
+        "publication": {
+          "branch": "nightwatch/candidate/issue-6/564a9391-8dfb-4521-9709-68f03b613ce7",
+          "sha": "3622a53c80d2b19aacb13fb813b8c12c92b342c6",
+          "pr": 10,
+          "url": "https://github.com/OM2412/InternProof/pull/10"
+        }
+      },
+      "at": "2026-12-21T11:50:11.188Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T11:50:11.195Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:50:11.204Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:50:12.523Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:50:13.692Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:50:14.837Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:50:16.542Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:50:19.164Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:50:20.491Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "quality.observed",
+      "task": {
+        "issue": 3,
+        "attempt": 1,
+        "state": "gate-passed",
+        "runId": "692394cb-632d-40ac-968e-dac044e56e17",
+        "patchSha256": "3b4d65cfab17bc57e4e364cac6ea34c4f45dd6e19331277841eb80ac95b29e76",
+        "reason": "exact-head-verified",
+        "publicationChecks": 1,
+        "publication": {
+          "branch": "nightwatch/candidate/issue-3/692394cb-632d-40ac-968e-dac044e56e17",
+          "sha": "77aff5695a32c86cc5ed81606e6f1e3f17bb2abf",
+          "pr": 9,
+          "url": "https://github.com/OM2412/InternProof/pull/9"
+        },
+        "evidence": {
+          "checkedAt": "2026-12-21T11:50:11.204Z",
+          "githubAuthentication": "authenticated",
+          "head": {
+            "pr": 9,
+            "url": "https://github.com/OM2412/InternProof/pull/9",
+            "branch": "nightwatch/candidate/issue-3/692394cb-632d-40ac-968e-dac044e56e17",
+            "sha": "77aff5695a32c86cc5ed81606e6f1e3f17bb2abf",
+            "base": "main",
+            "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+            "repository": "OM2412/InternProof",
+            "observedAt": "2026-12-21T11:50:12.523Z"
+          },
+          "ci": {
+            "run": {
+              "id": 50792887265,
+              "attempt": 1,
+              "url": "https://github.com/OM2412/InternProof/actions/runs/50792887265/attempts/1",
+              "workflow": ".github/workflows/ci.yml",
+              "event": "pull_request",
+              "headSha": "77aff5695a32c86cc5ed81606e6f1e3f17bb2abf",
+              "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+              "status": "completed",
+              "conclusion": "success",
+              "createdAt": "2026-12-21T11:42:05.000Z",
+              "updatedAt": "2026-12-21T11:44:07.000Z"
+            },
+            "workflowVerified": true,
+            "job": {
+              "id": 156747315517,
+              "name": "Typecheck, tests, build and SonarQube",
+              "url": "https://github.com/OM2412/InternProof/actions/runs/50792887265/job/156747315517",
+              "status": "completed",
+              "conclusion": "success",
+              "startedAt": "2026-12-21T11:42:12.000Z",
+              "completedAt": "2026-12-21T11:44:07.000Z",
+              "steps": [
+                {
+                  "name": "Check out source and history",
+                  "number": 2,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:15.000Z",
+                  "completedAt": "2026-12-21T11:42:16.000Z"
+                },
+                {
+                  "name": "Set up Node.js 24",
+                  "number": 3,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:16.000Z",
+                  "completedAt": "2026-12-21T11:42:18.000Z"
+                },
+                {
+                  "name": "Install locked dependencies",
+                  "number": 4,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:18.000Z",
+                  "completedAt": "2026-12-21T11:42:20.000Z"
+                },
+                {
+                  "name": "Typecheck",
+                  "number": 5,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:20.000Z",
+                  "completedAt": "2026-12-21T11:42:26.000Z"
+                },
+                {
+                  "name": "Run tests and generate LCOV coverage",
+                  "number": 6,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:26.000Z",
+                  "completedAt": "2026-12-21T11:42:49.000Z"
+                },
+                {
+                  "name": "Build",
+                  "number": 7,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:49.000Z",
+                  "completedAt": "2026-12-21T11:42:55.000Z"
+                },
+                {
+                  "name": "Require a coverage report",
+                  "number": 8,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:55.000Z",
+                  "completedAt": "2026-12-21T11:42:55.000Z"
+                },
+                {
+                  "name": "Authenticate to SonarQube with OIDC",
+                  "number": 9,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:55.000Z",
+                  "completedAt": "2026-12-21T11:42:55.000Z"
+                },
+                {
+                  "name": "Scan and wait for the quality gate",
+                  "number": 10,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:55.000Z",
+                  "completedAt": "2026-12-21T11:44:04.000Z"
+                },
+                {
+                  "name": "Explain fork pull request analysis",
+                  "number": 11,
+                  "status": "completed",
+                  "conclusion": "skipped",
+                  "startedAt": "2026-12-21T11:44:04.000Z",
+                  "completedAt": "2026-12-21T11:44:04.000Z"
+                }
+              ]
+            }
+          },
+          "sonar": {
+            "projectKey": "OM2412_InternProof",
+            "pullRequest": 9,
+            "url": "https://sonarcloud.io/project/overview?id=OM2412_InternProof&pullRequest=9",
+            "gateObservedAt": "2026-12-21T11:50:18.731Z",
+            "gate": {
+              "status": "complete",
+              "gate": "OK"
+            },
+            "correlation": "trusted-ci-scan-and-wait",
+            "issues": {
+              "status": "complete",
+              "pagesRead": 1,
+              "totalReported": 0,
+              "errors": [],
+              "observedAt": "2026-12-21T11:50:19.164Z"
+            }
+          },
+          "finalHead": {
+            "pr": 9,
+            "url": "https://github.com/OM2412/InternProof/pull/9",
+            "branch": "nightwatch/candidate/issue-3/692394cb-632d-40ac-968e-dac044e56e17",
+            "sha": "77aff5695a32c86cc5ed81606e6f1e3f17bb2abf",
+            "base": "main",
+            "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+            "repository": "OM2412/InternProof",
+            "observedAt": "2026-12-21T11:50:22.081Z"
+          },
+          "githubRateLimit": {
+            "limit": 5000,
+            "remaining": 4960,
+            "resetAt": 1797854339000
+          },
+          "findings": []
+        }
+      },
+      "at": "2026-12-21T11:50:22.081Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:50:22.089Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:50:23.633Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "quality.observed",
+      "task": {
+        "issue": 6,
+        "attempt": 1,
+        "state": "awaiting-gate",
+        "runId": "564a9391-8dfb-4521-9709-68f03b613ce7",
+        "patchSha256": "0ed27e2c4ae954010a56ca1d6699afd2003602537d146b71b3cef0242892fb29",
+        "reason": "ci-in-progress",
+        "publicationChecks": 1,
+        "publication": {
+          "branch": "nightwatch/candidate/issue-6/564a9391-8dfb-4521-9709-68f03b613ce7",
+          "sha": "3622a53c80d2b19aacb13fb813b8c12c92b342c6",
+          "pr": 10,
+          "url": "https://github.com/OM2412/InternProof/pull/10"
+        },
+        "evidence": {
+          "checkedAt": "2026-12-21T11:50:22.089Z",
+          "githubAuthentication": "authenticated",
+          "head": {
+            "pr": 10,
+            "url": "https://github.com/OM2412/InternProof/pull/10",
+            "branch": "nightwatch/candidate/issue-6/564a9391-8dfb-4521-9709-68f03b613ce7",
+            "sha": "3622a53c80d2b19aacb13fb813b8c12c92b342c6",
+            "base": "main",
+            "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+            "repository": "OM2412/InternProof",
+            "observedAt": "2026-12-21T11:50:23.633Z"
+          },
+          "ci": {
+            "run": {
+              "id": 50794203532,
+              "attempt": 1,
+              "url": "https://github.com/OM2412/InternProof/actions/runs/50794203532/attempts/1",
+              "workflow": ".github/workflows/ci.yml",
+              "event": "pull_request",
+              "headSha": "3622a53c80d2b19aacb13fb813b8c12c92b342c6",
+              "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+              "status": "in_progress",
+              "conclusion": null,
+              "createdAt": "2026-12-21T11:50:09.000Z",
+              "updatedAt": "2026-12-21T11:50:16.000Z"
+            }
+          },
+          "githubRateLimit": {
+            "limit": 5000,
+            "remaining": 4816,
+            "resetAt": 1797854340000
+          },
+          "findings": []
+        }
+      },
+      "at": "2026-12-21T11:50:24.981Z"
+    },
+    {
+      "role": "commander",
+      "kind": "commander.wait",
+      "detail": {
+        "until": 1797854124989,
+        "failures": 0,
+        "reason": "idle"
+      },
+      "at": "2026-12-21T11:50:24.989Z"
+    },
+    {
+      "role": "scout",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T11:55:24.997Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:55:25.024Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:55:29.660Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:55:30.900Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:55:32.309Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:55:33.760Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:55:34.997Z"
+    },
+    {
+      "role": "scout",
+      "kind": "poll.succeeded",
+      "detail": {
+        "status": "complete",
+        "mode": "online",
+        "observedAt": "2026-12-21T11:55:37.610Z",
+        "errors": [],
+        "githubAuthentication": "authenticated",
+        "githubRateLimit": {
+          "limit": 5000,
+          "remaining": 4810,
+          "resetAt": 1797854340000
+        },
+        "rateLimited": false,
+        "findings": [],
+        "trusted": true
+      },
+      "at": "2026-12-21T11:55:37.610Z"
+    },
+    {
+      "role": "commander",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T11:55:37.619Z"
+    },
+    {
+      "role": "repair-handoff",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T11:55:37.627Z"
+    },
+    {
+      "role": "commander",
+      "kind": "repair.claimed",
+      "task": {
+        "issue": 4,
+        "attempt": 1,
+        "state": "running",
+        "runId": "6312f0b7-4330-4614-843b-85141339e398"
+      },
+      "at": "2026-12-21T11:55:37.917Z"
+    },
+    {
+      "role": "commander",
+      "kind": "repair.dispatched",
+      "detail": {
+        "issue": 4,
+        "runId": "6312f0b7-4330-4614-843b-85141339e398"
+      },
+      "at": "2026-12-21T11:55:37.964Z"
+    },
+    {
+      "role": "strategist",
+      "kind": "strategist.call-started",
+      "detail": {
+        "issue": 4,
+        "runId": "6312f0b7-4330-4614-843b-85141339e398"
+      },
+      "at": "2026-12-21T11:55:38.809Z"
+    },
+    {
+      "role": "commander",
+      "kind": "worktrees.prepare-started",
+      "detail": {
+        "issue": 4,
+        "runId": "6312f0b7-4330-4614-843b-85141339e398"
+      },
+      "at": "2026-12-21T11:55:43.783Z"
+    },
+    {
+      "role": "repair-engineer",
+      "kind": "worker.call-started",
+      "detail": {
+        "issue": 4,
+        "runId": "6312f0b7-4330-4614-843b-85141339e398"
+      },
+      "at": "2026-12-21T11:55:46.685Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "verification.started",
+      "detail": {
+        "issue": 4,
+        "runId": "6312f0b7-4330-4614-843b-85141339e398"
+      },
+      "at": "2026-12-21T11:56:47.508Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "repair.result",
+      "detail": {
+        "status": "verified"
+      },
+      "task": {
+        "issue": 4,
+        "attempt": 1,
+        "state": "locally-verified",
+        "runId": "6312f0b7-4330-4614-843b-85141339e398",
+        "patchSha256": "08dc95e0aad5282be5c57157e233fe992ed8ff598a91ad1721fecb3c78a8bca2"
+      },
+      "at": "2026-12-21T11:57:55.773Z"
+    },
+    {
+      "role": "publisher",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T11:57:55.783Z"
+    },
+    {
+      "role": "publisher",
+      "kind": "publication.check",
+      "task": {
+        "issue": 4,
+        "attempt": 1,
+        "state": "locally-verified",
+        "runId": "6312f0b7-4330-4614-843b-85141339e398",
+        "patchSha256": "08dc95e0aad5282be5c57157e233fe992ed8ff598a91ad1721fecb3c78a8bca2",
+        "publicationChecks": 1
+      },
+      "at": "2026-12-21T11:57:56.080Z"
+    },
+    {
+      "role": "publisher",
+      "kind": "publication.published",
+      "task": {
+        "issue": 4,
+        "attempt": 1,
+        "state": "awaiting-gate",
+        "runId": "6312f0b7-4330-4614-843b-85141339e398",
+        "patchSha256": "08dc95e0aad5282be5c57157e233fe992ed8ff598a91ad1721fecb3c78a8bca2",
+        "publicationChecks": 1,
+        "publication": {
+          "branch": "nightwatch/candidate/issue-4/6312f0b7-4330-4614-843b-85141339e398",
+          "sha": "faba22c0d8ce56f14af3b5df9af0fbb985149bae",
+          "pr": 11,
+          "url": "https://github.com/OM2412/InternProof/pull/11"
+        }
+      },
+      "at": "2026-12-21T11:58:33.623Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T11:58:33.631Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:58:33.641Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:58:35.376Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:58:37.047Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:58:38.188Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:58:39.455Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:58:41.795Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:58:43.116Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "quality.observed",
+      "task": {
+        "issue": 3,
+        "attempt": 1,
+        "state": "gate-passed",
+        "runId": "692394cb-632d-40ac-968e-dac044e56e17",
+        "patchSha256": "3b4d65cfab17bc57e4e364cac6ea34c4f45dd6e19331277841eb80ac95b29e76",
+        "reason": "exact-head-verified",
+        "publicationChecks": 1,
+        "publication": {
+          "branch": "nightwatch/candidate/issue-3/692394cb-632d-40ac-968e-dac044e56e17",
+          "sha": "77aff5695a32c86cc5ed81606e6f1e3f17bb2abf",
+          "pr": 9,
+          "url": "https://github.com/OM2412/InternProof/pull/9"
+        },
+        "evidence": {
+          "checkedAt": "2026-12-21T11:58:33.641Z",
+          "githubAuthentication": "authenticated",
+          "head": {
+            "pr": 9,
+            "url": "https://github.com/OM2412/InternProof/pull/9",
+            "branch": "nightwatch/candidate/issue-3/692394cb-632d-40ac-968e-dac044e56e17",
+            "sha": "77aff5695a32c86cc5ed81606e6f1e3f17bb2abf",
+            "base": "main",
+            "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+            "repository": "OM2412/InternProof",
+            "observedAt": "2026-12-21T11:58:35.376Z"
+          },
+          "ci": {
+            "run": {
+              "id": 50792887265,
+              "attempt": 1,
+              "url": "https://github.com/OM2412/InternProof/actions/runs/50792887265/attempts/1",
+              "workflow": ".github/workflows/ci.yml",
+              "event": "pull_request",
+              "headSha": "77aff5695a32c86cc5ed81606e6f1e3f17bb2abf",
+              "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+              "status": "completed",
+              "conclusion": "success",
+              "createdAt": "2026-12-21T11:42:05.000Z",
+              "updatedAt": "2026-12-21T11:44:07.000Z"
+            },
+            "workflowVerified": true,
+            "job": {
+              "id": 156747315517,
+              "name": "Typecheck, tests, build and SonarQube",
+              "url": "https://github.com/OM2412/InternProof/actions/runs/50792887265/job/156747315517",
+              "status": "completed",
+              "conclusion": "success",
+              "startedAt": "2026-12-21T11:42:12.000Z",
+              "completedAt": "2026-12-21T11:44:07.000Z",
+              "steps": [
+                {
+                  "name": "Check out source and history",
+                  "number": 2,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:15.000Z",
+                  "completedAt": "2026-12-21T11:42:16.000Z"
+                },
+                {
+                  "name": "Set up Node.js 24",
+                  "number": 3,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:16.000Z",
+                  "completedAt": "2026-12-21T11:42:18.000Z"
+                },
+                {
+                  "name": "Install locked dependencies",
+                  "number": 4,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:18.000Z",
+                  "completedAt": "2026-12-21T11:42:20.000Z"
+                },
+                {
+                  "name": "Typecheck",
+                  "number": 5,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:20.000Z",
+                  "completedAt": "2026-12-21T11:42:26.000Z"
+                },
+                {
+                  "name": "Run tests and generate LCOV coverage",
+                  "number": 6,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:26.000Z",
+                  "completedAt": "2026-12-21T11:42:49.000Z"
+                },
+                {
+                  "name": "Build",
+                  "number": 7,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:49.000Z",
+                  "completedAt": "2026-12-21T11:42:55.000Z"
+                },
+                {
+                  "name": "Require a coverage report",
+                  "number": 8,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:55.000Z",
+                  "completedAt": "2026-12-21T11:42:55.000Z"
+                },
+                {
+                  "name": "Authenticate to SonarQube with OIDC",
+                  "number": 9,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:55.000Z",
+                  "completedAt": "2026-12-21T11:42:55.000Z"
+                },
+                {
+                  "name": "Scan and wait for the quality gate",
+                  "number": 10,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:55.000Z",
+                  "completedAt": "2026-12-21T11:44:04.000Z"
+                },
+                {
+                  "name": "Explain fork pull request analysis",
+                  "number": 11,
+                  "status": "completed",
+                  "conclusion": "skipped",
+                  "startedAt": "2026-12-21T11:44:04.000Z",
+                  "completedAt": "2026-12-21T11:44:04.000Z"
+                }
+              ]
+            }
+          },
+          "sonar": {
+            "projectKey": "OM2412_InternProof",
+            "pullRequest": 9,
+            "url": "https://sonarcloud.io/project/overview?id=OM2412_InternProof&pullRequest=9",
+            "gateObservedAt": "2026-12-21T11:58:41.553Z",
+            "gate": {
+              "status": "complete",
+              "gate": "OK"
+            },
+            "correlation": "trusted-ci-scan-and-wait",
+            "issues": {
+              "status": "complete",
+              "pagesRead": 1,
+              "totalReported": 0,
+              "errors": [],
+              "observedAt": "2026-12-21T11:58:41.795Z"
+            }
+          },
+          "finalHead": {
+            "pr": 9,
+            "url": "https://github.com/OM2412/InternProof/pull/9",
+            "branch": "nightwatch/candidate/issue-3/692394cb-632d-40ac-968e-dac044e56e17",
+            "sha": "77aff5695a32c86cc5ed81606e6f1e3f17bb2abf",
+            "base": "main",
+            "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+            "repository": "OM2412/InternProof",
+            "observedAt": "2026-12-21T11:58:44.710Z"
+          },
+          "githubRateLimit": {
+            "limit": 5000,
+            "remaining": 4943,
+            "resetAt": 1797854339000
+          },
+          "findings": []
+        }
+      },
+      "at": "2026-12-21T11:58:44.710Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:58:44.731Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:58:46.470Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:58:47.852Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:58:49.059Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:58:50.276Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:58:53.160Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:58:54.472Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "quality.observed",
+      "task": {
+        "issue": 6,
+        "attempt": 1,
+        "state": "gate-passed",
+        "runId": "564a9391-8dfb-4521-9709-68f03b613ce7",
+        "patchSha256": "0ed27e2c4ae954010a56ca1d6699afd2003602537d146b71b3cef0242892fb29",
+        "reason": "exact-head-verified",
+        "publicationChecks": 1,
+        "publication": {
+          "branch": "nightwatch/candidate/issue-6/564a9391-8dfb-4521-9709-68f03b613ce7",
+          "sha": "3622a53c80d2b19aacb13fb813b8c12c92b342c6",
+          "pr": 10,
+          "url": "https://github.com/OM2412/InternProof/pull/10"
+        },
+        "evidence": {
+          "checkedAt": "2026-12-21T11:58:44.731Z",
+          "githubAuthentication": "authenticated",
+          "head": {
+            "pr": 10,
+            "url": "https://github.com/OM2412/InternProof/pull/10",
+            "branch": "nightwatch/candidate/issue-6/564a9391-8dfb-4521-9709-68f03b613ce7",
+            "sha": "3622a53c80d2b19aacb13fb813b8c12c92b342c6",
+            "base": "main",
+            "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+            "repository": "OM2412/InternProof",
+            "observedAt": "2026-12-21T11:58:46.470Z"
+          },
+          "ci": {
+            "run": {
+              "id": 50794203532,
+              "attempt": 1,
+              "url": "https://github.com/OM2412/InternProof/actions/runs/50794203532/attempts/1",
+              "workflow": ".github/workflows/ci.yml",
+              "event": "pull_request",
+              "headSha": "3622a53c80d2b19aacb13fb813b8c12c92b342c6",
+              "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+              "status": "completed",
+              "conclusion": "success",
+              "createdAt": "2026-12-21T11:50:09.000Z",
+              "updatedAt": "2026-12-21T11:51:40.000Z"
+            },
+            "workflowVerified": true,
+            "job": {
+              "id": 156751788823,
+              "name": "Typecheck, tests, build and SonarQube",
+              "url": "https://github.com/OM2412/InternProof/actions/runs/50794203532/job/156751788823",
+              "status": "completed",
+              "conclusion": "success",
+              "startedAt": "2026-12-21T11:50:15.000Z",
+              "completedAt": "2026-12-21T11:51:39.000Z",
+              "steps": [
+                {
+                  "name": "Check out source and history",
+                  "number": 2,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:50:17.000Z",
+                  "completedAt": "2026-12-21T11:50:18.000Z"
+                },
+                {
+                  "name": "Set up Node.js 24",
+                  "number": 3,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:50:18.000Z",
+                  "completedAt": "2026-12-21T11:50:20.000Z"
+                },
+                {
+                  "name": "Install locked dependencies",
+                  "number": 4,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:50:20.000Z",
+                  "completedAt": "2026-12-21T11:50:21.000Z"
+                },
+                {
+                  "name": "Typecheck",
+                  "number": 5,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:50:21.000Z",
+                  "completedAt": "2026-12-21T11:50:25.000Z"
+                },
+                {
+                  "name": "Run tests and generate LCOV coverage",
+                  "number": 6,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:50:25.000Z",
+                  "completedAt": "2026-12-21T11:50:39.000Z"
+                },
+                {
+                  "name": "Build",
+                  "number": 7,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:50:39.000Z",
+                  "completedAt": "2026-12-21T11:50:43.000Z"
+                },
+                {
+                  "name": "Require a coverage report",
+                  "number": 8,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:50:43.000Z",
+                  "completedAt": "2026-12-21T11:50:43.000Z"
+                },
+                {
+                  "name": "Authenticate to SonarQube with OIDC",
+                  "number": 9,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:50:43.000Z",
+                  "completedAt": "2026-12-21T11:50:44.000Z"
+                },
+                {
+                  "name": "Scan and wait for the quality gate",
+                  "number": 10,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:50:44.000Z",
+                  "completedAt": "2026-12-21T11:51:37.000Z"
+                },
+                {
+                  "name": "Explain fork pull request analysis",
+                  "number": 11,
+                  "status": "completed",
+                  "conclusion": "skipped",
+                  "startedAt": "2026-12-21T11:51:37.000Z",
+                  "completedAt": "2026-12-21T11:51:37.000Z"
+                }
+              ]
+            }
+          },
+          "sonar": {
+            "projectKey": "OM2412_InternProof",
+            "pullRequest": 10,
+            "url": "https://sonarcloud.io/project/overview?id=OM2412_InternProof&pullRequest=10",
+            "gateObservedAt": "2026-12-21T11:58:52.910Z",
+            "gate": {
+              "status": "complete",
+              "gate": "OK"
+            },
+            "correlation": "trusted-ci-scan-and-wait",
+            "issues": {
+              "status": "complete",
+              "pagesRead": 1,
+              "totalReported": 0,
+              "errors": [],
+              "observedAt": "2026-12-21T11:58:53.159Z"
+            }
+          },
+          "finalHead": {
+            "pr": 10,
+            "url": "https://github.com/OM2412/InternProof/pull/10",
+            "branch": "nightwatch/candidate/issue-6/564a9391-8dfb-4521-9709-68f03b613ce7",
+            "sha": "3622a53c80d2b19aacb13fb813b8c12c92b342c6",
+            "base": "main",
+            "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+            "repository": "OM2412/InternProof",
+            "observedAt": "2026-12-21T11:58:55.917Z"
+          },
+          "githubRateLimit": {
+            "limit": 5000,
+            "remaining": 4939,
+            "resetAt": 1797854339000
+          },
+          "findings": []
+        }
+      },
+      "at": "2026-12-21T11:58:55.917Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:58:55.927Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T11:58:57.360Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "quality.observed",
+      "task": {
+        "issue": 4,
+        "attempt": 1,
+        "state": "awaiting-gate",
+        "runId": "6312f0b7-4330-4614-843b-85141339e398",
+        "patchSha256": "08dc95e0aad5282be5c57157e233fe992ed8ff598a91ad1721fecb3c78a8bca2",
+        "reason": "ci-in-progress",
+        "publicationChecks": 1,
+        "publication": {
+          "branch": "nightwatch/candidate/issue-4/6312f0b7-4330-4614-843b-85141339e398",
+          "sha": "faba22c0d8ce56f14af3b5df9af0fbb985149bae",
+          "pr": 11,
+          "url": "https://github.com/OM2412/InternProof/pull/11"
+        },
+        "evidence": {
+          "checkedAt": "2026-12-21T11:58:55.927Z",
+          "githubAuthentication": "authenticated",
+          "head": {
+            "pr": 11,
+            "url": "https://github.com/OM2412/InternProof/pull/11",
+            "branch": "nightwatch/candidate/issue-4/6312f0b7-4330-4614-843b-85141339e398",
+            "sha": "faba22c0d8ce56f14af3b5df9af0fbb985149bae",
+            "base": "main",
+            "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+            "repository": "OM2412/InternProof",
+            "observedAt": "2026-12-21T11:58:57.360Z"
+          },
+          "ci": {
+            "run": {
+              "id": 50795544151,
+              "attempt": 1,
+              "url": "https://github.com/OM2412/InternProof/actions/runs/50795544151/attempts/1",
+              "workflow": ".github/workflows/ci.yml",
+              "event": "pull_request",
+              "headSha": "faba22c0d8ce56f14af3b5df9af0fbb985149bae",
+              "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+              "status": "in_progress",
+              "conclusion": null,
+              "createdAt": "2026-12-21T11:58:32.000Z",
+              "updatedAt": "2026-12-21T11:58:55.000Z"
+            }
+          },
+          "githubRateLimit": {
+            "limit": 5000,
+            "remaining": 4793,
+            "resetAt": 1797854340000
+          },
+          "findings": []
+        }
+      },
+      "at": "2026-12-21T11:58:58.735Z"
+    },
+    {
+      "role": "commander",
+      "kind": "commander.wait",
+      "detail": {
+        "until": 1797854638743,
+        "failures": 0,
+        "reason": "idle"
+      },
+      "at": "2026-12-21T11:58:58.743Z"
+    },
+    {
+      "role": "scout",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T12:03:58.753Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:03:58.775Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:04:00.325Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:04:01.765Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:04:04.239Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:04:06.124Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:04:09.061Z"
+    },
+    {
+      "role": "scout",
+      "kind": "poll.succeeded",
+      "detail": {
+        "status": "complete",
+        "mode": "online",
+        "observedAt": "2026-12-21T12:04:11.707Z",
+        "errors": [],
+        "githubAuthentication": "authenticated",
+        "githubRateLimit": {
+          "limit": 5000,
+          "remaining": 4994,
+          "resetAt": 1797858239000
+        },
+        "rateLimited": false,
+        "findings": [],
+        "trusted": true
+      },
+      "at": "2026-12-21T12:04:11.707Z"
+    },
+    {
+      "role": "commander",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T12:04:11.727Z"
+    },
+    {
+      "role": "repair-handoff",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T12:04:11.735Z"
+    },
+    {
+      "role": "commander",
+      "kind": "repair.claimed",
+      "task": {
+        "issue": 5,
+        "attempt": 1,
+        "state": "running",
+        "runId": "473baab2-e48a-4af9-abde-12611abb0045"
+      },
+      "at": "2026-12-21T12:04:12.069Z"
+    },
+    {
+      "role": "commander",
+      "kind": "repair.dispatched",
+      "detail": {
+        "issue": 5,
+        "runId": "473baab2-e48a-4af9-abde-12611abb0045"
+      },
+      "at": "2026-12-21T12:04:12.105Z"
+    },
+    {
+      "role": "strategist",
+      "kind": "strategist.call-started",
+      "detail": {
+        "issue": 5,
+        "runId": "473baab2-e48a-4af9-abde-12611abb0045"
+      },
+      "at": "2026-12-21T12:04:13.024Z"
+    },
+    {
+      "role": "commander",
+      "kind": "worktrees.prepare-started",
+      "detail": {
+        "issue": 5,
+        "runId": "473baab2-e48a-4af9-abde-12611abb0045"
+      },
+      "at": "2026-12-21T12:04:15.658Z"
+    },
+    {
+      "role": "repair-engineer",
+      "kind": "worker.call-started",
+      "detail": {
+        "issue": 5,
+        "runId": "473baab2-e48a-4af9-abde-12611abb0045"
+      },
+      "at": "2026-12-21T12:04:18.119Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "verification.started",
+      "detail": {
+        "issue": 5,
+        "runId": "473baab2-e48a-4af9-abde-12611abb0045"
+      },
+      "at": "2026-12-21T12:05:49.881Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "repair.result",
+      "detail": {
+        "status": "verified"
+      },
+      "task": {
+        "issue": 5,
+        "attempt": 1,
+        "state": "locally-verified",
+        "runId": "473baab2-e48a-4af9-abde-12611abb0045",
+        "patchSha256": "b876fe8775eaa9eb8333d4e7c54ff0a9d2e1136377140c4c4f5075eed7e078dd"
+      },
+      "at": "2026-12-21T12:06:49.630Z"
+    },
+    {
+      "role": "publisher",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T12:06:49.647Z"
+    },
+    {
+      "role": "publisher",
+      "kind": "publication.check",
+      "task": {
+        "issue": 5,
+        "attempt": 1,
+        "state": "locally-verified",
+        "runId": "473baab2-e48a-4af9-abde-12611abb0045",
+        "patchSha256": "b876fe8775eaa9eb8333d4e7c54ff0a9d2e1136377140c4c4f5075eed7e078dd",
+        "publicationChecks": 1
+      },
+      "at": "2026-12-21T12:06:49.904Z"
+    },
+    {
+      "role": "publisher",
+      "kind": "publication.published",
+      "task": {
+        "issue": 5,
+        "attempt": 1,
+        "state": "awaiting-gate",
+        "runId": "473baab2-e48a-4af9-abde-12611abb0045",
+        "patchSha256": "b876fe8775eaa9eb8333d4e7c54ff0a9d2e1136377140c4c4f5075eed7e078dd",
+        "publicationChecks": 1,
+        "publication": {
+          "branch": "nightwatch/candidate/issue-5/473baab2-e48a-4af9-abde-12611abb0045",
+          "sha": "1ec2c215e520bbd7781e35d222d9b58072586271",
+          "pr": 12,
+          "url": "https://github.com/OM2412/InternProof/pull/12"
+        }
+      },
+      "at": "2026-12-21T12:07:25.813Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T12:07:25.820Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:07:25.828Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:07:27.568Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:07:29.190Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:07:30.903Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:07:32.817Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:07:36.733Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:07:38.624Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "quality.observed",
+      "task": {
+        "issue": 3,
+        "attempt": 1,
+        "state": "gate-passed",
+        "runId": "692394cb-632d-40ac-968e-dac044e56e17",
+        "patchSha256": "3b4d65cfab17bc57e4e364cac6ea34c4f45dd6e19331277841eb80ac95b29e76",
+        "reason": "exact-head-verified",
+        "publicationChecks": 1,
+        "publication": {
+          "branch": "nightwatch/candidate/issue-3/692394cb-632d-40ac-968e-dac044e56e17",
+          "sha": "77aff5695a32c86cc5ed81606e6f1e3f17bb2abf",
+          "pr": 9,
+          "url": "https://github.com/OM2412/InternProof/pull/9"
+        },
+        "evidence": {
+          "checkedAt": "2026-12-21T12:07:25.828Z",
+          "githubAuthentication": "authenticated",
+          "head": {
+            "pr": 9,
+            "url": "https://github.com/OM2412/InternProof/pull/9",
+            "branch": "nightwatch/candidate/issue-3/692394cb-632d-40ac-968e-dac044e56e17",
+            "sha": "77aff5695a32c86cc5ed81606e6f1e3f17bb2abf",
+            "base": "main",
+            "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+            "repository": "OM2412/InternProof",
+            "observedAt": "2026-12-21T12:07:27.568Z"
+          },
+          "ci": {
+            "run": {
+              "id": 50792887265,
+              "attempt": 1,
+              "url": "https://github.com/OM2412/InternProof/actions/runs/50792887265/attempts/1",
+              "workflow": ".github/workflows/ci.yml",
+              "event": "pull_request",
+              "headSha": "77aff5695a32c86cc5ed81606e6f1e3f17bb2abf",
+              "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+              "status": "completed",
+              "conclusion": "success",
+              "createdAt": "2026-12-21T11:42:05.000Z",
+              "updatedAt": "2026-12-21T11:44:07.000Z"
+            },
+            "workflowVerified": true,
+            "job": {
+              "id": 156747315517,
+              "name": "Typecheck, tests, build and SonarQube",
+              "url": "https://github.com/OM2412/InternProof/actions/runs/50792887265/job/156747315517",
+              "status": "completed",
+              "conclusion": "success",
+              "startedAt": "2026-12-21T11:42:12.000Z",
+              "completedAt": "2026-12-21T11:44:07.000Z",
+              "steps": [
+                {
+                  "name": "Check out source and history",
+                  "number": 2,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:15.000Z",
+                  "completedAt": "2026-12-21T11:42:16.000Z"
+                },
+                {
+                  "name": "Set up Node.js 24",
+                  "number": 3,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:16.000Z",
+                  "completedAt": "2026-12-21T11:42:18.000Z"
+                },
+                {
+                  "name": "Install locked dependencies",
+                  "number": 4,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:18.000Z",
+                  "completedAt": "2026-12-21T11:42:20.000Z"
+                },
+                {
+                  "name": "Typecheck",
+                  "number": 5,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:20.000Z",
+                  "completedAt": "2026-12-21T11:42:26.000Z"
+                },
+                {
+                  "name": "Run tests and generate LCOV coverage",
+                  "number": 6,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:26.000Z",
+                  "completedAt": "2026-12-21T11:42:49.000Z"
+                },
+                {
+                  "name": "Build",
+                  "number": 7,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:49.000Z",
+                  "completedAt": "2026-12-21T11:42:55.000Z"
+                },
+                {
+                  "name": "Require a coverage report",
+                  "number": 8,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:55.000Z",
+                  "completedAt": "2026-12-21T11:42:55.000Z"
+                },
+                {
+                  "name": "Authenticate to SonarQube with OIDC",
+                  "number": 9,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:55.000Z",
+                  "completedAt": "2026-12-21T11:42:55.000Z"
+                },
+                {
+                  "name": "Scan and wait for the quality gate",
+                  "number": 10,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:55.000Z",
+                  "completedAt": "2026-12-21T11:44:04.000Z"
+                },
+                {
+                  "name": "Explain fork pull request analysis",
+                  "number": 11,
+                  "status": "completed",
+                  "conclusion": "skipped",
+                  "startedAt": "2026-12-21T11:44:04.000Z",
+                  "completedAt": "2026-12-21T11:44:04.000Z"
+                }
+              ]
+            }
+          },
+          "sonar": {
+            "projectKey": "OM2412_InternProof",
+            "pullRequest": 9,
+            "url": "https://sonarcloud.io/project/overview?id=OM2412_InternProof&pullRequest=9",
+            "gateObservedAt": "2026-12-21T12:07:36.519Z",
+            "gate": {
+              "status": "complete",
+              "gate": "OK"
+            },
+            "correlation": "trusted-ci-scan-and-wait",
+            "issues": {
+              "status": "complete",
+              "pagesRead": 1,
+              "totalReported": 0,
+              "errors": [],
+              "observedAt": "2026-12-21T12:07:36.733Z"
+            }
+          },
+          "finalHead": {
+            "pr": 9,
+            "url": "https://github.com/OM2412/InternProof/pull/9",
+            "branch": "nightwatch/candidate/issue-3/692394cb-632d-40ac-968e-dac044e56e17",
+            "sha": "77aff5695a32c86cc5ed81606e6f1e3f17bb2abf",
+            "base": "main",
+            "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+            "repository": "OM2412/InternProof",
+            "observedAt": "2026-12-21T12:07:39.894Z"
+          },
+          "githubRateLimit": {
+            "limit": 5000,
+            "remaining": 4984,
+            "resetAt": 1797858416000
+          },
+          "findings": []
+        }
+      },
+      "at": "2026-12-21T12:07:39.894Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:07:39.916Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:07:41.135Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:07:42.318Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:07:43.470Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:07:44.661Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:07:47.103Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:07:48.771Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "quality.observed",
+      "task": {
+        "issue": 6,
+        "attempt": 1,
+        "state": "gate-passed",
+        "runId": "564a9391-8dfb-4521-9709-68f03b613ce7",
+        "patchSha256": "0ed27e2c4ae954010a56ca1d6699afd2003602537d146b71b3cef0242892fb29",
+        "reason": "exact-head-verified",
+        "publicationChecks": 1,
+        "publication": {
+          "branch": "nightwatch/candidate/issue-6/564a9391-8dfb-4521-9709-68f03b613ce7",
+          "sha": "3622a53c80d2b19aacb13fb813b8c12c92b342c6",
+          "pr": 10,
+          "url": "https://github.com/OM2412/InternProof/pull/10"
+        },
+        "evidence": {
+          "checkedAt": "2026-12-21T12:07:39.916Z",
+          "githubAuthentication": "authenticated",
+          "head": {
+            "pr": 10,
+            "url": "https://github.com/OM2412/InternProof/pull/10",
+            "branch": "nightwatch/candidate/issue-6/564a9391-8dfb-4521-9709-68f03b613ce7",
+            "sha": "3622a53c80d2b19aacb13fb813b8c12c92b342c6",
+            "base": "main",
+            "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+            "repository": "OM2412/InternProof",
+            "observedAt": "2026-12-21T12:07:41.135Z"
+          },
+          "ci": {
+            "run": {
+              "id": 50794203532,
+              "attempt": 1,
+              "url": "https://github.com/OM2412/InternProof/actions/runs/50794203532/attempts/1",
+              "workflow": ".github/workflows/ci.yml",
+              "event": "pull_request",
+              "headSha": "3622a53c80d2b19aacb13fb813b8c12c92b342c6",
+              "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+              "status": "completed",
+              "conclusion": "success",
+              "createdAt": "2026-12-21T11:50:09.000Z",
+              "updatedAt": "2026-12-21T11:51:40.000Z"
+            },
+            "workflowVerified": true,
+            "job": {
+              "id": 156751788823,
+              "name": "Typecheck, tests, build and SonarQube",
+              "url": "https://github.com/OM2412/InternProof/actions/runs/50794203532/job/156751788823",
+              "status": "completed",
+              "conclusion": "success",
+              "startedAt": "2026-12-21T11:50:15.000Z",
+              "completedAt": "2026-12-21T11:51:39.000Z",
+              "steps": [
+                {
+                  "name": "Check out source and history",
+                  "number": 2,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:50:17.000Z",
+                  "completedAt": "2026-12-21T11:50:18.000Z"
+                },
+                {
+                  "name": "Set up Node.js 24",
+                  "number": 3,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:50:18.000Z",
+                  "completedAt": "2026-12-21T11:50:20.000Z"
+                },
+                {
+                  "name": "Install locked dependencies",
+                  "number": 4,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:50:20.000Z",
+                  "completedAt": "2026-12-21T11:50:21.000Z"
+                },
+                {
+                  "name": "Typecheck",
+                  "number": 5,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:50:21.000Z",
+                  "completedAt": "2026-12-21T11:50:25.000Z"
+                },
+                {
+                  "name": "Run tests and generate LCOV coverage",
+                  "number": 6,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:50:25.000Z",
+                  "completedAt": "2026-12-21T11:50:39.000Z"
+                },
+                {
+                  "name": "Build",
+                  "number": 7,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:50:39.000Z",
+                  "completedAt": "2026-12-21T11:50:43.000Z"
+                },
+                {
+                  "name": "Require a coverage report",
+                  "number": 8,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:50:43.000Z",
+                  "completedAt": "2026-12-21T11:50:43.000Z"
+                },
+                {
+                  "name": "Authenticate to SonarQube with OIDC",
+                  "number": 9,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:50:43.000Z",
+                  "completedAt": "2026-12-21T11:50:44.000Z"
+                },
+                {
+                  "name": "Scan and wait for the quality gate",
+                  "number": 10,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:50:44.000Z",
+                  "completedAt": "2026-12-21T11:51:37.000Z"
+                },
+                {
+                  "name": "Explain fork pull request analysis",
+                  "number": 11,
+                  "status": "completed",
+                  "conclusion": "skipped",
+                  "startedAt": "2026-12-21T11:51:37.000Z",
+                  "completedAt": "2026-12-21T11:51:37.000Z"
+                }
+              ]
+            }
+          },
+          "sonar": {
+            "projectKey": "OM2412_InternProof",
+            "pullRequest": 10,
+            "url": "https://sonarcloud.io/project/overview?id=OM2412_InternProof&pullRequest=10",
+            "gateObservedAt": "2026-12-21T12:07:46.820Z",
+            "gate": {
+              "status": "complete",
+              "gate": "OK"
+            },
+            "correlation": "trusted-ci-scan-and-wait",
+            "issues": {
+              "status": "complete",
+              "pagesRead": 1,
+              "totalReported": 0,
+              "errors": [],
+              "observedAt": "2026-12-21T12:07:47.103Z"
+            }
+          },
+          "finalHead": {
+            "pr": 10,
+            "url": "https://github.com/OM2412/InternProof/pull/10",
+            "branch": "nightwatch/candidate/issue-6/564a9391-8dfb-4521-9709-68f03b613ce7",
+            "sha": "3622a53c80d2b19aacb13fb813b8c12c92b342c6",
+            "base": "main",
+            "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+            "repository": "OM2412/InternProof",
+            "observedAt": "2026-12-21T12:07:50.223Z"
+          },
+          "githubRateLimit": {
+            "limit": 5000,
+            "remaining": 4980,
+            "resetAt": 1797858416000
+          },
+          "findings": []
+        }
+      },
+      "at": "2026-12-21T12:07:50.223Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:07:50.235Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:07:51.672Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:07:52.936Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:07:54.101Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:07:55.301Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:07:57.701Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:07:59.173Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "quality.observed",
+      "task": {
+        "issue": 4,
+        "attempt": 1,
+        "state": "gate-passed",
+        "runId": "6312f0b7-4330-4614-843b-85141339e398",
+        "patchSha256": "08dc95e0aad5282be5c57157e233fe992ed8ff598a91ad1721fecb3c78a8bca2",
+        "reason": "exact-head-verified",
+        "publicationChecks": 1,
+        "publication": {
+          "branch": "nightwatch/candidate/issue-4/6312f0b7-4330-4614-843b-85141339e398",
+          "sha": "faba22c0d8ce56f14af3b5df9af0fbb985149bae",
+          "pr": 11,
+          "url": "https://github.com/OM2412/InternProof/pull/11"
+        },
+        "evidence": {
+          "checkedAt": "2026-12-21T12:07:50.235Z",
+          "githubAuthentication": "authenticated",
+          "head": {
+            "pr": 11,
+            "url": "https://github.com/OM2412/InternProof/pull/11",
+            "branch": "nightwatch/candidate/issue-4/6312f0b7-4330-4614-843b-85141339e398",
+            "sha": "faba22c0d8ce56f14af3b5df9af0fbb985149bae",
+            "base": "main",
+            "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+            "repository": "OM2412/InternProof",
+            "observedAt": "2026-12-21T12:07:51.672Z"
+          },
+          "ci": {
+            "run": {
+              "id": 50795544151,
+              "attempt": 1,
+              "url": "https://github.com/OM2412/InternProof/actions/runs/50795544151/attempts/1",
+              "workflow": ".github/workflows/ci.yml",
+              "event": "pull_request",
+              "headSha": "faba22c0d8ce56f14af3b5df9af0fbb985149bae",
+              "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+              "status": "completed",
+              "conclusion": "success",
+              "createdAt": "2026-12-21T11:58:32.000Z",
+              "updatedAt": "2026-12-21T12:00:34.000Z"
+            },
+            "workflowVerified": true,
+            "job": {
+              "id": 156756375858,
+              "name": "Typecheck, tests, build and SonarQube",
+              "url": "https://github.com/OM2412/InternProof/actions/runs/50795544151/job/156756375858",
+              "status": "completed",
+              "conclusion": "success",
+              "startedAt": "2026-12-21T11:58:55.000Z",
+              "completedAt": "2026-12-21T12:00:33.000Z",
+              "steps": [
+                {
+                  "name": "Check out source and history",
+                  "number": 2,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:58:58.000Z",
+                  "completedAt": "2026-12-21T11:59:00.000Z"
+                },
+                {
+                  "name": "Set up Node.js 24",
+                  "number": 3,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:59:00.000Z",
+                  "completedAt": "2026-12-21T11:59:06.000Z"
+                },
+                {
+                  "name": "Install locked dependencies",
+                  "number": 4,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:59:06.000Z",
+                  "completedAt": "2026-12-21T11:59:10.000Z"
+                },
+                {
+                  "name": "Typecheck",
+                  "number": 5,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:59:10.000Z",
+                  "completedAt": "2026-12-21T11:59:14.000Z"
+                },
+                {
+                  "name": "Run tests and generate LCOV coverage",
+                  "number": 6,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:59:14.000Z",
+                  "completedAt": "2026-12-21T11:59:29.000Z"
+                },
+                {
+                  "name": "Build",
+                  "number": 7,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:59:29.000Z",
+                  "completedAt": "2026-12-21T11:59:32.000Z"
+                },
+                {
+                  "name": "Require a coverage report",
+                  "number": 8,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:59:32.000Z",
+                  "completedAt": "2026-12-21T11:59:32.000Z"
+                },
+                {
+                  "name": "Authenticate to SonarQube with OIDC",
+                  "number": 9,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:59:32.000Z",
+                  "completedAt": "2026-12-21T11:59:33.000Z"
+                },
+                {
+                  "name": "Scan and wait for the quality gate",
+                  "number": 10,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:59:33.000Z",
+                  "completedAt": "2026-12-21T12:00:30.000Z"
+                },
+                {
+                  "name": "Explain fork pull request analysis",
+                  "number": 11,
+                  "status": "completed",
+                  "conclusion": "skipped",
+                  "startedAt": "2026-12-21T12:00:30.000Z",
+                  "completedAt": "2026-12-21T12:00:30.000Z"
+                }
+              ]
+            }
+          },
+          "sonar": {
+            "projectKey": "OM2412_InternProof",
+            "pullRequest": 11,
+            "url": "https://sonarcloud.io/project/overview?id=OM2412_InternProof&pullRequest=11",
+            "gateObservedAt": "2026-12-21T12:07:57.459Z",
+            "gate": {
+              "status": "complete",
+              "gate": "OK"
+            },
+            "correlation": "trusted-ci-scan-and-wait",
+            "issues": {
+              "status": "complete",
+              "pagesRead": 1,
+              "totalReported": 0,
+              "errors": [],
+              "observedAt": "2026-12-21T12:07:57.700Z"
+            }
+          },
+          "finalHead": {
+            "pr": 11,
+            "url": "https://github.com/OM2412/InternProof/pull/11",
+            "branch": "nightwatch/candidate/issue-4/6312f0b7-4330-4614-843b-85141339e398",
+            "sha": "faba22c0d8ce56f14af3b5df9af0fbb985149bae",
+            "base": "main",
+            "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+            "repository": "OM2412/InternProof",
+            "observedAt": "2026-12-21T12:08:00.938Z"
+          },
+          "githubRateLimit": {
+            "limit": 5000,
+            "remaining": 4975,
+            "resetAt": 1797858416000
+          },
+          "findings": []
+        }
+      },
+      "at": "2026-12-21T12:08:00.938Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:08:00.948Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:08:02.316Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "quality.observed",
+      "task": {
+        "issue": 5,
+        "attempt": 1,
+        "state": "awaiting-gate",
+        "runId": "473baab2-e48a-4af9-abde-12611abb0045",
+        "patchSha256": "b876fe8775eaa9eb8333d4e7c54ff0a9d2e1136377140c4c4f5075eed7e078dd",
+        "reason": "ci-in-progress",
+        "publicationChecks": 1,
+        "publication": {
+          "branch": "nightwatch/candidate/issue-5/473baab2-e48a-4af9-abde-12611abb0045",
+          "sha": "1ec2c215e520bbd7781e35d222d9b58072586271",
+          "pr": 12,
+          "url": "https://github.com/OM2412/InternProof/pull/12"
+        },
+        "evidence": {
+          "checkedAt": "2026-12-21T12:08:00.947Z",
+          "githubAuthentication": "authenticated",
+          "head": {
+            "pr": 12,
+            "url": "https://github.com/OM2412/InternProof/pull/12",
+            "branch": "nightwatch/candidate/issue-5/473baab2-e48a-4af9-abde-12611abb0045",
+            "sha": "1ec2c215e520bbd7781e35d222d9b58072586271",
+            "base": "main",
+            "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+            "repository": "OM2412/InternProof",
+            "observedAt": "2026-12-21T12:08:02.315Z"
+          },
+          "ci": {
+            "run": {
+              "id": 50797040281,
+              "attempt": 1,
+              "url": "https://github.com/OM2412/InternProof/actions/runs/50797040281/attempts/1",
+              "workflow": ".github/workflows/ci.yml",
+              "event": "pull_request",
+              "headSha": "1ec2c215e520bbd7781e35d222d9b58072586271",
+              "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+              "status": "in_progress",
+              "conclusion": null,
+              "createdAt": "2026-12-21T12:07:24.000Z",
+              "updatedAt": "2026-12-21T12:07:32.000Z"
+            }
+          },
+          "githubRateLimit": {
+            "limit": 5000,
+            "remaining": 4975,
+            "resetAt": 1797858239000
+          },
+          "findings": []
+        }
+      },
+      "at": "2026-12-21T12:08:04.334Z"
+    },
+    {
+      "role": "commander",
+      "kind": "commander.wait",
+      "detail": {
+        "until": 1797855184355,
+        "failures": 0,
+        "reason": "idle"
+      },
+      "at": "2026-12-21T12:08:04.355Z"
+    },
+    {
+      "role": "scout",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T12:13:04.373Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:13:04.401Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:13:06.565Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:13:08.224Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:13:09.961Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:13:12.344Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:13:15.304Z"
+    },
+    {
+      "role": "scout",
+      "kind": "poll.succeeded",
+      "detail": {
+        "status": "complete",
+        "mode": "online",
+        "observedAt": "2026-12-21T12:13:22.476Z",
+        "errors": [],
+        "githubAuthentication": "authenticated",
+        "githubRateLimit": {
+          "limit": 5000,
+          "remaining": 4969,
+          "resetAt": 1797858239000
+        },
+        "rateLimited": false,
+        "findings": [],
+        "trusted": true
+      },
+      "at": "2026-12-21T12:13:22.476Z"
+    },
+    {
+      "role": "commander",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T12:13:22.499Z"
+    },
+    {
+      "role": "repair-handoff",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T12:13:22.510Z"
+    },
+    {
+      "role": "commander",
+      "kind": "budget.exhausted",
+      "at": "2026-12-21T12:13:22.948Z"
+    },
+    {
+      "role": "publisher",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T12:13:22.965Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T12:13:23.294Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:13:23.309Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:13:27.805Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:13:29.750Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:13:31.191Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:13:32.926Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:13:36.784Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:13:39.184Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "quality.observed",
+      "task": {
+        "issue": 3,
+        "attempt": 1,
+        "state": "gate-passed",
+        "runId": "692394cb-632d-40ac-968e-dac044e56e17",
+        "patchSha256": "3b4d65cfab17bc57e4e364cac6ea34c4f45dd6e19331277841eb80ac95b29e76",
+        "reason": "exact-head-verified",
+        "publicationChecks": 1,
+        "publication": {
+          "branch": "nightwatch/candidate/issue-3/692394cb-632d-40ac-968e-dac044e56e17",
+          "sha": "77aff5695a32c86cc5ed81606e6f1e3f17bb2abf",
+          "pr": 9,
+          "url": "https://github.com/OM2412/InternProof/pull/9"
+        },
+        "evidence": {
+          "checkedAt": "2026-12-21T12:13:23.309Z",
+          "githubAuthentication": "authenticated",
+          "head": {
+            "pr": 9,
+            "url": "https://github.com/OM2412/InternProof/pull/9",
+            "branch": "nightwatch/candidate/issue-3/692394cb-632d-40ac-968e-dac044e56e17",
+            "sha": "77aff5695a32c86cc5ed81606e6f1e3f17bb2abf",
+            "base": "main",
+            "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+            "repository": "OM2412/InternProof",
+            "observedAt": "2026-12-21T12:13:27.805Z"
+          },
+          "ci": {
+            "run": {
+              "id": 50792887265,
+              "attempt": 1,
+              "url": "https://github.com/OM2412/InternProof/actions/runs/50792887265/attempts/1",
+              "workflow": ".github/workflows/ci.yml",
+              "event": "pull_request",
+              "headSha": "77aff5695a32c86cc5ed81606e6f1e3f17bb2abf",
+              "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+              "status": "completed",
+              "conclusion": "success",
+              "createdAt": "2026-12-21T11:42:05.000Z",
+              "updatedAt": "2026-12-21T11:44:07.000Z"
+            },
+            "workflowVerified": true,
+            "job": {
+              "id": 156747315517,
+              "name": "Typecheck, tests, build and SonarQube",
+              "url": "https://github.com/OM2412/InternProof/actions/runs/50792887265/job/156747315517",
+              "status": "completed",
+              "conclusion": "success",
+              "startedAt": "2026-12-21T11:42:12.000Z",
+              "completedAt": "2026-12-21T11:44:07.000Z",
+              "steps": [
+                {
+                  "name": "Check out source and history",
+                  "number": 2,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:15.000Z",
+                  "completedAt": "2026-12-21T11:42:16.000Z"
+                },
+                {
+                  "name": "Set up Node.js 24",
+                  "number": 3,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:16.000Z",
+                  "completedAt": "2026-12-21T11:42:18.000Z"
+                },
+                {
+                  "name": "Install locked dependencies",
+                  "number": 4,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:18.000Z",
+                  "completedAt": "2026-12-21T11:42:20.000Z"
+                },
+                {
+                  "name": "Typecheck",
+                  "number": 5,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:20.000Z",
+                  "completedAt": "2026-12-21T11:42:26.000Z"
+                },
+                {
+                  "name": "Run tests and generate LCOV coverage",
+                  "number": 6,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:26.000Z",
+                  "completedAt": "2026-12-21T11:42:49.000Z"
+                },
+                {
+                  "name": "Build",
+                  "number": 7,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:49.000Z",
+                  "completedAt": "2026-12-21T11:42:55.000Z"
+                },
+                {
+                  "name": "Require a coverage report",
+                  "number": 8,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:55.000Z",
+                  "completedAt": "2026-12-21T11:42:55.000Z"
+                },
+                {
+                  "name": "Authenticate to SonarQube with OIDC",
+                  "number": 9,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:55.000Z",
+                  "completedAt": "2026-12-21T11:42:55.000Z"
+                },
+                {
+                  "name": "Scan and wait for the quality gate",
+                  "number": 10,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:42:55.000Z",
+                  "completedAt": "2026-12-21T11:44:04.000Z"
+                },
+                {
+                  "name": "Explain fork pull request analysis",
+                  "number": 11,
+                  "status": "completed",
+                  "conclusion": "skipped",
+                  "startedAt": "2026-12-21T11:44:04.000Z",
+                  "completedAt": "2026-12-21T11:44:04.000Z"
+                }
+              ]
+            }
+          },
+          "sonar": {
+            "projectKey": "OM2412_InternProof",
+            "pullRequest": 9,
+            "url": "https://sonarcloud.io/project/overview?id=OM2412_InternProof&pullRequest=9",
+            "gateObservedAt": "2026-12-21T12:13:36.336Z",
+            "gate": {
+              "status": "complete",
+              "gate": "OK"
+            },
+            "correlation": "trusted-ci-scan-and-wait",
+            "issues": {
+              "status": "complete",
+              "pagesRead": 1,
+              "totalReported": 0,
+              "errors": [],
+              "observedAt": "2026-12-21T12:13:36.783Z"
+            }
+          },
+          "finalHead": {
+            "pr": 9,
+            "url": "https://github.com/OM2412/InternProof/pull/9",
+            "branch": "nightwatch/candidate/issue-3/692394cb-632d-40ac-968e-dac044e56e17",
+            "sha": "77aff5695a32c86cc5ed81606e6f1e3f17bb2abf",
+            "base": "main",
+            "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+            "repository": "OM2412/InternProof",
+            "observedAt": "2026-12-21T12:13:41.586Z"
+          },
+          "githubRateLimit": {
+            "limit": 5000,
+            "remaining": 4969,
+            "resetAt": 1797858416000
+          },
+          "findings": []
+        }
+      },
+      "at": "2026-12-21T12:13:41.586Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:13:41.610Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:13:43.616Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:13:45.214Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:13:46.970Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:13:49.131Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:13:52.542Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:13:55.127Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "quality.observed",
+      "task": {
+        "issue": 6,
+        "attempt": 1,
+        "state": "gate-passed",
+        "runId": "564a9391-8dfb-4521-9709-68f03b613ce7",
+        "patchSha256": "0ed27e2c4ae954010a56ca1d6699afd2003602537d146b71b3cef0242892fb29",
+        "reason": "exact-head-verified",
+        "publicationChecks": 1,
+        "publication": {
+          "branch": "nightwatch/candidate/issue-6/564a9391-8dfb-4521-9709-68f03b613ce7",
+          "sha": "3622a53c80d2b19aacb13fb813b8c12c92b342c6",
+          "pr": 10,
+          "url": "https://github.com/OM2412/InternProof/pull/10"
+        },
+        "evidence": {
+          "checkedAt": "2026-12-21T12:13:41.610Z",
+          "githubAuthentication": "authenticated",
+          "head": {
+            "pr": 10,
+            "url": "https://github.com/OM2412/InternProof/pull/10",
+            "branch": "nightwatch/candidate/issue-6/564a9391-8dfb-4521-9709-68f03b613ce7",
+            "sha": "3622a53c80d2b19aacb13fb813b8c12c92b342c6",
+            "base": "main",
+            "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+            "repository": "OM2412/InternProof",
+            "observedAt": "2026-12-21T12:13:43.616Z"
+          },
+          "ci": {
+            "run": {
+              "id": 50794203532,
+              "attempt": 1,
+              "url": "https://github.com/OM2412/InternProof/actions/runs/50794203532/attempts/1",
+              "workflow": ".github/workflows/ci.yml",
+              "event": "pull_request",
+              "headSha": "3622a53c80d2b19aacb13fb813b8c12c92b342c6",
+              "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+              "status": "completed",
+              "conclusion": "success",
+              "createdAt": "2026-12-21T11:50:09.000Z",
+              "updatedAt": "2026-12-21T11:51:40.000Z"
+            },
+            "workflowVerified": true,
+            "job": {
+              "id": 156751788823,
+              "name": "Typecheck, tests, build and SonarQube",
+              "url": "https://github.com/OM2412/InternProof/actions/runs/50794203532/job/156751788823",
+              "status": "completed",
+              "conclusion": "success",
+              "startedAt": "2026-12-21T11:50:15.000Z",
+              "completedAt": "2026-12-21T11:51:39.000Z",
+              "steps": [
+                {
+                  "name": "Check out source and history",
+                  "number": 2,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:50:17.000Z",
+                  "completedAt": "2026-12-21T11:50:18.000Z"
+                },
+                {
+                  "name": "Set up Node.js 24",
+                  "number": 3,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:50:18.000Z",
+                  "completedAt": "2026-12-21T11:50:20.000Z"
+                },
+                {
+                  "name": "Install locked dependencies",
+                  "number": 4,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:50:20.000Z",
+                  "completedAt": "2026-12-21T11:50:21.000Z"
+                },
+                {
+                  "name": "Typecheck",
+                  "number": 5,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:50:21.000Z",
+                  "completedAt": "2026-12-21T11:50:25.000Z"
+                },
+                {
+                  "name": "Run tests and generate LCOV coverage",
+                  "number": 6,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:50:25.000Z",
+                  "completedAt": "2026-12-21T11:50:39.000Z"
+                },
+                {
+                  "name": "Build",
+                  "number": 7,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:50:39.000Z",
+                  "completedAt": "2026-12-21T11:50:43.000Z"
+                },
+                {
+                  "name": "Require a coverage report",
+                  "number": 8,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:50:43.000Z",
+                  "completedAt": "2026-12-21T11:50:43.000Z"
+                },
+                {
+                  "name": "Authenticate to SonarQube with OIDC",
+                  "number": 9,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:50:43.000Z",
+                  "completedAt": "2026-12-21T11:50:44.000Z"
+                },
+                {
+                  "name": "Scan and wait for the quality gate",
+                  "number": 10,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:50:44.000Z",
+                  "completedAt": "2026-12-21T11:51:37.000Z"
+                },
+                {
+                  "name": "Explain fork pull request analysis",
+                  "number": 11,
+                  "status": "completed",
+                  "conclusion": "skipped",
+                  "startedAt": "2026-12-21T11:51:37.000Z",
+                  "completedAt": "2026-12-21T11:51:37.000Z"
+                }
+              ]
+            }
+          },
+          "sonar": {
+            "projectKey": "OM2412_InternProof",
+            "pullRequest": 10,
+            "url": "https://sonarcloud.io/project/overview?id=OM2412_InternProof&pullRequest=10",
+            "gateObservedAt": "2026-12-21T12:13:52.002Z",
+            "gate": {
+              "status": "complete",
+              "gate": "OK"
+            },
+            "correlation": "trusted-ci-scan-and-wait",
+            "issues": {
+              "status": "complete",
+              "pagesRead": 1,
+              "totalReported": 0,
+              "errors": [],
+              "observedAt": "2026-12-21T12:13:52.542Z"
+            }
+          },
+          "finalHead": {
+            "pr": 10,
+            "url": "https://github.com/OM2412/InternProof/pull/10",
+            "branch": "nightwatch/candidate/issue-6/564a9391-8dfb-4521-9709-68f03b613ce7",
+            "sha": "3622a53c80d2b19aacb13fb813b8c12c92b342c6",
+            "base": "main",
+            "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+            "repository": "OM2412/InternProof",
+            "observedAt": "2026-12-21T12:13:58.790Z"
+          },
+          "githubRateLimit": {
+            "limit": 5000,
+            "remaining": 4965,
+            "resetAt": 1797858416000
+          },
+          "findings": []
+        }
+      },
+      "at": "2026-12-21T12:13:58.790Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:13:58.815Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:14:00.775Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:14:02.379Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:14:04.819Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:14:06.500Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:14:11.101Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:14:13.049Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "quality.observed",
+      "task": {
+        "issue": 4,
+        "attempt": 1,
+        "state": "gate-passed",
+        "runId": "6312f0b7-4330-4614-843b-85141339e398",
+        "patchSha256": "08dc95e0aad5282be5c57157e233fe992ed8ff598a91ad1721fecb3c78a8bca2",
+        "reason": "exact-head-verified",
+        "publicationChecks": 1,
+        "publication": {
+          "branch": "nightwatch/candidate/issue-4/6312f0b7-4330-4614-843b-85141339e398",
+          "sha": "faba22c0d8ce56f14af3b5df9af0fbb985149bae",
+          "pr": 11,
+          "url": "https://github.com/OM2412/InternProof/pull/11"
+        },
+        "evidence": {
+          "checkedAt": "2026-12-21T12:13:58.815Z",
+          "githubAuthentication": "authenticated",
+          "head": {
+            "pr": 11,
+            "url": "https://github.com/OM2412/InternProof/pull/11",
+            "branch": "nightwatch/candidate/issue-4/6312f0b7-4330-4614-843b-85141339e398",
+            "sha": "faba22c0d8ce56f14af3b5df9af0fbb985149bae",
+            "base": "main",
+            "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+            "repository": "OM2412/InternProof",
+            "observedAt": "2026-12-21T12:14:00.775Z"
+          },
+          "ci": {
+            "run": {
+              "id": 50795544151,
+              "attempt": 1,
+              "url": "https://github.com/OM2412/InternProof/actions/runs/50795544151/attempts/1",
+              "workflow": ".github/workflows/ci.yml",
+              "event": "pull_request",
+              "headSha": "faba22c0d8ce56f14af3b5df9af0fbb985149bae",
+              "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+              "status": "completed",
+              "conclusion": "success",
+              "createdAt": "2026-12-21T11:58:32.000Z",
+              "updatedAt": "2026-12-21T12:00:34.000Z"
+            },
+            "workflowVerified": true,
+            "job": {
+              "id": 156756375858,
+              "name": "Typecheck, tests, build and SonarQube",
+              "url": "https://github.com/OM2412/InternProof/actions/runs/50795544151/job/156756375858",
+              "status": "completed",
+              "conclusion": "success",
+              "startedAt": "2026-12-21T11:58:55.000Z",
+              "completedAt": "2026-12-21T12:00:33.000Z",
+              "steps": [
+                {
+                  "name": "Check out source and history",
+                  "number": 2,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:58:58.000Z",
+                  "completedAt": "2026-12-21T11:59:00.000Z"
+                },
+                {
+                  "name": "Set up Node.js 24",
+                  "number": 3,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:59:00.000Z",
+                  "completedAt": "2026-12-21T11:59:06.000Z"
+                },
+                {
+                  "name": "Install locked dependencies",
+                  "number": 4,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:59:06.000Z",
+                  "completedAt": "2026-12-21T11:59:10.000Z"
+                },
+                {
+                  "name": "Typecheck",
+                  "number": 5,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:59:10.000Z",
+                  "completedAt": "2026-12-21T11:59:14.000Z"
+                },
+                {
+                  "name": "Run tests and generate LCOV coverage",
+                  "number": 6,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:59:14.000Z",
+                  "completedAt": "2026-12-21T11:59:29.000Z"
+                },
+                {
+                  "name": "Build",
+                  "number": 7,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:59:29.000Z",
+                  "completedAt": "2026-12-21T11:59:32.000Z"
+                },
+                {
+                  "name": "Require a coverage report",
+                  "number": 8,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:59:32.000Z",
+                  "completedAt": "2026-12-21T11:59:32.000Z"
+                },
+                {
+                  "name": "Authenticate to SonarQube with OIDC",
+                  "number": 9,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:59:32.000Z",
+                  "completedAt": "2026-12-21T11:59:33.000Z"
+                },
+                {
+                  "name": "Scan and wait for the quality gate",
+                  "number": 10,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T11:59:33.000Z",
+                  "completedAt": "2026-12-21T12:00:30.000Z"
+                },
+                {
+                  "name": "Explain fork pull request analysis",
+                  "number": 11,
+                  "status": "completed",
+                  "conclusion": "skipped",
+                  "startedAt": "2026-12-21T12:00:30.000Z",
+                  "completedAt": "2026-12-21T12:00:30.000Z"
+                }
+              ]
+            }
+          },
+          "sonar": {
+            "projectKey": "OM2412_InternProof",
+            "pullRequest": 11,
+            "url": "https://sonarcloud.io/project/overview?id=OM2412_InternProof&pullRequest=11",
+            "gateObservedAt": "2026-12-21T12:14:10.885Z",
+            "gate": {
+              "status": "complete",
+              "gate": "OK"
+            },
+            "correlation": "trusted-ci-scan-and-wait",
+            "issues": {
+              "status": "complete",
+              "pagesRead": 1,
+              "totalReported": 0,
+              "errors": [],
+              "observedAt": "2026-12-21T12:14:11.101Z"
+            }
+          },
+          "finalHead": {
+            "pr": 11,
+            "url": "https://github.com/OM2412/InternProof/pull/11",
+            "branch": "nightwatch/candidate/issue-4/6312f0b7-4330-4614-843b-85141339e398",
+            "sha": "faba22c0d8ce56f14af3b5df9af0fbb985149bae",
+            "base": "main",
+            "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+            "repository": "OM2412/InternProof",
+            "observedAt": "2026-12-21T12:14:15.205Z"
+          },
+          "githubRateLimit": {
+            "limit": 5000,
+            "remaining": 4960,
+            "resetAt": 1797858416000
+          },
+          "findings": []
+        }
+      },
+      "at": "2026-12-21T12:14:15.206Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:14:15.228Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:14:17.210Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:14:19.341Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:14:20.869Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:14:22.994Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:14:32.101Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:14:34.964Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "quality.observed",
+      "task": {
+        "issue": 5,
+        "attempt": 1,
+        "state": "gate-passed",
+        "runId": "473baab2-e48a-4af9-abde-12611abb0045",
+        "patchSha256": "b876fe8775eaa9eb8333d4e7c54ff0a9d2e1136377140c4c4f5075eed7e078dd",
+        "reason": "exact-head-verified",
+        "publicationChecks": 1,
+        "publication": {
+          "branch": "nightwatch/candidate/issue-5/473baab2-e48a-4af9-abde-12611abb0045",
+          "sha": "1ec2c215e520bbd7781e35d222d9b58072586271",
+          "pr": 12,
+          "url": "https://github.com/OM2412/InternProof/pull/12"
+        },
+        "evidence": {
+          "checkedAt": "2026-12-21T12:14:15.228Z",
+          "githubAuthentication": "authenticated",
+          "head": {
+            "pr": 12,
+            "url": "https://github.com/OM2412/InternProof/pull/12",
+            "branch": "nightwatch/candidate/issue-5/473baab2-e48a-4af9-abde-12611abb0045",
+            "sha": "1ec2c215e520bbd7781e35d222d9b58072586271",
+            "base": "main",
+            "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+            "repository": "OM2412/InternProof",
+            "observedAt": "2026-12-21T12:14:17.209Z"
+          },
+          "ci": {
+            "run": {
+              "id": 50797040281,
+              "attempt": 1,
+              "url": "https://github.com/OM2412/InternProof/actions/runs/50797040281/attempts/1",
+              "workflow": ".github/workflows/ci.yml",
+              "event": "pull_request",
+              "headSha": "1ec2c215e520bbd7781e35d222d9b58072586271",
+              "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+              "status": "completed",
+              "conclusion": "success",
+              "createdAt": "2026-12-21T12:07:24.000Z",
+              "updatedAt": "2026-12-21T12:09:24.000Z"
+            },
+            "workflowVerified": true,
+            "job": {
+              "id": 156761428268,
+              "name": "Typecheck, tests, build and SonarQube",
+              "url": "https://github.com/OM2412/InternProof/actions/runs/50797040281/job/156761428268",
+              "status": "completed",
+              "conclusion": "success",
+              "startedAt": "2026-12-21T12:07:31.000Z",
+              "completedAt": "2026-12-21T12:09:23.000Z",
+              "steps": [
+                {
+                  "name": "Check out source and history",
+                  "number": 2,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T12:07:33.000Z",
+                  "completedAt": "2026-12-21T12:07:33.000Z"
+                },
+                {
+                  "name": "Set up Node.js 24",
+                  "number": 3,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T12:07:33.000Z",
+                  "completedAt": "2026-12-21T12:07:35.000Z"
+                },
+                {
+                  "name": "Install locked dependencies",
+                  "number": 4,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T12:07:35.000Z",
+                  "completedAt": "2026-12-21T12:07:37.000Z"
+                },
+                {
+                  "name": "Typecheck",
+                  "number": 5,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T12:07:37.000Z",
+                  "completedAt": "2026-12-21T12:07:42.000Z"
+                },
+                {
+                  "name": "Run tests and generate LCOV coverage",
+                  "number": 6,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T12:07:42.000Z",
+                  "completedAt": "2026-12-21T12:08:06.000Z"
+                },
+                {
+                  "name": "Build",
+                  "number": 7,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T12:08:06.000Z",
+                  "completedAt": "2026-12-21T12:08:12.000Z"
+                },
+                {
+                  "name": "Require a coverage report",
+                  "number": 8,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T12:08:12.000Z",
+                  "completedAt": "2026-12-21T12:08:12.000Z"
+                },
+                {
+                  "name": "Authenticate to SonarQube with OIDC",
+                  "number": 9,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T12:08:12.000Z",
+                  "completedAt": "2026-12-21T12:08:12.000Z"
+                },
+                {
+                  "name": "Scan and wait for the quality gate",
+                  "number": 10,
+                  "status": "completed",
+                  "conclusion": "success",
+                  "startedAt": "2026-12-21T12:08:12.000Z",
+                  "completedAt": "2026-12-21T12:09:22.000Z"
+                },
+                {
+                  "name": "Explain fork pull request analysis",
+                  "number": 11,
+                  "status": "completed",
+                  "conclusion": "skipped",
+                  "startedAt": "2026-12-21T12:09:22.000Z",
+                  "completedAt": "2026-12-21T12:09:22.000Z"
+                }
+              ]
+            }
+          },
+          "sonar": {
+            "projectKey": "OM2412_InternProof",
+            "pullRequest": 12,
+            "url": "https://sonarcloud.io/project/overview?id=OM2412_InternProof&pullRequest=12",
+            "gateObservedAt": "2026-12-21T12:14:30.889Z",
+            "gate": {
+              "status": "complete",
+              "gate": "OK"
+            },
+            "correlation": "trusted-ci-scan-and-wait",
+            "issues": {
+              "status": "complete",
+              "pagesRead": 1,
+              "totalReported": 0,
+              "errors": [],
+              "observedAt": "2026-12-21T12:14:32.100Z"
+            }
+          },
+          "finalHead": {
+            "pr": 12,
+            "url": "https://github.com/OM2412/InternProof/pull/12",
+            "branch": "nightwatch/candidate/issue-5/473baab2-e48a-4af9-abde-12611abb0045",
+            "sha": "1ec2c215e520bbd7781e35d222d9b58072586271",
+            "base": "main",
+            "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+            "repository": "OM2412/InternProof",
+            "observedAt": "2026-12-21T12:14:36.155Z"
+          },
+          "githubRateLimit": {
+            "limit": 5000,
+            "remaining": 4957,
+            "resetAt": 1797858416000
+          },
+          "findings": []
+        }
+      },
+      "at": "2026-12-21T12:14:36.155Z"
+    },
+    {
+      "role": "commander",
+      "kind": "commander.wait",
+      "detail": {
+        "until": 1797855576167,
+        "failures": 0,
+        "reason": "idle"
+      },
+      "at": "2026-12-21T12:14:36.167Z"
+    },
+    {
+      "role": "scout",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T12:19:36.172Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T12:19:36.186Z"
+    },
+    {
+      "role": "commander",
+      "kind": "shift.resumed",
+      "detail": {
+        "pid": 25288
+      },
+      "at": "2026-12-21T15:50:53.207Z"
+    },
+    {
+      "role": "scout",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T15:50:54.156Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T15:50:54.234Z"
+    },
+    {
+      "role": "scout",
+      "kind": "poll.incomplete",
+      "detail": {
+        "status": "incomplete",
+        "mode": "online",
+        "observedAt": "2026-12-21T15:51:25.961Z",
+        "errors": [
+          {
+            "source": "github",
+            "code": "timeout",
+            "issueNumber": 2
+          },
+          {
+            "source": "github",
+            "code": "timeout",
+            "issueNumber": 3
+          },
+          {
+            "source": "github",
+            "code": "timeout",
+            "issueNumber": 4
+          },
+          {
+            "source": "github",
+            "code": "timeout",
+            "issueNumber": 5
+          },
+          {
+            "source": "github",
+            "code": "timeout",
+            "issueNumber": 6
+          },
+          {
+            "source": "sonarcloud-gate",
+            "code": "request-failed"
+          },
+          {
+            "source": "sonarcloud-issues",
+            "code": "request-failed",
+            "page": 1
+          }
+        ],
+        "githubAuthentication": "unavailable",
+        "rateLimited": false,
+        "findings": [],
+        "trusted": true
+      },
+      "at": "2026-12-21T15:51:25.961Z"
+    },
+    {
+      "role": "commander",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T15:51:25.974Z"
+    },
+    {
+      "role": "repair-handoff",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T15:51:25.995Z"
+    },
+    {
+      "role": "publisher",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T15:51:26.027Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T15:51:26.050Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "quality.observed",
+      "task": {
+        "issue": 3,
+        "attempt": 1,
+        "state": "needs-review",
+        "runId": "692394cb-632d-40ac-968e-dac044e56e17",
+        "patchSha256": "3b4d65cfab17bc57e4e364cac6ea34c4f45dd6e19331277841eb80ac95b29e76",
+        "reason": "github-unavailable",
+        "publicationChecks": 1,
+        "publication": {
+          "branch": "nightwatch/candidate/issue-3/692394cb-632d-40ac-968e-dac044e56e17",
+          "sha": "77aff5695a32c86cc5ed81606e6f1e3f17bb2abf",
+          "pr": 9,
+          "url": "https://github.com/OM2412/InternProof/pull/9"
+        },
+        "evidence": {
+          "checkedAt": "2026-12-21T15:51:26.063Z",
+          "githubAuthentication": "unavailable",
+          "readError": {
+            "source": "github",
+            "stage": "head",
+            "code": "timeout"
+          },
+          "findings": []
+        }
+      },
+      "at": "2026-12-21T15:51:26.064Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "quality.monitoring-failed",
+      "detail": {
+        "code": "timeout"
+      },
+      "at": "2026-12-21T15:51:26.081Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "quality.observed",
+      "task": {
+        "issue": 6,
+        "attempt": 1,
+        "state": "needs-review",
+        "runId": "564a9391-8dfb-4521-9709-68f03b613ce7",
+        "patchSha256": "0ed27e2c4ae954010a56ca1d6699afd2003602537d146b71b3cef0242892fb29",
+        "reason": "github-unavailable",
+        "publicationChecks": 1,
+        "publication": {
+          "branch": "nightwatch/candidate/issue-6/564a9391-8dfb-4521-9709-68f03b613ce7",
+          "sha": "3622a53c80d2b19aacb13fb813b8c12c92b342c6",
+          "pr": 10,
+          "url": "https://github.com/OM2412/InternProof/pull/10"
+        },
+        "evidence": {
+          "checkedAt": "2026-12-21T15:51:26.098Z",
+          "githubAuthentication": "unavailable",
+          "readError": {
+            "source": "github",
+            "stage": "head",
+            "code": "timeout"
+          },
+          "findings": []
+        }
+      },
+      "at": "2026-12-21T15:51:26.098Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "quality.monitoring-failed",
+      "detail": {
+        "code": "timeout"
+      },
+      "at": "2026-12-21T15:51:26.116Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "quality.observed",
+      "task": {
+        "issue": 4,
+        "attempt": 1,
+        "state": "needs-review",
+        "runId": "6312f0b7-4330-4614-843b-85141339e398",
+        "patchSha256": "08dc95e0aad5282be5c57157e233fe992ed8ff598a91ad1721fecb3c78a8bca2",
+        "reason": "github-unavailable",
+        "publicationChecks": 1,
+        "publication": {
+          "branch": "nightwatch/candidate/issue-4/6312f0b7-4330-4614-843b-85141339e398",
+          "sha": "faba22c0d8ce56f14af3b5df9af0fbb985149bae",
+          "pr": 11,
+          "url": "https://github.com/OM2412/InternProof/pull/11"
+        },
+        "evidence": {
+          "checkedAt": "2026-12-21T15:51:26.133Z",
+          "githubAuthentication": "unavailable",
+          "readError": {
+            "source": "github",
+            "stage": "head",
+            "code": "timeout"
+          },
+          "findings": []
+        }
+      },
+      "at": "2026-12-21T15:51:26.133Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "quality.monitoring-failed",
+      "detail": {
+        "code": "timeout"
+      },
+      "at": "2026-12-21T15:51:26.148Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "quality.observed",
+      "task": {
+        "issue": 5,
+        "attempt": 1,
+        "state": "needs-review",
+        "runId": "473baab2-e48a-4af9-abde-12611abb0045",
+        "patchSha256": "b876fe8775eaa9eb8333d4e7c54ff0a9d2e1136377140c4c4f5075eed7e078dd",
+        "reason": "github-unavailable",
+        "publicationChecks": 1,
+        "publication": {
+          "branch": "nightwatch/candidate/issue-5/473baab2-e48a-4af9-abde-12611abb0045",
+          "sha": "1ec2c215e520bbd7781e35d222d9b58072586271",
+          "pr": 12,
+          "url": "https://github.com/OM2412/InternProof/pull/12"
+        },
+        "evidence": {
+          "checkedAt": "2026-12-21T15:51:26.195Z",
+          "githubAuthentication": "unavailable",
+          "readError": {
+            "source": "github",
+            "stage": "head",
+            "code": "timeout"
+          },
+          "findings": []
+        }
+      },
+      "at": "2026-12-21T15:51:26.196Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "quality.monitoring-failed",
+      "detail": {
+        "code": "timeout"
+      },
+      "at": "2026-12-21T15:51:26.206Z"
+    },
+    {
+      "role": "commander",
+      "kind": "commander.wait",
+      "detail": {
+        "until": 1797868886225,
+        "failures": 1,
+        "reason": "backoff"
+      },
+      "at": "2026-12-21T15:51:26.225Z"
+    },
+    {
+      "role": "scout",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T17:06:56.677Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T17:06:58.261Z"
+    },
+    {
+      "role": "scout",
+      "kind": "poll.incomplete",
+      "detail": {
+        "status": "incomplete",
+        "mode": "online",
+        "observedAt": "2026-12-21T17:07:01.097Z",
+        "errors": [
+          {
+            "source": "github",
+            "code": "authentication-unavailable",
+            "issueNumber": 2
+          },
+          {
+            "source": "github",
+            "code": "authentication-unavailable",
+            "issueNumber": 3
+          },
+          {
+            "source": "github",
+            "code": "authentication-unavailable",
+            "issueNumber": 4
+          },
+          {
+            "source": "github",
+            "code": "authentication-unavailable",
+            "issueNumber": 5
+          },
+          {
+            "source": "github",
+            "code": "authentication-unavailable",
+            "issueNumber": 6
+          },
+          {
+            "source": "sonarcloud-gate",
+            "code": "request-failed"
+          },
+          {
+            "source": "sonarcloud-issues",
+            "code": "request-failed",
+            "page": 1
+          }
+        ],
+        "githubAuthentication": "unavailable",
+        "rateLimited": false,
+        "findings": [],
+        "trusted": true
+      },
+      "at": "2026-12-21T17:07:01.097Z"
+    },
+    {
+      "role": "commander",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T17:07:01.260Z"
+    },
+    {
+      "role": "repair-handoff",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T17:07:01.625Z"
+    },
+    {
+      "role": "publisher",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T17:07:01.643Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T17:07:01.663Z"
+    },
+    {
+      "role": "commander",
+      "kind": "commander.wait",
+      "detail": {
+        "until": 1797873721685,
+        "failures": 2,
+        "reason": "backoff"
+      },
+      "at": "2026-12-21T17:07:01.685Z"
+    },
+    {
+      "role": "scout",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T17:22:01.697Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T17:22:01.711Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T17:22:04.056Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T17:22:05.881Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T17:22:07.949Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T17:22:09.305Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T17:22:10.338Z"
+    },
+    {
+      "role": "scout",
+      "kind": "poll.succeeded",
+      "detail": {
+        "status": "complete",
+        "mode": "online",
+        "observedAt": "2026-12-21T17:22:13.780Z",
+        "errors": [],
+        "githubAuthentication": "authenticated",
+        "githubRateLimit": {
+          "limit": 5000,
+          "remaining": 4984,
+          "resetAt": 1797876083000
+        },
+        "rateLimited": false,
+        "findings": [],
+        "trusted": true
+      },
+      "at": "2026-12-21T17:22:13.780Z"
+    },
+    {
+      "role": "commander",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T17:22:13.825Z"
+    },
+    {
+      "role": "repair-handoff",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T17:22:13.839Z"
+    },
+    {
+      "role": "publisher",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T17:22:14.248Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T17:22:14.524Z"
+    },
+    {
+      "role": "commander",
+      "kind": "commander.wait",
+      "detail": {
+        "until": 1797874034540,
+        "failures": 0,
+        "reason": "idle"
+      },
+      "at": "2026-12-21T17:22:14.540Z"
+    },
+    {
+      "role": "scout",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T17:27:14.568Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T17:27:14.598Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T17:27:18.399Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T17:27:20.927Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T17:27:22.327Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T17:27:23.383Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T17:27:24.974Z"
+    },
+    {
+      "role": "scout",
+      "kind": "poll.succeeded",
+      "detail": {
+        "status": "complete",
+        "mode": "online",
+        "observedAt": "2026-12-21T17:27:27.891Z",
+        "errors": [],
+        "githubAuthentication": "authenticated",
+        "githubRateLimit": {
+          "limit": 5000,
+          "remaining": 4978,
+          "resetAt": 1797876083000
+        },
+        "rateLimited": false,
+        "findings": [],
+        "trusted": true
+      },
+      "at": "2026-12-21T17:27:27.891Z"
+    },
+    {
+      "role": "commander",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T17:27:27.938Z"
+    },
+    {
+      "role": "repair-handoff",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T17:27:27.970Z"
+    },
+    {
+      "role": "publisher",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T17:27:28.789Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T17:27:29.143Z"
+    },
+    {
+      "role": "commander",
+      "kind": "commander.wait",
+      "detail": {
+        "until": 1797874349195,
+        "failures": 0,
+        "reason": "idle"
+      },
+      "at": "2026-12-21T17:27:29.195Z"
+    },
+    {
+      "role": "scout",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T17:32:29.223Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T17:32:29.241Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T17:32:33.685Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T17:32:35.380Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T17:32:37.037Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T17:32:38.240Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T17:32:39.881Z"
+    },
+    {
+      "role": "scout",
+      "kind": "poll.succeeded",
+      "detail": {
+        "status": "complete",
+        "mode": "online",
+        "observedAt": "2026-12-21T17:32:42.561Z",
+        "errors": [],
+        "githubAuthentication": "authenticated",
+        "githubRateLimit": {
+          "limit": 5000,
+          "remaining": 4970,
+          "resetAt": 1797876083000
+        },
+        "rateLimited": false,
+        "findings": [],
+        "trusted": true
+      },
+      "at": "2026-12-21T17:32:42.561Z"
+    },
+    {
+      "role": "commander",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T17:32:42.574Z"
+    },
+    {
+      "role": "repair-handoff",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T17:32:42.591Z"
+    },
+    {
+      "role": "publisher",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T17:32:43.095Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T17:32:43.418Z"
+    },
+    {
+      "role": "commander",
+      "kind": "commander.wait",
+      "detail": {
+        "until": 1797874663433,
+        "failures": 0,
+        "reason": "idle"
+      },
+      "at": "2026-12-21T17:32:43.433Z"
+    },
+    {
+      "role": "scout",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T17:37:43.675Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T17:37:43.753Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T17:37:47.534Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T17:37:49.484Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T17:37:51.870Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T17:37:56.964Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T17:37:58.220Z"
+    },
+    {
+      "role": "scout",
+      "kind": "poll.succeeded",
+      "detail": {
+        "status": "complete",
+        "mode": "online",
+        "observedAt": "2026-12-21T17:38:01.204Z",
+        "errors": [],
+        "githubAuthentication": "authenticated",
+        "githubRateLimit": {
+          "limit": 5000,
+          "remaining": 4963,
+          "resetAt": 1797876083000
+        },
+        "rateLimited": false,
+        "findings": [],
+        "trusted": true
+      },
+      "at": "2026-12-21T17:38:01.205Z"
+    },
+    {
+      "role": "commander",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T17:38:01.223Z"
+    },
+    {
+      "role": "repair-handoff",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T17:38:01.240Z"
+    },
+    {
+      "role": "publisher",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T17:38:01.255Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T17:38:01.302Z"
+    },
+    {
+      "role": "commander",
+      "kind": "commander.wait",
+      "detail": {
+        "until": 1797874711853,
+        "failures": 0,
+        "reason": "idle"
+      },
+      "at": "2026-12-21T17:38:01.318Z"
+    },
+    {
+      "role": "commander",
+      "kind": "shift.finished",
+      "detail": {
+        "stop": "deadline",
+        "wallMs": 6458869
+      },
+      "at": "2026-12-21T17:38:31.878Z"
+    }
+  ],
+  "limitations": [
+    "Human review is required; no automatic merges.",
+    "No automatic Sonar remediation.",
+    "Uncertain effects require reconciliation. No repeat repair of the same issue and source revision."
+  ]
+}

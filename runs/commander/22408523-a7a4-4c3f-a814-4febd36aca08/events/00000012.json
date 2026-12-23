@@ -1,0 +1,13 @@
+{
+  "value": {
+    "at": 1797847478563,
+    "role": "commander",
+    "kind": "task.queued",
+    "task": {
+      "issue": 3,
+      "attempt": 1,
+      "state": "queued"
+    }
+  },
+  "digest": "1d7a108836c743f21a777ef2ea24fd5b0b0aa88a7c057f18f33dafac95f08528"
+}

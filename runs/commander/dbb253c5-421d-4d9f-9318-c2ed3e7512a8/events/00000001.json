@@ -1,0 +1,11 @@
+{
+  "value": {
+    "at": 1797853111864,
+    "role": "commander",
+    "kind": "shift.started",
+    "detail": {
+      "pid": 49704
+    }
+  },
+  "digest": "816a43b61ff64640d7bda89b201732a17170684f755c45f075472d2f81498404"
+}

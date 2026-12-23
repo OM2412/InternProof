@@ -1,0 +1,16 @@
+{
+  "value": {
+    "at": 1797853121402,
+    "role": "scout",
+    "kind": "task.discovered",
+    "detail": {
+      "priority": 49
+    },
+    "task": {
+      "issue": 6,
+      "attempt": 1,
+      "state": "discovered"
+    }
+  },
+  "digest": "3be8be3c340ddd2583a2bc682de8defbe639b75a4f1535ec04ac73b3f3068477"
+}

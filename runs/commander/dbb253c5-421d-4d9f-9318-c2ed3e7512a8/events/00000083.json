@@ -1,0 +1,12 @@
+{
+  "value": {
+    "at": 1797854143783,
+    "role": "commander",
+    "kind": "worktrees.prepare-started",
+    "detail": {
+      "issue": 4,
+      "runId": "6312f0b7-4330-4614-843b-85141339e398"
+    }
+  },
+  "digest": "ac165cba73f7073abe1c6556ce624d3bb63ff46be525f696dd3e6c566e04098b"
+}

@@ -1,0 +1,12 @@
+{
+  "value": {
+    "at": 1797854207508,
+    "role": "quality-guardian",
+    "kind": "verification.started",
+    "detail": {
+      "issue": 4,
+      "runId": "6312f0b7-4330-4614-843b-85141339e398"
+    }
+  },
+  "digest": "abf7ced8dcde4752127d39bd49216913c3bb1f3ce2ffd2385b37d1a14753d3c8"
+}

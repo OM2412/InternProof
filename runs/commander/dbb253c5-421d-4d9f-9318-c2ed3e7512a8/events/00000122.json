@@ -1,0 +1,12 @@
+{
+  "value": {
+    "at": 1797854652105,
+    "role": "commander",
+    "kind": "repair.dispatched",
+    "detail": {
+      "issue": 5,
+      "runId": "473baab2-e48a-4af9-abde-12611abb0045"
+    }
+  },
+  "digest": "bd0c478ada598683276c909015d3b9ebe7a8875602b079cb43e830c93fde38cc"
+}

@@ -1,0 +1,13 @@
+{
+  "value": {
+    "at": 1797848904681,
+    "role": "commander",
+    "kind": "commander.wait",
+    "detail": {
+      "until": 1797849024681,
+      "failures": 0,
+      "reason": "idle"
+    }
+  },
+  "digest": "f512d4f1ac550b50924dec87809eefb841377e7846e9eec2976f72102d9b2367"
+}

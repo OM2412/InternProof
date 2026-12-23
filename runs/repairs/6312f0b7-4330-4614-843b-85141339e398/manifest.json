@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "runId": "6312f0b7-4330-4614-843b-85141339e398",
+  "workflow": "426491c645fdf6829b355413ff6ee46d523f8947f5f747109bb4cce4a688c9ed",
+  "input": {
+    "issue": 4,
+    "mode": "live"
+  },
+  "base": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+  "digest": "f121c7323fb3eb1cd2eca1b7b24b9d5949ab2916b0c77eed5e636133fe7f0957"
+}

@@ -1,0 +1,33 @@
+{
+  "value": {
+    "at": 1797868286064,
+    "role": "quality-guardian",
+    "kind": "quality.observed",
+    "task": {
+      "issue": 3,
+      "attempt": 1,
+      "state": "needs-review",
+      "runId": "692394cb-632d-40ac-968e-dac044e56e17",
+      "patchSha256": "3b4d65cfab17bc57e4e364cac6ea34c4f45dd6e19331277841eb80ac95b29e76",
+      "reason": "github-unavailable",
+      "publicationChecks": 1,
+      "publication": {
+        "branch": "nightwatch/candidate/issue-3/692394cb-632d-40ac-968e-dac044e56e17",
+        "sha": "77aff5695a32c86cc5ed81606e6f1e3f17bb2abf",
+        "pr": 9,
+        "url": "https://github.com/OM2412/InternProof/pull/9"
+      },
+      "evidence": {
+        "checkedAt": "2026-12-21T15:51:26.063Z",
+        "githubAuthentication": "unavailable",
+        "readError": {
+          "source": "github",
+          "stage": "head",
+          "code": "timeout"
+        },
+        "findings": []
+      }
+    }
+  },
+  "digest": "0445e10a5ce07c3888fdfb79e7cf920f85ce8101242821f6b969a28845a65469"
+}

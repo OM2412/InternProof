@@ -1,0 +1,12 @@
+{
+  "value": {
+    "at": 1797874711878,
+    "role": "commander",
+    "kind": "shift.finished",
+    "detail": {
+      "stop": "deadline",
+      "wallMs": 6458869
+    }
+  },
+  "digest": "87a77b08d98b8071e7ca30707f86e4d6d15933b27a98469b95e2792f6dcfa3f6"
+}

@@ -1,0 +1,9 @@
+{
+  "runId": "6312f0b7-4330-4614-843b-85141339e398",
+  "step": "verify",
+  "workflowRunId": "workflow_run_292d473c-30a9-4278-99e1-2da7432f674d",
+  "value": {
+    "patchDigest": "08dc95e0aad5282be5c57157e233fe992ed8ff598a91ad1721fecb3c78a8bca2"
+  },
+  "digest": "c39070a8a4db171a7933430de16fb41c5688371c94fd9a82a7cc6c13b5216a4b"
+}

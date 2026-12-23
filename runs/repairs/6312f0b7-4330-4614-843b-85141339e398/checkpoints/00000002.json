@@ -1,0 +1,104 @@
+{
+  "runId": "6312f0b7-4330-4614-843b-85141339e398",
+  "workflowRunId": "workflow_run_292d473c-30a9-4278-99e1-2da7432f674d",
+  "manifest": "f121c7323fb3eb1cd2eca1b7b24b9d5949ab2916b0c77eed5e636133fe7f0957",
+  "sequence": 2,
+  "checkpoint": {
+    "id": "workflow_checkpoint_bf6e1299-9b85-4575-a9a2-209fa54a0d66",
+    "phase": "after_superstep",
+    "superstep": 1,
+    "createdAt": "2026-12-21T11:55:38.328Z",
+    "completedNodeIds": [
+      "input",
+      "intake"
+    ],
+    "scheduledNodeIds": [
+      "input",
+      "intake"
+    ],
+    "matchedEdgeIds": [
+      "input-intake",
+      "intake-triage"
+    ],
+    "nextNodeIds": [
+      "triage"
+    ],
+    "state": {
+      "input": {
+        "issue": 4,
+        "mode": "live"
+      },
+      "nodes": {
+        "input": {
+          "issue": 4,
+          "mode": "live"
+        },
+        "intake": {
+          "id": "tool_call_8e32e99a-247d-4e02-a211-54de2ebef0bd",
+          "name": "intake",
+          "ok": true,
+          "content": {
+            "issue": 4
+          },
+          "metadata": {
+            "durationMs": 0
+          }
+        }
+      },
+      "steps": [
+        {
+          "nodeId": "input",
+          "kind": "input",
+          "status": "succeeded",
+          "superstep": 0,
+          "startedAt": "2026-12-21T11:55:38.274Z",
+          "endedAt": "2026-12-21T11:55:38.282Z",
+          "input": {
+            "issue": 4,
+            "mode": "live"
+          },
+          "output": {
+            "issue": 4,
+            "mode": "live"
+          }
+        },
+        {
+          "nodeId": "intake",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 1,
+          "startedAt": "2026-12-21T11:55:38.312Z",
+          "endedAt": "2026-12-21T11:55:38.320Z",
+          "input": {
+            "issue": 4,
+            "mode": "live"
+          },
+          "output": {
+            "id": "tool_call_8e32e99a-247d-4e02-a211-54de2ebef0bd",
+            "name": "intake",
+            "ok": true,
+            "content": {
+              "issue": 4
+            },
+            "metadata": {
+              "durationMs": 0
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_8e32e99a-247d-4e02-a211-54de2ebef0bd",
+            "name": "intake",
+            "ok": true,
+            "content": {
+              "issue": 4
+            },
+            "metadata": {
+              "durationMs": 0
+            }
+          }
+        }
+      ]
+    },
+    "graphFingerprint": "5274a55671b4c82de92b024e7063da640186a1514883767ebe7fcd403758a4e4"
+  },
+  "digest": "1baa7b3299a94a04b42616ce4b8d0582cfcfd1b5f4fd553e894ef295dc60273a"
+}

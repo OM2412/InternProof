@@ -1,0 +1,18 @@
+{
+  "value": {
+    "id": "dbb253c5-421d-4d9f-9318-c2ed3e7512a8",
+    "base": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+    "config": {
+      "offline": false,
+      "durationMs": 21600000,
+      "pollMs": 300000,
+      "maxRepairs": 4,
+      "maxTasks": 5,
+      "publish": true,
+      "baseBranch": "main"
+    },
+    "started": 1797853111853,
+    "deadline": 1797874711853
+  },
+  "digest": "2c9a513ce7809d058dffbb9b4545c3bcda2c01f0d686166f1713fee4c48d851d"
+}

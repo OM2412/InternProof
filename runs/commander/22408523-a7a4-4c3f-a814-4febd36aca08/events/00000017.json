@@ -1,0 +1,17 @@
+{
+  "value": {
+    "at": 1797847484156,
+    "role": "quality-guardian",
+    "kind": "repair.result",
+    "detail": {
+      "status": "declined"
+    },
+    "task": {
+      "issue": 3,
+      "attempt": 1,
+      "state": "declined",
+      "runId": "aaabc2ba-fb82-47d7-abf1-69af8c7763d2"
+    }
+  },
+  "digest": "a5908bc893eb89c0f0ae4334ae2277b2d36bc9fadeca4dc942a5bdb82bc03415"
+}

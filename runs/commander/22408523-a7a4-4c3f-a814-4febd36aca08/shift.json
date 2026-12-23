@@ -1,0 +1,18 @@
+{
+  "value": {
+    "id": "22408523-a7a4-4c3f-a814-4febd36aca08",
+    "base": "cba344af440e768e658be00db847a81ef35d9bbf",
+    "config": {
+      "offline": false,
+      "durationMs": 3600000,
+      "pollMs": 120000,
+      "maxRepairs": 1,
+      "maxTasks": 1,
+      "publish": true,
+      "baseBranch": "feat/omega-repair-engine"
+    },
+    "started": 1797847470471,
+    "deadline": 1797851070471
+  },
+  "digest": "2eacdee2b867ed0fe26ad84065191f5d32a9f0399163f9ef3a228c25d913b3b0"
+}

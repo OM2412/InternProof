@@ -1,0 +1,53 @@
+{
+  "value": {
+    "at": 1797872821097,
+    "role": "scout",
+    "kind": "poll.incomplete",
+    "detail": {
+      "status": "incomplete",
+      "mode": "online",
+      "observedAt": "2026-12-21T17:07:01.097Z",
+      "errors": [
+        {
+          "source": "github",
+          "code": "authentication-unavailable",
+          "issueNumber": 2
+        },
+        {
+          "source": "github",
+          "code": "authentication-unavailable",
+          "issueNumber": 3
+        },
+        {
+          "source": "github",
+          "code": "authentication-unavailable",
+          "issueNumber": 4
+        },
+        {
+          "source": "github",
+          "code": "authentication-unavailable",
+          "issueNumber": 5
+        },
+        {
+          "source": "github",
+          "code": "authentication-unavailable",
+          "issueNumber": 6
+        },
+        {
+          "source": "sonarcloud-gate",
+          "code": "request-failed"
+        },
+        {
+          "source": "sonarcloud-issues",
+          "code": "request-failed",
+          "page": 1
+        }
+      ],
+      "githubAuthentication": "unavailable",
+      "rateLimited": false,
+      "findings": [],
+      "trusted": true
+    }
+  },
+  "digest": "ee6dd0402e5aa8a4734cf0eae22be6b35d449ad381bfcfb43cbd21ed2c2b95b6"
+}

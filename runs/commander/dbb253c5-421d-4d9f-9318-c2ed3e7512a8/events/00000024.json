@@ -1,0 +1,12 @@
+{
+  "value": {
+    "at": 1797853122554,
+    "role": "strategist",
+    "kind": "strategist.call-started",
+    "detail": {
+      "issue": 3,
+      "runId": "692394cb-632d-40ac-968e-dac044e56e17"
+    }
+  },
+  "digest": "fa2b225094a47dfe64feed8442e539b33556fd44bd8deb3e16b36cba870ab23b"
+}

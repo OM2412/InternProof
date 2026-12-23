@@ -1,0 +1,16 @@
+{
+  "value": {
+    "at": 1797854809904,
+    "role": "publisher",
+    "kind": "publication.check",
+    "task": {
+      "issue": 5,
+      "attempt": 1,
+      "state": "locally-verified",
+      "runId": "473baab2-e48a-4af9-abde-12611abb0045",
+      "patchSha256": "b876fe8775eaa9eb8333d4e7c54ff0a9d2e1136377140c4c4f5075eed7e078dd",
+      "publicationChecks": 1
+    }
+  },
+  "digest": "6a1612575534b74d0582b4a81e938af6844089a3b6558d1e597a317f95f49df4"
+}

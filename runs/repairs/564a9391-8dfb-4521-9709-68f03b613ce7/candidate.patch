@@ -1,0 +1,56 @@
+diff --git a/src/analyze-opportunity.ts b/src/analyze-opportunity.ts
+index 3fac2df..72143d2 100644
+--- a/src/analyze-opportunity.ts
++++ b/src/analyze-opportunity.ts
+@@ -62,6 +62,7 @@ const namedFeeInText = new RegExp(namedFee, 'iu');
+ const recruitmentContext = /\b(?:internships?|jobs?|hiring|recruitment|interviews?|applicants?|candidates?|placement|(?:to|before\s+you)\s+apply)\b|इंटर्नशिप|नौकरी|भर्ती/iu;
+ const deniedRole = /\b(?:not\s+(?:an?\s+)?|no\s+)(?:internships?|jobs?)\b/giu;
+ const courseContext = /\b(?:courses?|workshops?|enrol(?:l)?(?:ment)?)\b/iu;
++const unrelatedFeePurpose = /^\s+for\s+(?:(?:a|an|the|this|that|our)\s+)?(?:sports?|chess)\s+(?:competitions?|tournaments?)\b/iu;
+ const amountRule = signal(money);
+ 
+ interface Clause {
+@@ -123,6 +124,8 @@ export function analyzeOpportunity(text: string): OpportunityAnalysis {
+     for (const match of matchesIn(clause, demandRules)) {
+       const evidence = spanOf(clause, match);
+       if (noFees.some((noFee) => evidence.start < noFee.end && evidence.end > noFee.start)) continue;
++      // The purpose must be attached to this demand, not just mentioned in the clause.
++      if (unrelatedFeePurpose.test(clause.text.slice(match.index + match[0].length))) continue;
+       const prefix = clause.text.slice(0, match.index).trim();
+       if (/\b(?:no|not|optional|waived)\s*$/iu.test(prefix)) continue;
+       if (match.groups && !match.groups.payer && !match.groups.polite && prefix) {
+diff --git a/test/nightwatch-issue-6.test.ts b/test/nightwatch-issue-6.test.ts
+index 35ac5d4..ef94864 100644
+--- a/test/nightwatch-issue-6.test.ts
++++ b/test/nightwatch-issue-6.test.ts
+@@ -2,6 +2,30 @@ import assert from 'node:assert/strict';
+ import { test } from 'node:test';
+ import { analyzeOpportunity } from '../src/analyze-opportunity.ts';
+ 
++for (const activity of ['sports competition', 'chess tournament']) {
++  test(`issue #6: a registration fee for a ${activity} is not a recruiting fee`, () => {
++    const { kind, evidence } = analyzeOpportunity(`A registration fee is mandatory for the ${activity}.`);
++    assert.equal(kind, 'insufficient evidence');
++    assert.equal(evidence, null);
++  });
++}
++
++test('issue #6: a mandatory joining fee remains a payment demand', () => {
++  const text = 'A joining fee of ₹450 is mandatory';
++  const { kind, evidence } = analyzeOpportunity(`${text}.`);
++  assert.equal(kind, 'payment demand');
++  assert.deepEqual(evidence, { start: 0, end: text.length, text });
++});
++
++test('issue #6: an event fee does not hide a separate recruiting fee in the same clause', () => {
++  const text = 'a joining fee of ₹450 is mandatory';
++  const input = `🌙 A registration fee is mandatory for the chess tournament, and ${text} for the internship.`;
++  const { kind, evidence } = analyzeOpportunity(input);
++  const start = input.indexOf(text);
++  assert.equal(kind, 'payment demand');
++  assert.deepEqual(evidence, { start, end: start + text.length, text });
++});
++
+ test('issue #6: an optional paid course retains its own classification', () => {
+   const text = 'An optional paid course costing ₹700';
+   const { kind, evidence } = analyzeOpportunity(`${text}, not an internship.`);

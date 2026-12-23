@@ -1,0 +1,365 @@
+{
+  "runId": "6312f0b7-4330-4614-843b-85141339e398",
+  "workflowRunId": "workflow_run_292d473c-30a9-4278-99e1-2da7432f674d",
+  "manifest": "f121c7323fb3eb1cd2eca1b7b24b9d5949ab2916b0c77eed5e636133fe7f0957",
+  "sequence": 7,
+  "checkpoint": {
+    "id": "workflow_checkpoint_4d8299a0-a7ca-4b3d-b9f4-9203020eb34a",
+    "phase": "after_superstep",
+    "superstep": 6,
+    "createdAt": "2026-12-21T11:57:55.653Z",
+    "completedNodeIds": [
+      "input",
+      "intake",
+      "triage",
+      "prepare",
+      "repair",
+      "verify",
+      "output"
+    ],
+    "scheduledNodeIds": [
+      "input",
+      "intake",
+      "triage",
+      "prepare",
+      "repair",
+      "verify",
+      "output"
+    ],
+    "matchedEdgeIds": [
+      "input-intake",
+      "intake-triage",
+      "triage-prepare",
+      "prepare-repair",
+      "repair-verify",
+      "verify-output"
+    ],
+    "nextNodeIds": [],
+    "state": {
+      "input": {
+        "issue": 4,
+        "mode": "live"
+      },
+      "nodes": {
+        "input": {
+          "issue": 4,
+          "mode": "live"
+        },
+        "intake": {
+          "id": "tool_call_8e32e99a-247d-4e02-a211-54de2ebef0bd",
+          "name": "intake",
+          "ok": true,
+          "content": {
+            "issue": 4
+          },
+          "metadata": {
+            "durationMs": 0
+          }
+        },
+        "triage": {
+          "id": "tool_call_3ad13a28-fc99-47e3-946c-b63253b6f91d",
+          "name": "triage",
+          "ok": true,
+          "content": {
+            "decision": "repair"
+          },
+          "metadata": {
+            "durationMs": 5373
+          }
+        },
+        "prepare": {
+          "id": "tool_call_00368454-11ee-4e02-89a8-38d30a39bf47",
+          "name": "prepare",
+          "ok": true,
+          "content": {
+            "prepared": true
+          },
+          "metadata": {
+            "durationMs": 2859
+          }
+        },
+        "repair": {
+          "id": "tool_call_8130a3fc-4a5c-489e-bbe2-2fb30f1d9ed8",
+          "name": "repair",
+          "ok": true,
+          "content": {
+            "sessionId": "subagent_session_28031cf0-64a7-4361-996b-856509e9f62a"
+          },
+          "metadata": {
+            "durationMs": 60780
+          }
+        },
+        "verify": {
+          "id": "tool_call_36c91cf3-2240-478d-be17-0a03243340ac",
+          "name": "verify",
+          "ok": true,
+          "content": {
+            "verified": true
+          },
+          "metadata": {
+            "durationMs": 68095
+          }
+        },
+        "output": {
+          "id": "tool_call_36c91cf3-2240-478d-be17-0a03243340ac",
+          "name": "verify",
+          "ok": true,
+          "content": {
+            "verified": true
+          },
+          "metadata": {
+            "durationMs": 68095
+          }
+        }
+      },
+      "steps": [
+        {
+          "nodeId": "input",
+          "kind": "input",
+          "status": "succeeded",
+          "superstep": 0,
+          "startedAt": "2026-12-21T11:55:38.274Z",
+          "endedAt": "2026-12-21T11:55:38.282Z",
+          "input": {
+            "issue": 4,
+            "mode": "live"
+          },
+          "output": {
+            "issue": 4,
+            "mode": "live"
+          }
+        },
+        {
+          "nodeId": "intake",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 1,
+          "startedAt": "2026-12-21T11:55:38.312Z",
+          "endedAt": "2026-12-21T11:55:38.320Z",
+          "input": {
+            "issue": 4,
+            "mode": "live"
+          },
+          "output": {
+            "id": "tool_call_8e32e99a-247d-4e02-a211-54de2ebef0bd",
+            "name": "intake",
+            "ok": true,
+            "content": {
+              "issue": 4
+            },
+            "metadata": {
+              "durationMs": 0
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_8e32e99a-247d-4e02-a211-54de2ebef0bd",
+            "name": "intake",
+            "ok": true,
+            "content": {
+              "issue": 4
+            },
+            "metadata": {
+              "durationMs": 0
+            }
+          }
+        },
+        {
+          "nodeId": "triage",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 2,
+          "startedAt": "2026-12-21T11:55:38.350Z",
+          "endedAt": "2026-12-21T11:55:43.731Z",
+          "input": {
+            "id": "tool_call_8e32e99a-247d-4e02-a211-54de2ebef0bd",
+            "name": "intake",
+            "ok": true,
+            "content": {
+              "issue": 4
+            },
+            "metadata": {
+              "durationMs": 0
+            }
+          },
+          "output": {
+            "id": "tool_call_3ad13a28-fc99-47e3-946c-b63253b6f91d",
+            "name": "triage",
+            "ok": true,
+            "content": {
+              "decision": "repair"
+            },
+            "metadata": {
+              "durationMs": 5373
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_3ad13a28-fc99-47e3-946c-b63253b6f91d",
+            "name": "triage",
+            "ok": true,
+            "content": {
+              "decision": "repair"
+            },
+            "metadata": {
+              "durationMs": 5373
+            }
+          }
+        },
+        {
+          "nodeId": "prepare",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 3,
+          "startedAt": "2026-12-21T11:55:43.762Z",
+          "endedAt": "2026-12-21T11:55:46.628Z",
+          "input": {
+            "id": "tool_call_3ad13a28-fc99-47e3-946c-b63253b6f91d",
+            "name": "triage",
+            "ok": true,
+            "content": {
+              "decision": "repair"
+            },
+            "metadata": {
+              "durationMs": 5373
+            }
+          },
+          "output": {
+            "id": "tool_call_00368454-11ee-4e02-89a8-38d30a39bf47",
+            "name": "prepare",
+            "ok": true,
+            "content": {
+              "prepared": true
+            },
+            "metadata": {
+              "durationMs": 2859
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_00368454-11ee-4e02-89a8-38d30a39bf47",
+            "name": "prepare",
+            "ok": true,
+            "content": {
+              "prepared": true
+            },
+            "metadata": {
+              "durationMs": 2859
+            }
+          }
+        },
+        {
+          "nodeId": "repair",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 4,
+          "startedAt": "2026-12-21T11:55:46.658Z",
+          "endedAt": "2026-12-21T11:56:47.446Z",
+          "input": {
+            "id": "tool_call_00368454-11ee-4e02-89a8-38d30a39bf47",
+            "name": "prepare",
+            "ok": true,
+            "content": {
+              "prepared": true
+            },
+            "metadata": {
+              "durationMs": 2859
+            }
+          },
+          "output": {
+            "id": "tool_call_8130a3fc-4a5c-489e-bbe2-2fb30f1d9ed8",
+            "name": "repair",
+            "ok": true,
+            "content": {
+              "sessionId": "subagent_session_28031cf0-64a7-4361-996b-856509e9f62a"
+            },
+            "metadata": {
+              "durationMs": 60780
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_8130a3fc-4a5c-489e-bbe2-2fb30f1d9ed8",
+            "name": "repair",
+            "ok": true,
+            "content": {
+              "sessionId": "subagent_session_28031cf0-64a7-4361-996b-856509e9f62a"
+            },
+            "metadata": {
+              "durationMs": 60780
+            }
+          }
+        },
+        {
+          "nodeId": "verify",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 5,
+          "startedAt": "2026-12-21T11:56:47.481Z",
+          "endedAt": "2026-12-21T11:57:55.585Z",
+          "input": {
+            "id": "tool_call_8130a3fc-4a5c-489e-bbe2-2fb30f1d9ed8",
+            "name": "repair",
+            "ok": true,
+            "content": {
+              "sessionId": "subagent_session_28031cf0-64a7-4361-996b-856509e9f62a"
+            },
+            "metadata": {
+              "durationMs": 60780
+            }
+          },
+          "output": {
+            "id": "tool_call_36c91cf3-2240-478d-be17-0a03243340ac",
+            "name": "verify",
+            "ok": true,
+            "content": {
+              "verified": true
+            },
+            "metadata": {
+              "durationMs": 68095
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_36c91cf3-2240-478d-be17-0a03243340ac",
+            "name": "verify",
+            "ok": true,
+            "content": {
+              "verified": true
+            },
+            "metadata": {
+              "durationMs": 68095
+            }
+          }
+        },
+        {
+          "nodeId": "output",
+          "kind": "output",
+          "status": "succeeded",
+          "superstep": 6,
+          "startedAt": "2026-12-21T11:57:55.621Z",
+          "endedAt": "2026-12-21T11:57:55.642Z",
+          "input": {
+            "id": "tool_call_36c91cf3-2240-478d-be17-0a03243340ac",
+            "name": "verify",
+            "ok": true,
+            "content": {
+              "verified": true
+            },
+            "metadata": {
+              "durationMs": 68095
+            }
+          },
+          "output": {
+            "id": "tool_call_36c91cf3-2240-478d-be17-0a03243340ac",
+            "name": "verify",
+            "ok": true,
+            "content": {
+              "verified": true
+            },
+            "metadata": {
+              "durationMs": 68095
+            }
+          }
+        }
+      ]
+    },
+    "graphFingerprint": "5274a55671b4c82de92b024e7063da640186a1514883767ebe7fcd403758a4e4"
+  },
+  "digest": "a1bdd71f1aa328b333daf2480acc9a19c0789bf9824e7356cd8cc49946ae25ac"
+}

@@ -1,0 +1,20 @@
+{
+  "runId": "473baab2-e48a-4af9-abde-12611abb0045",
+  "workflowRunId": "workflow_run_88dd5953-52ec-4a35-82c9-1677c633bafc",
+  "workflowAttemptIds": [
+    "workflow_run_88dd5953-52ec-4a35-82c9-1677c633bafc"
+  ],
+  "issue": 5,
+  "mode": "live",
+  "status": "verified",
+  "completed": [
+    "input",
+    "intake",
+    "triage",
+    "prepare",
+    "repair",
+    "verify",
+    "output"
+  ],
+  "reconciliationRequired": false
+}

@@ -1,0 +1,12 @@
+{
+  "runId": "6312f0b7-4330-4614-843b-85141339e398",
+  "step": "prepare",
+  "workflowRunId": "workflow_run_292d473c-30a9-4278-99e1-2da7432f674d",
+  "value": {
+    "base": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+    "worker": "C:\\Users\\omjad\\Projects\\InternProof\\.runtime\\nightwatch\\6312f0b7-4330-4614-843b-85141339e398\\worker",
+    "verifier": "C:\\Users\\omjad\\Projects\\InternProof\\.runtime\\nightwatch\\6312f0b7-4330-4614-843b-85141339e398\\verifier",
+    "gitStore": "C:\\Users\\omjad\\Projects\\InternProof\\.runtime\\nightwatch\\6312f0b7-4330-4614-843b-85141339e398\\git-store"
+  },
+  "digest": "1f2e5e19656c1db9bd2dbbacba8e6d4f775d4984ef5a8ba3dd7afd2e7af725bb"
+}

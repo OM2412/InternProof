@@ -1,0 +1,11 @@
+{
+  "value": {
+    "at": 1797868253207,
+    "role": "commander",
+    "kind": "shift.resumed",
+    "detail": {
+      "pid": 25288
+    }
+  },
+  "digest": "f9b937e9df5040c475718a9c0a9b030436e56ff0689b5a7712955dfc947bf889"
+}

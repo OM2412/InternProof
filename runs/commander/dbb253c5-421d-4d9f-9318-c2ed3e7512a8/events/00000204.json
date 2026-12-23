@@ -1,0 +1,178 @@
+{
+  "value": {
+    "at": 1797855276155,
+    "role": "quality-guardian",
+    "kind": "quality.observed",
+    "task": {
+      "issue": 5,
+      "attempt": 1,
+      "state": "gate-passed",
+      "runId": "473baab2-e48a-4af9-abde-12611abb0045",
+      "patchSha256": "b876fe8775eaa9eb8333d4e7c54ff0a9d2e1136377140c4c4f5075eed7e078dd",
+      "reason": "exact-head-verified",
+      "publicationChecks": 1,
+      "publication": {
+        "branch": "nightwatch/candidate/issue-5/473baab2-e48a-4af9-abde-12611abb0045",
+        "sha": "1ec2c215e520bbd7781e35d222d9b58072586271",
+        "pr": 12,
+        "url": "https://github.com/OM2412/InternProof/pull/12"
+      },
+      "evidence": {
+        "checkedAt": "2026-12-21T12:14:15.228Z",
+        "githubAuthentication": "authenticated",
+        "head": {
+          "pr": 12,
+          "url": "https://github.com/OM2412/InternProof/pull/12",
+          "branch": "nightwatch/candidate/issue-5/473baab2-e48a-4af9-abde-12611abb0045",
+          "sha": "1ec2c215e520bbd7781e35d222d9b58072586271",
+          "base": "main",
+          "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+          "repository": "OM2412/InternProof",
+          "observedAt": "2026-12-21T12:14:17.209Z"
+        },
+        "ci": {
+          "run": {
+            "id": 50797040281,
+            "attempt": 1,
+            "url": "https://github.com/OM2412/InternProof/actions/runs/50797040281/attempts/1",
+            "workflow": ".github/workflows/ci.yml",
+            "event": "pull_request",
+            "headSha": "1ec2c215e520bbd7781e35d222d9b58072586271",
+            "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+            "status": "completed",
+            "conclusion": "success",
+            "createdAt": "2026-12-21T12:07:24.000Z",
+            "updatedAt": "2026-12-21T12:09:24.000Z"
+          },
+          "workflowVerified": true,
+          "job": {
+            "id": 156761428268,
+            "name": "Typecheck, tests, build and SonarQube",
+            "url": "https://github.com/OM2412/InternProof/actions/runs/50797040281/job/156761428268",
+            "status": "completed",
+            "conclusion": "success",
+            "startedAt": "2026-12-21T12:07:31.000Z",
+            "completedAt": "2026-12-21T12:09:23.000Z",
+            "steps": [
+              {
+                "name": "Check out source and history",
+                "number": 2,
+                "status": "completed",
+                "conclusion": "success",
+                "startedAt": "2026-12-21T12:07:33.000Z",
+                "completedAt": "2026-12-21T12:07:33.000Z"
+              },
+              {
+                "name": "Set up Node.js 24",
+                "number": 3,
+                "status": "completed",
+                "conclusion": "success",
+                "startedAt": "2026-12-21T12:07:33.000Z",
+                "completedAt": "2026-12-21T12:07:35.000Z"
+              },
+              {
+                "name": "Install locked dependencies",
+                "number": 4,
+                "status": "completed",
+                "conclusion": "success",
+                "startedAt": "2026-12-21T12:07:35.000Z",
+                "completedAt": "2026-12-21T12:07:37.000Z"
+              },
+              {
+                "name": "Typecheck",
+                "number": 5,
+                "status": "completed",
+                "conclusion": "success",
+                "startedAt": "2026-12-21T12:07:37.000Z",
+                "completedAt": "2026-12-21T12:07:42.000Z"
+              },
+              {
+                "name": "Run tests and generate LCOV coverage",
+                "number": 6,
+                "status": "completed",
+                "conclusion": "success",
+                "startedAt": "2026-12-21T12:07:42.000Z",
+                "completedAt": "2026-12-21T12:08:06.000Z"
+              },
+              {
+                "name": "Build",
+                "number": 7,
+                "status": "completed",
+                "conclusion": "success",
+                "startedAt": "2026-12-21T12:08:06.000Z",
+                "completedAt": "2026-12-21T12:08:12.000Z"
+              },
+              {
+                "name": "Require a coverage report",
+                "number": 8,
+                "status": "completed",
+                "conclusion": "success",
+                "startedAt": "2026-12-21T12:08:12.000Z",
+                "completedAt": "2026-12-21T12:08:12.000Z"
+              },
+              {
+                "name": "Authenticate to SonarQube with OIDC",
+                "number": 9,
+                "status": "completed",
+                "conclusion": "success",
+                "startedAt": "2026-12-21T12:08:12.000Z",
+                "completedAt": "2026-12-21T12:08:12.000Z"
+              },
+              {
+                "name": "Scan and wait for the quality gate",
+                "number": 10,
+                "status": "completed",
+                "conclusion": "success",
+                "startedAt": "2026-12-21T12:08:12.000Z",
+                "completedAt": "2026-12-21T12:09:22.000Z"
+              },
+              {
+                "name": "Explain fork pull request analysis",
+                "number": 11,
+                "status": "completed",
+                "conclusion": "skipped",
+                "startedAt": "2026-12-21T12:09:22.000Z",
+                "completedAt": "2026-12-21T12:09:22.000Z"
+              }
+            ]
+          }
+        },
+        "sonar": {
+          "projectKey": "OM2412_InternProof",
+          "pullRequest": 12,
+          "url": "https://sonarcloud.io/project/overview?id=OM2412_InternProof&pullRequest=12",
+          "gateObservedAt": "2026-12-21T12:14:30.889Z",
+          "gate": {
+            "status": "complete",
+            "gate": "OK"
+          },
+          "correlation": "trusted-ci-scan-and-wait",
+          "issues": {
+            "status": "complete",
+            "pagesRead": 1,
+            "totalReported": 0,
+            "errors": [],
+            "observedAt": "2026-12-21T12:14:32.100Z"
+          }
+        },
+        "finalHead": {
+          "pr": 12,
+          "url": "https://github.com/OM2412/InternProof/pull/12",
+          "branch": "nightwatch/candidate/issue-5/473baab2-e48a-4af9-abde-12611abb0045",
+          "sha": "1ec2c215e520bbd7781e35d222d9b58072586271",
+          "base": "main",
+          "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+          "repository": "OM2412/InternProof",
+          "observedAt": "2026-12-21T12:14:36.155Z"
+        },
+        "githubRateLimit": {
+          "limit": 5000,
+          "remaining": 4957,
+          "resetAt": 1797858416000
+        },
+        "findings": []
+      }
+    }
+  },
+  "digest": "3a970d0c521bdf660a4ae1779ceef2df83b0462a71d0db7cb2ec03f7ab60ac6a"
+}

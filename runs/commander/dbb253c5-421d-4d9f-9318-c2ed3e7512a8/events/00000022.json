@@ -1,0 +1,14 @@
+{
+  "value": {
+    "at": 1797853121734,
+    "role": "commander",
+    "kind": "repair.claimed",
+    "task": {
+      "issue": 3,
+      "attempt": 1,
+      "state": "running",
+      "runId": "692394cb-632d-40ac-968e-dac044e56e17"
+    }
+  },
+  "digest": "3141c825e525606c5405c9c98fc66e0ddc494ac8be636dd1816e7f2fbb6bffd9"
+}

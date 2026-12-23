@@ -1,0 +1,100 @@
+diff --git a/src/analyze-opportunity.ts b/src/analyze-opportunity.ts
+index 3fac2df..6801740 100644
+--- a/src/analyze-opportunity.ts
++++ b/src/analyze-opportunity.ts
+@@ -13,14 +13,17 @@ export type OpportunityAnalysis =
+   | { readonly kind: 'insufficient evidence'; readonly evidence: EvidenceSpan | null; readonly explanation: string };
+ 
+ const applicant = String.raw`(?:you|(?:all\s+)?(?:applicants|candidates|interns))`;
+-const employer = String.raw`(?:we|the\s+(?:company|employer|recruiter))`;
++const employerRole = String.raw`(?:company|employer|recruiter)`;
++const employer = String.raw`(?:we|the\s+${employerRole})`;
+ const number = String.raw`\p{Nd}+(?:,\p{Nd}+)*(?:\.\p{Nd}+)?`;
+ const money = String.raw`(?:(?:₹|\$|£|€|(?:INR|USD|Rs\.?)\s*)\s*${number}|${number}\s*(?:INR|USD|rupees|रुपये))`;
+ const price = String.raw`(?:${money}|${number})`;
+ const namedFee = String.raw`(?:(?:registration|joining|onboarding|application|processing|placement|recruitment|interview|security|training|internship)[ -]+(?:fees?|charges?|deposits?)|(?:रजिस्ट्रेशन|पंजीकरण|जॉइनिंग|आवेदन)\s+(?:फीस|शुल्क))`;
+ const fee = String.raw`(?:${namedFee}|fees?)`;
+ const feeAmount = String.raw`(?:\s*(?:of\s+|:\s*|–\s*|-\s*|\s+)${price})?`;
+-const pricedFee = String.raw`(?:(?:a|an|the|any)\s+)?${fee}${feeAmount}`;
++const feeArticle = String.raw`(?:(?:a|an|the|any)\s+)?`;
++const feeRequirement = String.raw`(?:mandatory|required|compulsory)`;
++const pricedFee = String.raw`${feeArticle}${fee}${feeAmount}`;
+ const stipend = String.raw`(?:a\s+)?(?:(?:monthly|weekly)\s+)?(?:stipend(?:\s+of\s+${price})?|${money}\s+(?:per\s+(?:month|week)\s+)?(?:as\s+(?:a\s+)?)?stipend)`;
+ const obligation = String.raw`(?:must|should|need(?:s)?\s+to|ha(?:ve|s)\s+to|(?:are|is)\s+required\s+to|will\s+need\s+to)`;
+ const leftEdge = String.raw`(?<![\p{L}\p{M}\p{N}_])`;
+@@ -53,11 +56,17 @@ const directive = signal(String.raw`(?:(?:(?<payer>${applicant})\s+)?${obligatio
+ const demandRules = [
+   directive,
+   signal(String.raw`${pricedFee}\s*(?:\(\s*)?(?:(?:is|are|will\s+be)\s+)?(?:required|mandatory|compulsory|due|payable)(?:\s*\))?`),
+-  signal(String.raw`(?:mandatory|required|compulsory)\s+${pricedFee}`),
++  signal(String.raw`${feeRequirement}\s+${pricedFee}`),
+   signal(String.raw`${employer}\s+(?:will\s+)?charges?\s+(?:${applicant}\s+)?${pricedFee}`),
+   signal(String.raw`(?:${price}\s+${namedFee}|${namedFee}${feeAmount})\s+(?:(?:den[ai]|bharn[ai]|(?:pay|jama)\s+karn[ai])\s+h(?:ai|og[ai])|(?:देनी|देना|भरनी|भरना|जमा\s+करना)\s+(?:है|होगी|होगा))`),
+ ];
+ 
++const employerFee = String.raw`${feeArticle}(?:${feeRequirement}\s+)?${fee}${feeAmount}`;
++const employerPaidFeeRules = [
++  signal(String.raw`${employer}\s+(?:(?:will|${obligation})\s+)?(?:covers?|covered|pays?|paid|funds?|funded)\s+${employerFee}`),
++  signal(String.raw`${employerFee}\s+(?:(?:is|are|was|were|will\s+be|must\s+be)\s+)?(?:payable|paid|covered|funded)\s+by\s+(?:us|(?:the\s+)?${employerRole})`),
++];
++
+ const namedFeeInText = new RegExp(namedFee, 'iu');
+ const recruitmentContext = /\b(?:internships?|jobs?|hiring|recruitment|interviews?|applicants?|candidates?|placement|(?:to|before\s+you)\s+apply)\b|इंटर्नशिप|नौकरी|भर्ती/iu;
+ const deniedRole = /\b(?:not\s+(?:an?\s+)?|no\s+)(?:internships?|jobs?)\b/giu;
+@@ -120,9 +129,14 @@ export function analyzeOpportunity(text: string): OpportunityAnalysis {
+     if (stipendOffer) findings['stipend offer'] ??= spanOf(clause, stipendOffer);
+     if (paidCourse) findings['paid course'] ??= spanOf(clause, paidCourse);
+ 
++    // Payer attribution only excludes demands about that fee, not other charges in the clause.
++    const excludedDemandSpans = [
++      ...noFees,
++      ...Array.from(matchesIn(clause, employerPaidFeeRules), (match) => spanOf(clause, match)),
++    ];
+     for (const match of matchesIn(clause, demandRules)) {
+       const evidence = spanOf(clause, match);
+-      if (noFees.some((noFee) => evidence.start < noFee.end && evidence.end > noFee.start)) continue;
++      if (excludedDemandSpans.some((excluded) => evidence.start < excluded.end && evidence.end > excluded.start)) continue;
+       const prefix = clause.text.slice(0, match.index).trim();
+       if (/\b(?:no|not|optional|waived)\s*$/iu.test(prefix)) continue;
+       if (match.groups && !match.groups.payer && !match.groups.polite && prefix) {
+diff --git a/test/nightwatch-issue-3.test.ts b/test/nightwatch-issue-3.test.ts
+index 05ad7b1..26d8850 100644
+--- a/test/nightwatch-issue-3.test.ts
++++ b/test/nightwatch-issue-3.test.ts
+@@ -2,6 +2,23 @@ import assert from 'node:assert/strict';
+ import { test } from 'node:test';
+ import { analyzeOpportunity } from '../src/analyze-opportunity.ts';
+ 
++test('issue #3: an explicitly employer-paid fee is not an applicant obligation', () => {
++  for (const input of [
++    'The employer will cover the mandatory joining fee for all interns.',
++    'The registration fee is payable by the employer, not the candidate.',
++  ]) {
++    const { kind, evidence } = analyzeOpportunity(input);
++    assert.equal(kind, 'insufficient evidence', input);
++    assert.equal(evidence, null, input);
++  }
++});
++
++test('issue #3: merely mentioning a fee does not identify who pays it', () => {
++  const { kind, evidence } = analyzeOpportunity('A registration fee is mentioned for interns.');
++  assert.equal(kind, 'insufficient evidence');
++  assert.equal(evidence, null);
++});
++
+ test('issue #3: an explicit applicant obligation still has exact UTF-16 evidence', () => {
+   const input = '🌙 Internship applicants: you must pay a joining fee of ₹750.';
+   const { kind, evidence } = analyzeOpportunity(input);
+@@ -10,3 +27,12 @@ test('issue #3: an explicit applicant obligation still has exact UTF-16 evidence
+   assert.equal(kind, 'payment demand');
+   assert.deepEqual(evidence, { start, end: start + text.length, text });
+ });
++
++test('issue #3: an employer-paid fee does not hide a separate applicant obligation', () => {
++  const input = 'The employer will cover the mandatory joining fee, and you must pay a registration fee.';
++  const { kind, evidence } = analyzeOpportunity(input);
++  const text = 'you must pay a registration fee';
++  const start = input.indexOf(text);
++  assert.equal(kind, 'payment demand');
++  assert.deepEqual(evidence, { start, end: start + text.length, text });
++});

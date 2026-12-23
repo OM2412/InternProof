@@ -1,0 +1,12 @@
+{
+  "value": {
+    "at": 1797854146685,
+    "role": "repair-engineer",
+    "kind": "worker.call-started",
+    "detail": {
+      "issue": 4,
+      "runId": "6312f0b7-4330-4614-843b-85141339e398"
+    }
+  },
+  "digest": "65f79c62288f367ec30ae4fcdea1838c48a218db71396f03eb37c54c0a0a10ae"
+}

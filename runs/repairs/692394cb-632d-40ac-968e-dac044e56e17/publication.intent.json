@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "repository": "OM2412/InternProof",
+  "runId": "692394cb-632d-40ac-968e-dac044e56e17",
+  "issue": 3,
+  "base": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+  "baseBranch": "main",
+  "patchSha256": "3b4d65cfab17bc57e4e364cac6ea34c4f45dd6e19331277841eb80ac95b29e76",
+  "branch": "nightwatch/candidate/issue-3/692394cb-632d-40ac-968e-dac044e56e17",
+  "sha": "77aff5695a32c86cc5ed81606e6f1e3f17bb2abf",
+  "digest": "8ee40de24108ce7697179b6c1b36da307f02bc532022dcdf603ffb3c7a080369"
+}

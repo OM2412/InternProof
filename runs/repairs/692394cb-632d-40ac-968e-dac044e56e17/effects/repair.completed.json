@@ -1,0 +1,9 @@
+{
+  "runId": "692394cb-632d-40ac-968e-dac044e56e17",
+  "step": "repair",
+  "workflowRunId": "workflow_run_3c11a254-1e5d-4424-843d-975ba62670f8",
+  "value": {
+    "sessionId": "subagent_session_66816ce4-2c63-47c3-adb2-4f33e4269ee6"
+  },
+  "digest": "04e21755900f2676bc7e03d16ad6fb2ef601f490d49041fa931cd7281bf174c5"
+}

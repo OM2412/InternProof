@@ -1,0 +1,58 @@
+{
+  "value": {
+    "at": 1797853328633,
+    "role": "quality-guardian",
+    "kind": "quality.observed",
+    "task": {
+      "issue": 3,
+      "attempt": 1,
+      "state": "awaiting-gate",
+      "runId": "692394cb-632d-40ac-968e-dac044e56e17",
+      "patchSha256": "3b4d65cfab17bc57e4e364cac6ea34c4f45dd6e19331277841eb80ac95b29e76",
+      "reason": "ci-in-progress",
+      "publicationChecks": 1,
+      "publication": {
+        "branch": "nightwatch/candidate/issue-3/692394cb-632d-40ac-968e-dac044e56e17",
+        "sha": "77aff5695a32c86cc5ed81606e6f1e3f17bb2abf",
+        "pr": 9,
+        "url": "https://github.com/OM2412/InternProof/pull/9"
+      },
+      "evidence": {
+        "checkedAt": "2026-12-21T11:42:06.212Z",
+        "githubAuthentication": "authenticated",
+        "head": {
+          "pr": 9,
+          "url": "https://github.com/OM2412/InternProof/pull/9",
+          "branch": "nightwatch/candidate/issue-3/692394cb-632d-40ac-968e-dac044e56e17",
+          "sha": "77aff5695a32c86cc5ed81606e6f1e3f17bb2abf",
+          "base": "main",
+          "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+          "repository": "OM2412/InternProof",
+          "observedAt": "2026-12-21T11:42:07.482Z"
+        },
+        "ci": {
+          "run": {
+            "id": 50792887265,
+            "attempt": 1,
+            "url": "https://github.com/OM2412/InternProof/actions/runs/50792887265/attempts/1",
+            "workflow": ".github/workflows/ci.yml",
+            "event": "pull_request",
+            "headSha": "77aff5695a32c86cc5ed81606e6f1e3f17bb2abf",
+            "baseSha": "c9882c9d792d0b51286b2757ca3286f13ee28d58",
+            "status": "queued",
+            "conclusion": null,
+            "createdAt": "2026-12-21T11:42:05.000Z",
+            "updatedAt": "2026-12-21T11:42:05.000Z"
+          }
+        },
+        "githubRateLimit": {
+          "limit": 5000,
+          "remaining": 4838,
+          "resetAt": 1797854340000
+        },
+        "findings": []
+      }
+    }
+  },
+  "digest": "bbf3940db923a3993936f1f957365c374f74fd76c651f775f3ac264db6204775"
+}

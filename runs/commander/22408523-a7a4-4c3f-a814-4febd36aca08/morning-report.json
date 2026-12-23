@@ -1,0 +1,1412 @@
+{
+  "shiftId": "22408523-a7a4-4c3f-a814-4febd36aca08",
+  "sourceRevision": "cba344af440e768e658be00db847a81ef35d9bbf",
+  "mode": "live",
+  "startedAt": "2026-12-21T10:04:30.471Z",
+  "deadline": "2026-12-21T11:04:30.471Z",
+  "finishedAt": "2026-12-21T10:34:53.096Z",
+  "elapsedMs": 1822625,
+  "simulatedElapsedMs": null,
+  "stop": {
+    "stop": "source-changed",
+    "wallMs": 1823053
+  },
+  "configuration": {
+    "offline": false,
+    "durationMs": 3600000,
+    "pollMs": 120000,
+    "maxRepairs": 1,
+    "maxTasks": 1,
+    "publish": true,
+    "baseBranch": "feat/omega-repair-engine"
+  },
+  "taskCounts": {
+    "declined": 1
+  },
+  "statistics": {
+    "successfulPolls": 15,
+    "incompletePolls": 0,
+    "authenticatedPolls": 15,
+    "anonymousPolls": 0,
+    "monitoringRequestsReserved": 90,
+    "repairClaims": 1,
+    "repairAttempts": 1,
+    "repairBudgetExhausted": true,
+    "strategistCallStarts": 1,
+    "codingWorkerStarts": 0,
+    "simulatedWorkerStarts": 0,
+    "modelCalls": "unavailable",
+    "cost": "unavailable",
+    "recoveryAttempts": 0,
+    "duplicatesAvoided": 0,
+    "completedReceiptsRecovered": 0
+  },
+  "tasks": [
+    {
+      "issue": 3,
+      "attempt": 1,
+      "state": "declined",
+      "runId": "aaabc2ba-fb82-47d7-abf1-69af8c7763d2"
+    }
+  ],
+  "timeline": [
+    {
+      "role": "commander",
+      "kind": "shift.started",
+      "detail": {
+        "pid": 2972
+      },
+      "at": "2026-12-21T10:04:30.489Z"
+    },
+    {
+      "role": "scout",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:04:30.857Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:04:30.873Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:04:32.086Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:04:33.227Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:04:34.447Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:04:35.537Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:04:36.525Z"
+    },
+    {
+      "role": "scout",
+      "kind": "poll.succeeded",
+      "detail": {
+        "status": "complete",
+        "mode": "online",
+        "observedAt": "2026-12-21T10:04:38.517Z",
+        "errors": [],
+        "githubAuthentication": "authenticated",
+        "githubRateLimit": {
+          "limit": 5000,
+          "remaining": 4966,
+          "resetAt": 1797850695000
+        },
+        "rateLimited": false,
+        "findings": [],
+        "trusted": true
+      },
+      "at": "2026-12-21T10:04:38.517Z"
+    },
+    {
+      "role": "commander",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:04:38.541Z"
+    },
+    {
+      "role": "scout",
+      "kind": "task.discovered",
+      "detail": {
+        "priority": 50
+      },
+      "task": {
+        "issue": 3,
+        "attempt": 1,
+        "state": "discovered"
+      },
+      "at": "2026-12-21T10:04:38.552Z"
+    },
+    {
+      "role": "commander",
+      "kind": "task.queued",
+      "task": {
+        "issue": 3,
+        "attempt": 1,
+        "state": "queued"
+      },
+      "at": "2026-12-21T10:04:38.563Z"
+    },
+    {
+      "role": "repair-handoff",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:04:38.575Z"
+    },
+    {
+      "role": "commander",
+      "kind": "repair.claimed",
+      "task": {
+        "issue": 3,
+        "attempt": 1,
+        "state": "running",
+        "runId": "aaabc2ba-fb82-47d7-abf1-69af8c7763d2"
+      },
+      "at": "2026-12-21T10:04:39.101Z"
+    },
+    {
+      "role": "commander",
+      "kind": "repair.dispatched",
+      "detail": {
+        "issue": 3,
+        "runId": "aaabc2ba-fb82-47d7-abf1-69af8c7763d2"
+      },
+      "at": "2026-12-21T10:04:39.142Z"
+    },
+    {
+      "role": "strategist",
+      "kind": "strategist.call-started",
+      "detail": {
+        "issue": 3,
+        "runId": "aaabc2ba-fb82-47d7-abf1-69af8c7763d2"
+      },
+      "at": "2026-12-21T10:04:39.652Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "repair.result",
+      "detail": {
+        "status": "declined"
+      },
+      "task": {
+        "issue": 3,
+        "attempt": 1,
+        "state": "declined",
+        "runId": "aaabc2ba-fb82-47d7-abf1-69af8c7763d2"
+      },
+      "at": "2026-12-21T10:04:44.156Z"
+    },
+    {
+      "role": "publisher",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:04:44.167Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:04:44.522Z"
+    },
+    {
+      "role": "commander",
+      "kind": "commander.wait",
+      "detail": {
+        "until": 1797847604536,
+        "failures": 0,
+        "reason": "idle"
+      },
+      "at": "2026-12-21T10:04:44.536Z"
+    },
+    {
+      "role": "scout",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:06:44.541Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:06:44.556Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:06:45.622Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:06:46.611Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:06:47.669Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:06:48.898Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:06:50.124Z"
+    },
+    {
+      "role": "scout",
+      "kind": "poll.succeeded",
+      "detail": {
+        "status": "complete",
+        "mode": "online",
+        "observedAt": "2026-12-21T10:06:52.048Z",
+        "errors": [],
+        "githubAuthentication": "authenticated",
+        "githubRateLimit": {
+          "limit": 5000,
+          "remaining": 4960,
+          "resetAt": 1797850695000
+        },
+        "rateLimited": false,
+        "findings": [],
+        "trusted": true
+      },
+      "at": "2026-12-21T10:06:52.048Z"
+    },
+    {
+      "role": "commander",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:06:52.072Z"
+    },
+    {
+      "role": "repair-handoff",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:06:52.084Z"
+    },
+    {
+      "role": "commander",
+      "kind": "budget.exhausted",
+      "at": "2026-12-21T10:06:52.521Z"
+    },
+    {
+      "role": "publisher",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:06:52.537Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:06:52.870Z"
+    },
+    {
+      "role": "commander",
+      "kind": "commander.wait",
+      "detail": {
+        "until": 1797847732886,
+        "failures": 0,
+        "reason": "idle"
+      },
+      "at": "2026-12-21T10:06:52.886Z"
+    },
+    {
+      "role": "scout",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:08:52.900Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:08:52.915Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:08:54.237Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:08:55.459Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:08:56.593Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:08:57.716Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:08:58.850Z"
+    },
+    {
+      "role": "scout",
+      "kind": "poll.succeeded",
+      "detail": {
+        "status": "complete",
+        "mode": "online",
+        "observedAt": "2026-12-21T10:09:01.074Z",
+        "errors": [],
+        "githubAuthentication": "authenticated",
+        "githubRateLimit": {
+          "limit": 5000,
+          "remaining": 4954,
+          "resetAt": 1797850695000
+        },
+        "rateLimited": false,
+        "findings": [],
+        "trusted": true
+      },
+      "at": "2026-12-21T10:09:01.074Z"
+    },
+    {
+      "role": "commander",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:09:01.098Z"
+    },
+    {
+      "role": "repair-handoff",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:09:01.109Z"
+    },
+    {
+      "role": "publisher",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:09:01.523Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:09:01.874Z"
+    },
+    {
+      "role": "commander",
+      "kind": "commander.wait",
+      "detail": {
+        "until": 1797847861892,
+        "failures": 0,
+        "reason": "idle"
+      },
+      "at": "2026-12-21T10:09:01.892Z"
+    },
+    {
+      "role": "scout",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:11:01.899Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:11:01.912Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:11:02.946Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:11:03.971Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:11:04.924Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:11:05.862Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:11:06.839Z"
+    },
+    {
+      "role": "scout",
+      "kind": "poll.succeeded",
+      "detail": {
+        "status": "complete",
+        "mode": "online",
+        "observedAt": "2026-12-21T10:11:08.888Z",
+        "errors": [],
+        "githubAuthentication": "authenticated",
+        "githubRateLimit": {
+          "limit": 5000,
+          "remaining": 4947,
+          "resetAt": 1797850695000
+        },
+        "rateLimited": false,
+        "findings": [],
+        "trusted": true
+      },
+      "at": "2026-12-21T10:11:08.888Z"
+    },
+    {
+      "role": "commander",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:11:08.912Z"
+    },
+    {
+      "role": "repair-handoff",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:11:08.924Z"
+    },
+    {
+      "role": "publisher",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:11:09.372Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:11:09.709Z"
+    },
+    {
+      "role": "commander",
+      "kind": "commander.wait",
+      "detail": {
+        "until": 1797847989724,
+        "failures": 0,
+        "reason": "idle"
+      },
+      "at": "2026-12-21T10:11:09.724Z"
+    },
+    {
+      "role": "scout",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:13:09.741Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:13:09.768Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:13:10.999Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:13:11.985Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:13:13.005Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:13:14.024Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:13:15.172Z"
+    },
+    {
+      "role": "scout",
+      "kind": "poll.succeeded",
+      "detail": {
+        "status": "complete",
+        "mode": "online",
+        "observedAt": "2026-12-21T10:13:17.494Z",
+        "errors": [],
+        "githubAuthentication": "authenticated",
+        "githubRateLimit": {
+          "limit": 5000,
+          "remaining": 4941,
+          "resetAt": 1797850695000
+        },
+        "rateLimited": false,
+        "findings": [],
+        "trusted": true
+      },
+      "at": "2026-12-21T10:13:17.494Z"
+    },
+    {
+      "role": "commander",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:13:17.520Z"
+    },
+    {
+      "role": "repair-handoff",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:13:17.531Z"
+    },
+    {
+      "role": "publisher",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:13:18.023Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:13:18.364Z"
+    },
+    {
+      "role": "commander",
+      "kind": "commander.wait",
+      "detail": {
+        "until": 1797848118379,
+        "failures": 0,
+        "reason": "idle"
+      },
+      "at": "2026-12-21T10:13:18.379Z"
+    },
+    {
+      "role": "scout",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:15:18.383Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:15:18.410Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:15:19.479Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:15:20.497Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:15:21.527Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:15:22.648Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:15:23.750Z"
+    },
+    {
+      "role": "scout",
+      "kind": "poll.succeeded",
+      "detail": {
+        "status": "complete",
+        "mode": "online",
+        "observedAt": "2026-12-21T10:15:25.763Z",
+        "errors": [],
+        "githubAuthentication": "authenticated",
+        "githubRateLimit": {
+          "limit": 5000,
+          "remaining": 4935,
+          "resetAt": 1797850695000
+        },
+        "rateLimited": false,
+        "findings": [],
+        "trusted": true
+      },
+      "at": "2026-12-21T10:15:25.763Z"
+    },
+    {
+      "role": "commander",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:15:25.785Z"
+    },
+    {
+      "role": "repair-handoff",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:15:25.797Z"
+    },
+    {
+      "role": "publisher",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:15:26.225Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:15:26.523Z"
+    },
+    {
+      "role": "commander",
+      "kind": "commander.wait",
+      "detail": {
+        "until": 1797848246539,
+        "failures": 0,
+        "reason": "idle"
+      },
+      "at": "2026-12-21T10:15:26.539Z"
+    },
+    {
+      "role": "scout",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:17:26.545Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:17:26.571Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:17:27.600Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:17:28.615Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:17:29.651Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:17:30.748Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:17:31.787Z"
+    },
+    {
+      "role": "scout",
+      "kind": "poll.succeeded",
+      "detail": {
+        "status": "complete",
+        "mode": "online",
+        "observedAt": "2026-12-21T10:17:33.487Z",
+        "errors": [],
+        "githubAuthentication": "authenticated",
+        "githubRateLimit": {
+          "limit": 5000,
+          "remaining": 4929,
+          "resetAt": 1797850695000
+        },
+        "rateLimited": false,
+        "findings": [],
+        "trusted": true
+      },
+      "at": "2026-12-21T10:17:33.487Z"
+    },
+    {
+      "role": "commander",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:17:33.509Z"
+    },
+    {
+      "role": "repair-handoff",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:17:33.528Z"
+    },
+    {
+      "role": "publisher",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:17:33.971Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:17:34.405Z"
+    },
+    {
+      "role": "commander",
+      "kind": "commander.wait",
+      "detail": {
+        "until": 1797848374421,
+        "failures": 0,
+        "reason": "idle"
+      },
+      "at": "2026-12-21T10:17:34.421Z"
+    },
+    {
+      "role": "scout",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:19:34.438Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:19:34.449Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:19:35.385Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:19:36.477Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:19:37.882Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:19:38.915Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:19:40.322Z"
+    },
+    {
+      "role": "scout",
+      "kind": "poll.succeeded",
+      "detail": {
+        "status": "complete",
+        "mode": "online",
+        "observedAt": "2026-12-21T10:19:41.891Z",
+        "errors": [],
+        "githubAuthentication": "authenticated",
+        "githubRateLimit": {
+          "limit": 5000,
+          "remaining": 4923,
+          "resetAt": 1797850695000
+        },
+        "rateLimited": false,
+        "findings": [],
+        "trusted": true
+      },
+      "at": "2026-12-21T10:19:41.891Z"
+    },
+    {
+      "role": "commander",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:19:41.902Z"
+    },
+    {
+      "role": "repair-handoff",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:19:41.914Z"
+    },
+    {
+      "role": "publisher",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:19:42.350Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:19:42.645Z"
+    },
+    {
+      "role": "commander",
+      "kind": "commander.wait",
+      "detail": {
+        "until": 1797848502659,
+        "failures": 0,
+        "reason": "idle"
+      },
+      "at": "2026-12-21T10:19:42.659Z"
+    },
+    {
+      "role": "scout",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:21:42.669Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:21:42.697Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:21:44.124Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:21:45.440Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:21:46.766Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:21:48.048Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:21:49.844Z"
+    },
+    {
+      "role": "scout",
+      "kind": "poll.succeeded",
+      "detail": {
+        "status": "complete",
+        "mode": "online",
+        "observedAt": "2026-12-21T10:21:52.373Z",
+        "errors": [],
+        "githubAuthentication": "authenticated",
+        "githubRateLimit": {
+          "limit": 5000,
+          "remaining": 4917,
+          "resetAt": 1797850695000
+        },
+        "rateLimited": false,
+        "findings": [],
+        "trusted": true
+      },
+      "at": "2026-12-21T10:21:52.373Z"
+    },
+    {
+      "role": "commander",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:21:52.397Z"
+    },
+    {
+      "role": "repair-handoff",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:21:52.412Z"
+    },
+    {
+      "role": "publisher",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:21:53.048Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:21:53.534Z"
+    },
+    {
+      "role": "commander",
+      "kind": "commander.wait",
+      "detail": {
+        "until": 1797848633554,
+        "failures": 0,
+        "reason": "idle"
+      },
+      "at": "2026-12-21T10:21:53.554Z"
+    },
+    {
+      "role": "scout",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:23:53.558Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:23:53.586Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:23:54.839Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:23:55.996Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:23:57.339Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:23:58.558Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:23:59.796Z"
+    },
+    {
+      "role": "scout",
+      "kind": "poll.succeeded",
+      "detail": {
+        "status": "complete",
+        "mode": "online",
+        "observedAt": "2026-12-21T10:24:02.048Z",
+        "errors": [],
+        "githubAuthentication": "authenticated",
+        "githubRateLimit": {
+          "limit": 5000,
+          "remaining": 4911,
+          "resetAt": 1797850695000
+        },
+        "rateLimited": false,
+        "findings": [],
+        "trusted": true
+      },
+      "at": "2026-12-21T10:24:02.048Z"
+    },
+    {
+      "role": "commander",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:24:02.074Z"
+    },
+    {
+      "role": "repair-handoff",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:24:02.090Z"
+    },
+    {
+      "role": "publisher",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:24:02.745Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:24:03.242Z"
+    },
+    {
+      "role": "commander",
+      "kind": "commander.wait",
+      "detail": {
+        "until": 1797848763266,
+        "failures": 0,
+        "reason": "idle"
+      },
+      "at": "2026-12-21T10:24:03.266Z"
+    },
+    {
+      "role": "scout",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:26:03.283Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:26:03.309Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:26:04.555Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:26:05.633Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:26:06.768Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:26:07.994Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:26:09.243Z"
+    },
+    {
+      "role": "scout",
+      "kind": "poll.succeeded",
+      "detail": {
+        "status": "complete",
+        "mode": "online",
+        "observedAt": "2026-12-21T10:26:11.060Z",
+        "errors": [],
+        "githubAuthentication": "authenticated",
+        "githubRateLimit": {
+          "limit": 5000,
+          "remaining": 4905,
+          "resetAt": 1797850695000
+        },
+        "rateLimited": false,
+        "findings": [],
+        "trusted": true
+      },
+      "at": "2026-12-21T10:26:11.060Z"
+    },
+    {
+      "role": "commander",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:26:11.083Z"
+    },
+    {
+      "role": "repair-handoff",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:26:11.097Z"
+    },
+    {
+      "role": "publisher",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:26:11.680Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:26:12.167Z"
+    },
+    {
+      "role": "commander",
+      "kind": "commander.wait",
+      "detail": {
+        "until": 1797848892186,
+        "failures": 0,
+        "reason": "idle"
+      },
+      "at": "2026-12-21T10:26:12.186Z"
+    },
+    {
+      "role": "scout",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:28:12.197Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:28:12.228Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:28:13.644Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:28:14.847Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:28:16.104Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:28:17.576Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:28:21.664Z"
+    },
+    {
+      "role": "scout",
+      "kind": "poll.succeeded",
+      "detail": {
+        "status": "complete",
+        "mode": "online",
+        "observedAt": "2026-12-21T10:28:23.547Z",
+        "errors": [],
+        "githubAuthentication": "authenticated",
+        "githubRateLimit": {
+          "limit": 5000,
+          "remaining": 4899,
+          "resetAt": 1797850695000
+        },
+        "rateLimited": false,
+        "findings": [],
+        "trusted": true
+      },
+      "at": "2026-12-21T10:28:23.547Z"
+    },
+    {
+      "role": "commander",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:28:23.572Z"
+    },
+    {
+      "role": "repair-handoff",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:28:23.587Z"
+    },
+    {
+      "role": "publisher",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:28:24.192Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:28:24.654Z"
+    },
+    {
+      "role": "commander",
+      "kind": "commander.wait",
+      "detail": {
+        "until": 1797849024681,
+        "failures": 0,
+        "reason": "idle"
+      },
+      "at": "2026-12-21T10:28:24.681Z"
+    },
+    {
+      "role": "scout",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:30:24.692Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:30:24.708Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:30:26.102Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:30:27.336Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:30:28.826Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:30:29.934Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:30:31.020Z"
+    },
+    {
+      "role": "scout",
+      "kind": "poll.succeeded",
+      "detail": {
+        "status": "complete",
+        "mode": "online",
+        "observedAt": "2026-12-21T10:30:33.407Z",
+        "errors": [],
+        "githubAuthentication": "authenticated",
+        "githubRateLimit": {
+          "limit": 5000,
+          "remaining": 4893,
+          "resetAt": 1797850695000
+        },
+        "rateLimited": false,
+        "findings": [],
+        "trusted": true
+      },
+      "at": "2026-12-21T10:30:33.407Z"
+    },
+    {
+      "role": "commander",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:30:33.432Z"
+    },
+    {
+      "role": "repair-handoff",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:30:33.447Z"
+    },
+    {
+      "role": "publisher",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:30:34.064Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:30:34.514Z"
+    },
+    {
+      "role": "commander",
+      "kind": "commander.wait",
+      "detail": {
+        "until": 1797849154540,
+        "failures": 0,
+        "reason": "idle"
+      },
+      "at": "2026-12-21T10:30:34.540Z"
+    },
+    {
+      "role": "scout",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:32:34.552Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:32:34.579Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:32:35.825Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:32:37.048Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:32:38.943Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:32:40.078Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:32:41.321Z"
+    },
+    {
+      "role": "scout",
+      "kind": "poll.succeeded",
+      "detail": {
+        "status": "complete",
+        "mode": "online",
+        "observedAt": "2026-12-21T10:32:43.131Z",
+        "errors": [],
+        "githubAuthentication": "authenticated",
+        "githubRateLimit": {
+          "limit": 5000,
+          "remaining": 4887,
+          "resetAt": 1797850695000
+        },
+        "rateLimited": false,
+        "findings": [],
+        "trusted": true
+      },
+      "at": "2026-12-21T10:32:43.131Z"
+    },
+    {
+      "role": "commander",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:32:43.146Z"
+    },
+    {
+      "role": "repair-handoff",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:32:43.163Z"
+    },
+    {
+      "role": "publisher",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:32:43.833Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:32:44.438Z"
+    },
+    {
+      "role": "commander",
+      "kind": "commander.wait",
+      "detail": {
+        "until": 1797849284457,
+        "failures": 0,
+        "reason": "idle"
+      },
+      "at": "2026-12-21T10:32:44.457Z"
+    },
+    {
+      "role": "scout",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:34:44.461Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:34:44.482Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:34:45.625Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:34:46.777Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:34:47.872Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:34:49.026Z"
+    },
+    {
+      "role": "commander",
+      "kind": "monitoring.request-reserved",
+      "at": "2026-12-21T10:34:50.110Z"
+    },
+    {
+      "role": "scout",
+      "kind": "poll.succeeded",
+      "detail": {
+        "status": "complete",
+        "mode": "online",
+        "observedAt": "2026-12-21T10:34:51.917Z",
+        "errors": [],
+        "githubAuthentication": "authenticated",
+        "githubRateLimit": {
+          "limit": 5000,
+          "remaining": 4877,
+          "resetAt": 1797850695000
+        },
+        "rateLimited": false,
+        "findings": [],
+        "trusted": true
+      },
+      "at": "2026-12-21T10:34:51.917Z"
+    },
+    {
+      "role": "commander",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:34:51.931Z"
+    },
+    {
+      "role": "repair-handoff",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:34:51.951Z"
+    },
+    {
+      "role": "publisher",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:34:52.566Z"
+    },
+    {
+      "role": "quality-guardian",
+      "kind": "omega.handoff",
+      "at": "2026-12-21T10:34:53.075Z"
+    },
+    {
+      "role": "commander",
+      "kind": "shift.finished",
+      "detail": {
+        "stop": "source-changed",
+        "wallMs": 1823053
+      },
+      "at": "2026-12-21T10:34:53.096Z"
+    }
+  ],
+  "limitations": [
+    "Human review is required; no automatic merges.",
+    "No automatic Sonar remediation.",
+    "Uncertain effects require reconciliation. No repeat repair of the same issue and source revision."
+  ]
+}

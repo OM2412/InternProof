@@ -1,0 +1,10 @@
+{
+  "intentDigest": "4dc79163dd22b7565f2ea865c4006b341d5e3c39ea9b41b000dbc85b4e798c2c",
+  "receipt": {
+    "branch": "nightwatch/candidate/issue-5/473baab2-e48a-4af9-abde-12611abb0045",
+    "sha": "1ec2c215e520bbd7781e35d222d9b58072586271",
+    "pr": 12,
+    "url": "https://github.com/OM2412/InternProof/pull/12"
+  },
+  "digest": "8f27661e78cda2899bc1462706afccee7b971f001485f6d9e2da9ccec52cce3d"
+}

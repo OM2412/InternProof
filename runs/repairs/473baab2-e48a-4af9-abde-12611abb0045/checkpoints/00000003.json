@@ -1,0 +1,159 @@
+{
+  "runId": "473baab2-e48a-4af9-abde-12611abb0045",
+  "workflowRunId": "workflow_run_88dd5953-52ec-4a35-82c9-1677c633bafc",
+  "manifest": "6da474f254f772621a44da5b58548225c9565458f4d8079b86eb2b2e4605c697",
+  "sequence": 3,
+  "checkpoint": {
+    "id": "workflow_checkpoint_a029346e-61ff-4e98-bd6f-173f8e41aa55",
+    "phase": "after_superstep",
+    "superstep": 2,
+    "createdAt": "2026-12-21T12:04:15.613Z",
+    "completedNodeIds": [
+      "input",
+      "intake",
+      "triage"
+    ],
+    "scheduledNodeIds": [
+      "input",
+      "intake",
+      "triage"
+    ],
+    "matchedEdgeIds": [
+      "input-intake",
+      "intake-triage",
+      "triage-prepare"
+    ],
+    "nextNodeIds": [
+      "prepare"
+    ],
+    "state": {
+      "input": {
+        "issue": 5,
+        "mode": "live"
+      },
+      "nodes": {
+        "input": {
+          "issue": 5,
+          "mode": "live"
+        },
+        "intake": {
+          "id": "tool_call_6b3fa700-34db-4bbe-bc91-df55f0235842",
+          "name": "intake",
+          "ok": true,
+          "content": {
+            "issue": 5
+          },
+          "metadata": {
+            "durationMs": 0
+          }
+        },
+        "triage": {
+          "id": "tool_call_7cd3c702-33ca-49e5-b985-811781c15cbd",
+          "name": "triage",
+          "ok": true,
+          "content": {
+            "decision": "repair"
+          },
+          "metadata": {
+            "durationMs": 3071
+          }
+        }
+      },
+      "steps": [
+        {
+          "nodeId": "input",
+          "kind": "input",
+          "status": "succeeded",
+          "superstep": 0,
+          "startedAt": "2026-12-21T12:04:12.444Z",
+          "endedAt": "2026-12-21T12:04:12.452Z",
+          "input": {
+            "issue": 5,
+            "mode": "live"
+          },
+          "output": {
+            "issue": 5,
+            "mode": "live"
+          }
+        },
+        {
+          "nodeId": "intake",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 1,
+          "startedAt": "2026-12-21T12:04:12.480Z",
+          "endedAt": "2026-12-21T12:04:12.492Z",
+          "input": {
+            "issue": 5,
+            "mode": "live"
+          },
+          "output": {
+            "id": "tool_call_6b3fa700-34db-4bbe-bc91-df55f0235842",
+            "name": "intake",
+            "ok": true,
+            "content": {
+              "issue": 5
+            },
+            "metadata": {
+              "durationMs": 0
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_6b3fa700-34db-4bbe-bc91-df55f0235842",
+            "name": "intake",
+            "ok": true,
+            "content": {
+              "issue": 5
+            },
+            "metadata": {
+              "durationMs": 0
+            }
+          }
+        },
+        {
+          "nodeId": "triage",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 2,
+          "startedAt": "2026-12-21T12:04:12.524Z",
+          "endedAt": "2026-12-21T12:04:15.603Z",
+          "input": {
+            "id": "tool_call_6b3fa700-34db-4bbe-bc91-df55f0235842",
+            "name": "intake",
+            "ok": true,
+            "content": {
+              "issue": 5
+            },
+            "metadata": {
+              "durationMs": 0
+            }
+          },
+          "output": {
+            "id": "tool_call_7cd3c702-33ca-49e5-b985-811781c15cbd",
+            "name": "triage",
+            "ok": true,
+            "content": {
+              "decision": "repair"
+            },
+            "metadata": {
+              "durationMs": 3071
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_7cd3c702-33ca-49e5-b985-811781c15cbd",
+            "name": "triage",
+            "ok": true,
+            "content": {
+              "decision": "repair"
+            },
+            "metadata": {
+              "durationMs": 3071
+            }
+          }
+        }
+      ]
+    },
+    "graphFingerprint": "5274a55671b4c82de92b024e7063da640186a1514883767ebe7fcd403758a4e4"
+  },
+  "digest": "d1f79c340089bcdaaf353794dd733b5de77e7ebbc819829655eb902939da5b9a"
+}

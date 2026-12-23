@@ -1,0 +1,9 @@
+{
+  "kind": "effect.started",
+  "at": "2026-12-21T11:38:47.535Z",
+  "runId": "692394cb-632d-40ac-968e-dac044e56e17",
+  "workflowRunId": "workflow_run_3c11a254-1e5d-4424-843d-975ba62670f8",
+  "issue": 3,
+  "mode": "live",
+  "step": "repair"
+}

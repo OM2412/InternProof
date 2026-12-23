@@ -1,0 +1,56 @@
+{
+  "runId": "692394cb-632d-40ac-968e-dac044e56e17",
+  "workflowRunId": "workflow_run_3c11a254-1e5d-4424-843d-975ba62670f8",
+  "manifest": "75ea793b5e8d23886840544e6fd983dda344b7045b4e53b0659edef3bab8ecb2",
+  "sequence": 1,
+  "checkpoint": {
+    "id": "workflow_checkpoint_91d30ca0-7a5c-452b-9720-7058937d19a4",
+    "phase": "after_superstep",
+    "superstep": 0,
+    "createdAt": "2026-12-21T11:38:42.062Z",
+    "completedNodeIds": [
+      "input"
+    ],
+    "scheduledNodeIds": [
+      "input"
+    ],
+    "matchedEdgeIds": [
+      "input-intake"
+    ],
+    "nextNodeIds": [
+      "intake"
+    ],
+    "state": {
+      "input": {
+        "issue": 3,
+        "mode": "live"
+      },
+      "nodes": {
+        "input": {
+          "issue": 3,
+          "mode": "live"
+        }
+      },
+      "steps": [
+        {
+          "nodeId": "input",
+          "kind": "input",
+          "status": "succeeded",
+          "superstep": 0,
+          "startedAt": "2026-12-21T11:38:42.047Z",
+          "endedAt": "2026-12-21T11:38:42.055Z",
+          "input": {
+            "issue": 3,
+            "mode": "live"
+          },
+          "output": {
+            "issue": 3,
+            "mode": "live"
+          }
+        }
+      ]
+    },
+    "graphFingerprint": "5274a55671b4c82de92b024e7063da640186a1514883767ebe7fcd403758a4e4"
+  },
+  "digest": "8e9671742eb4a640381bd1320332d7adfa26e9053c9ecb43074c4351d7cc10a6"
+}

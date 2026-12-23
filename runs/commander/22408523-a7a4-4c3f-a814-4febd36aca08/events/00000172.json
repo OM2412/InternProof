@@ -1,0 +1,23 @@
+{
+  "value": {
+    "at": 1797849033407,
+    "role": "scout",
+    "kind": "poll.succeeded",
+    "detail": {
+      "status": "complete",
+      "mode": "online",
+      "observedAt": "2026-12-21T10:30:33.407Z",
+      "errors": [],
+      "githubAuthentication": "authenticated",
+      "githubRateLimit": {
+        "limit": 5000,
+        "remaining": 4893,
+        "resetAt": 1797850695000
+      },
+      "rateLimited": false,
+      "findings": [],
+      "trusted": true
+    }
+  },
+  "digest": "da68a7e191879d3ef425db4af8faf774654213738d6755a9d4dadaed05ad3bf1"
+}

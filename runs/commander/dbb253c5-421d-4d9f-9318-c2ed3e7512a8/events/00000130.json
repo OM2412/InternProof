@@ -1,0 +1,22 @@
+{
+  "value": {
+    "at": 1797854845813,
+    "role": "publisher",
+    "kind": "publication.published",
+    "task": {
+      "issue": 5,
+      "attempt": 1,
+      "state": "awaiting-gate",
+      "runId": "473baab2-e48a-4af9-abde-12611abb0045",
+      "patchSha256": "b876fe8775eaa9eb8333d4e7c54ff0a9d2e1136377140c4c4f5075eed7e078dd",
+      "publicationChecks": 1,
+      "publication": {
+        "branch": "nightwatch/candidate/issue-5/473baab2-e48a-4af9-abde-12611abb0045",
+        "sha": "1ec2c215e520bbd7781e35d222d9b58072586271",
+        "pr": 12,
+        "url": "https://github.com/OM2412/InternProof/pull/12"
+      }
+    }
+  },
+  "digest": "2448430cc1e854703f8944819cfde99ab40d0ac98b033551ac242dd72613daff"
+}
